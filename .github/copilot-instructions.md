@@ -117,6 +117,9 @@ npm run dev                           # uses node --watch
 The GitHub Actions workflow (`.github/workflows/static.yml`) on push to `main`:
 1. Installs Python + Pillow.
 2. Runs `scripts/generate_gallery.py`.
-3. Deploys the repo root to GitHub Pages.
+3. Assembles `_site/` with only `index.html`, `gallery_data.json`, `.nojekyll` and `assets/`, and verifies it.
+4. Deploys `_site/` to GitHub Pages at `https://platzdk.github.io/Florel/`.
+
+The site is served under the `/Florel/` subpath — always use relative asset paths (never `/assets/...`).
 
 The booking API must be deployed separately to any Node.js host with the env vars configured.
