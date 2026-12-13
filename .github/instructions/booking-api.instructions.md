@@ -43,7 +43,7 @@ Small CommonJS modules, no framework beyond Express:
 - Booking status is `pending | approved | rejected`; mail status (`queued | sending | sent | failed`) is separate.
   `sent` means accepted by SMTP, not delivered. Delivery is at-least-once.
 - GET/HEAD handlers must never change state. State changes need POST + CSRF.
-- Store only SHA-256 hashes of action tokens. Never log tokens, token URLs, request bodies or e-mail addresses.
+- Store only SHA-256 hashes of action tokens. Raw tokens needed for the admin mail live only in the outbox payload, sealed with `src/sealed.js` (AES-256-GCM, key from `CSRF_SECRET`), and are cleared once sent or decided. Never log tokens, token URLs, request bodies or e-mail addresses.
 - Error responses: `{ error: "<Danish>", code: "<stable_code>" }` via `ApiError`/`errorBody()`; add new codes to `src/errors.js`.
 - Validate types before any string operation; use the `validator` library for e-mail/phone.
 - Escape all user data in HTML with `escapeHtml()`. Keep copy in Danish.

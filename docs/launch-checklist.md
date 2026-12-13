@@ -16,7 +16,8 @@ Status pr. ændringen i PR #50: intet af nedenstående er udført eller verifice
    - `NODE_ENV=production`, `DATABASE_URL`, `API_BASE_URL` (fx `https://florel.onrender.com`)
    - `SITE_URL=https://platzdk.github.io/Florel/`, `ALLOWED_ORIGINS=https://platzdk.github.io`
    - `CSRF_SECRET`: mindst 32 tilfældige tegn, fx `node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"`.
-     Gem den kun hos hosten, aldrig i repoet.
+     Gem den kun hos hosten, aldrig i repoet. Samme værdi skal bruges af en evt. separat worker. Den
+     krypterer også handlingslinks i mailkøen: rotér den kun, når der ikke står mails i kø.
    - `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, `SMTP_USER`, `SMTP_PASS`, `ADMIN_EMAIL`, evt. `MAIL_FROM`
    - `TRUST_PROXY`: se punkt 3.
 3. **Verificér reverse proxy.** `TRUST_PROXY` skal svare til det faktiske antal proxyer foran Node

@@ -17,6 +17,7 @@
 const crypto = require('crypto');
 const { generateICS, googleCalendarUrl } = require('./mail/calendar');
 const templates = require('./mail/templates');
+const { open, adminPayloadAad } = require('./sealed');
 
 const BACKOFF_BASE_MS = 30 * 1000;
 const BACKOFF_MAX_MS = 6 * 60 * 60 * 1000;
@@ -45,9 +46,15 @@ function buildMessage(job, booking, config, now) {
     const common = { from, messageId: job.message_id, headers: { 'X-Florel-Booking-Reference': booking.id.slice(0, 8).toUpperCase() } };
 
     if (job.kind === 'admin_notification') {
-        const payload = job.payload || {};
-        if (!payload.approveToken || !payload.rejectToken) {
-            throw Object.assign(new Error('Admin notification has no action tokens'), { code: 'EPAYLOAD', permanent: true });
+        let payload;
+        try {
+            payload = open(job.payload, config.csrfSecret, adminPayloadAad(job.booking_id));
+        } catch {
+            payload = null;
+        }
+        if (!payload || !payload.approveToken || !payload.rejectToken) {
+            // Missing, tampered with, or sealed under a different CSRF_SECRET.
+            throw Object.assign(new Error('Admin notification has no readable action tokens'), { code: 'EPAYLOAD', permanent: true });
         }
         const approveUrl = `${config.apiBaseUrl}/api/booking/approve/${payload.approveToken}`;
         const rejectUrl = `${config.apiBaseUrl}/api/booking/reject/${payload.rejectToken}`;
@@ -117,22 +124,65 @@ async function loadBooking(pool, bookingId) {
 }
 
 /**
- * Process one batch of due jobs. Returns counts for observability/tests.
+ * Extend this worker's lease on a job. Returns false if the job is no longer
+ * ours (lease expired and reclaimed, or the job was finished elsewhere).
+ */
+async function renewLease(pool, { jobId, workerId, leaseMs, now }) {
+    const res = await pool.query(
+        `UPDATE mail_outbox SET locked_until = $3, updated_at = $4
+         WHERE id = $1 AND locked_by = $2 AND status = 'sending'`,
+        [jobId, workerId, new Date(now.getTime() + leaseMs), now],
+    );
+    return res.rowCount === 1;
+}
+
+/**
+ * Process up to `limit` due jobs. Returns counts for observability/tests.
+ *
+ * Jobs are claimed ONE AT A TIME, right before they are sent, and the lease is
+ * renewed while the SMTP conversation runs. A slow send therefore never lets
+ * another worker reclaim a job this worker still holds, and jobs further down
+ * a batch never sit with a lease that runs out before they are reached.
  * @param {{ pool, transport: { sendMail(msg): Promise<any> }, config, workerId?: string, now?: () => Date, random?: () => number, limit?: number }} deps
  */
 async function runOnce({ pool, transport, config, workerId = defaultWorkerId(), now = () => new Date(), random = Math.random, limit = 10 }) {
-    const jobs = await claimJobs(pool, { workerId, limit, leaseMs: config.outbox.leaseMs, now: now() });
-    const result = { claimed: jobs.length, sent: 0, retried: 0, failed: 0 };
+    const { leaseMs } = config.outbox;
+    const result = { claimed: 0, sent: 0, retried: 0, failed: 0, lost: 0 };
 
-    for (const job of jobs) {
+    for (let i = 0; i < limit; i++) {
+        const [job] = await claimJobs(pool, { workerId, limit: 1, leaseMs, now: now() });
+        if (!job) break;
+        result.claimed += 1;
+
         let error = null;
+        let lost = false;
+        let delivered = false;
+        const heartbeat = setInterval(() => {
+            renewLease(pool, { jobId: job.id, workerId, leaseMs, now: now() })
+                .then((ok) => { if (!ok) lost = true; })
+                .catch(() => { /* next beat or the final UPDATE decides */ });
+        }, Math.max(1000, Math.floor(leaseMs / 3)));
         try {
             const booking = await loadBooking(pool, job.booking_id);
             if (!booking) throw Object.assign(new Error('Booking missing'), { code: 'ENOBOOKING', permanent: true });
             const message = buildMessage(job, booking, config, now());
-            await transport.sendMail(message);
+            // Last ownership check before anything leaves the building.
+            if (!(await renewLease(pool, { jobId: job.id, workerId, leaseMs, now: now() }))) {
+                lost = true;
+            } else {
+                await transport.sendMail(message);
+                delivered = true;
+            }
         } catch (err) {
             error = err;
+        } finally {
+            clearInterval(heartbeat);
+        }
+        if (lost && !delivered && !error) {
+            // Another worker owns the job now; we sent nothing, so leave it alone.
+            result.lost += 1;
+            console.warn(`[outbox] job ${job.id} (${job.kind}) lease lost; left to its current owner`);
+            continue;
         }
 
         const at = now();
@@ -234,4 +284,4 @@ async function retryFailed(pool, { id = null, now = new Date() } = {}) {
     return rowCount;
 }
 
-module.exports = { runOnce, startWorker, claimJobs, buildMessage, backoffMs, describeError, listJobs, retryFailed };
+module.exports = { renewLease, runOnce, startWorker, claimJobs, buildMessage, backoffMs, describeError, listJobs, retryFailed };

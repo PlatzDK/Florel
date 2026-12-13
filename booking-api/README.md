@@ -53,7 +53,7 @@ npm start                 # API + outbox-worker i samme proces
 | `SITE_URL` | nej | Sitets URL inkl. `/Florel/` (standard `https://platzdk.github.io/Florel/`). |
 | `ALLOWED_ORIGINS` | ja | Kommasepareret liste af origins (kun skema + vært), f.eks. `https://platzdk.github.io`. Tom eller ugyldig liste stopper opstarten. |
 | `TRUST_PROXY` | ja (produktion) | `false`, antal proxy-hop (`1`–`9`) eller proxy-IP/CIDR-liste. Se nedenfor. `true` afvises. |
-| `CSRF_SECRET` | ja (produktion) | Mindst 32 tilfældige tegn (`openssl rand -hex 32`). Samme værdi på alle instanser. |
+| `CSRF_SECRET` | ja (produktion) | Mindst 32 tilfældige tegn (`openssl rand -hex 32`). Samme værdi på alle instanser og i en separat worker. Bruges også til at kryptere handlingslinks i mailkøen – se *Sikkerhed* før rotation. |
 | `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, `SMTP_USER`, `SMTP_PASS` | ja | SMTP-adgang. `SMTP_SECURE=true` til port 465. |
 | `MAIL_FROM` | nej | Afsenderadresse (standard `SMTP_USER`). |
 | `ADMIN_EMAIL` | ja | Modtager af nye forespørgsler med godkend/afvis-links. |
@@ -132,10 +132,16 @@ nøgle med ændret indhold afvises med `409 idempotency_conflict`.
 ## Sikkerhed
 
 - **Handlingstokens**: 256-bit tilfældige værdier, gyldige i 7 dage, engangsbrug. Kun SHA-256-hashes
-  gemmes i databasen. Begge tokens ugyldiggøres ved en beslutning.
+  gemmes i databasen. Begge tokens ugyldiggøres ved en beslutning. Indtil admin-mailen er sendt, ligger
+  de rå links i mailkøen **krypteret** (AES-256-GCM, nøgle afledt af `CSRF_SECRET` med HKDF og bundet til
+  bookingen), så et læk af database eller backup ikke giver brugbare links. Efter afsendelse eller en
+  beslutning slettes de helt. Roterer du `CSRF_SECRET`, kan mails, der stadig står i kø, ikke længere
+  læses: de fejler med `EPAYLOAD`, og gæsten må besvares manuelt. Rotér derfor, når
+  `npm run outbox -- list --status queued` er tom.
 - **Ingen tilstandsændrende GET**: link-scannere og forhåndsvisninger kan åbne linkene uden effekt.
   Beslutningen kræver POST med en signeret double-submit CSRF-værdi (SameSite=Strict-cookie + skjult felt,
-  bundet til handling og token, gyldig 1 time).
+  bundet til handling og token, gyldig 1 time). Cookien har et navn pr. link, så flere åbne
+  bekræftelsessider (én pr. booking) ikke overskriver hinanden.
 - **Samtidighed**: beslutninger serialiseres med en transaktionel advisory lock; derudover forhindrer en
   `EXCLUDE`-constraint i databasen overlappende godkendte ophold.
 - **Headere**: `Cache-Control: no-store`, `Referrer-Policy: no-referrer`, `X-Content-Type-Options: nosniff`,
@@ -152,7 +158,9 @@ nøgle med ændret indhold afvises med `409 idempotency_conflict`.
 ## Mail-outbox og drift
 
 Outbox-workeren kører i API-processen (eller separat med `npm run worker`). Flere workers kan køre
-samtidig: jobs låses med `FOR UPDATE SKIP LOCKED` og en tidsbegrænset lease. Fejlede forsøg prøves igen
+samtidig: jobs låses med `FOR UPDATE SKIP LOCKED` og en tidsbegrænset lease. Hvert job hentes først lige
+før det sendes, og leasen fornyes, mens SMTP-samtalen kører, så en langsom afsendelse ikke kan overtages
+af en anden worker. SMTP-timeouts (30 s forbindelse/hilsen, 60 s socket) holder sig inden for leasen. Fejlede forsøg prøves igen
 med eksponentiel backoff (30 s, 1 m, 2 m … højst 6 t) op til `OUTBOX_MAX_ATTEMPTS`, derefter `failed`.
 Fejl og kø overlever genstart, fordi alt ligger i PostgreSQL.
 
@@ -181,10 +189,13 @@ bookingen er afgjort; derefter slettes de.
    `cp bookings.json bookings.backup-$(date +%Y%m%d%H%M).json && chmod 600 bookings.backup-*.json`
 3. Opret databasen og kør `npm run migrate`.
 4. Tag et database-dump før import (se backup nedenfor).
-5. Tørkørsel: `npm run import:json -- bookings.json --dry-run`. Hele filen valideres; enhver fejl
-   (beskadiget JSON, ugyldige felter, overlappende godkendte ophold) stopper importen, og intet skrives.
+5. Tørkørsel: `npm run import:json -- bookings.json --dry-run`. Hele filen valideres, og importen køres
+   mod databasen i en transaktion, der rulles tilbage. Enhver fejl (beskadiget JSON, ugyldige felter,
+   overlappende godkendte ophold – også mod ophold, der allerede ligger i PostgreSQL – eller et eksisterende
+   ID med andre data) stopper importen, og intet skrives.
 6. Import: `npm run import:json -- bookings.json`. Alt skrives i én transaktion. Genkørsel er sikker:
-   eksisterende bookinger med samme data springes over. IDs, datoer, status og stadig gyldige tokens
+   en eksisterende booking springes kun over, hvis alle importerede felter (inkl. status, tidsstempler og
+   token-hashes) er identiske; ellers afbrydes importen med feltets navn. IDs, datoer, status og stadig gyldige tokens
    bevares (tokens gemmes som hashes). Der sendes **ingen** mails, og kildefilen ændres eller slettes ikke.
 7. Start den nye version og kontrollér `/ready`.
 

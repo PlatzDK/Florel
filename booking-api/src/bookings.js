@@ -1,6 +1,7 @@
 'use strict';
 
 const crypto = require('crypto');
+const { seal, adminPayloadAad } = require('./sealed');
 const { withTransaction } = require('./db');
 const { ApiError } = require('./errors');
 
@@ -53,7 +54,8 @@ function notificationState(row) {
  *
  * @returns {Promise<{ booking: object, created: boolean, notification: string }>}
  */
-async function createBooking(pool, { value, idempotencyKey = null, now, maxAttempts, messageDomain }) {
+async function createBooking(pool, { value, idempotencyKey = null, now, maxAttempts, messageDomain, payloadSecret }) {
+    if (!payloadSecret) throw new Error('createBooking requires payloadSecret');
     const fingerprint = requestFingerprint(value);
     return withTransaction(pool, async (client) => {
         const id = crypto.randomUUID();
@@ -92,7 +94,8 @@ async function createBooking(pool, { value, idempotencyKey = null, now, maxAttem
         await client.query(
             `INSERT INTO mail_outbox (booking_id, kind, message_id, status, attempts, max_attempts, next_attempt_at, payload, created_at, updated_at)
              VALUES ($1, 'admin_notification', $2, 'queued', 0, $3, $4, $5, $4, $4)`,
-            [id, newMessageId(messageDomain), maxAttempts, now, JSON.stringify({ approveToken, rejectToken })],
+            [id, newMessageId(messageDomain), maxAttempts, now,
+                JSON.stringify(seal({ approveToken, rejectToken }, payloadSecret, adminPayloadAad(id)))],
         );
 
         return { booking: inserted.rows[0], created: true, notification: 'queued' };

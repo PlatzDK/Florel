@@ -8,17 +8,16 @@ const { setupDb } = require('./helpers');
 const bookings = require('../src/bookings');
 const privacy = require('../src/privacy');
 const outbox = require('../src/outbox');
-const { testConfig, fakeTransport } = require('./helpers');
+const { testConfig, fakeTransport, adminTokens, TEST_ENV } = require('./helpers');
 
-const opts = { maxAttempts: 3, messageDomain: 'test.local' };
+const opts = { maxAttempts: 3, messageDomain: 'test.local', payloadSecret: TEST_ENV.CSRF_SECRET };
 
 async function make(pool, { email, checkin, checkout, submitted }) {
     const r = await bookings.createBooking(pool, {
         value: { name: 'Test Gæst', email, phone: '', checkin, checkout, guests: 2, message: 'privat' },
         now: new Date(submitted), ...opts,
     });
-    const payload = (await pool.query('SELECT payload FROM mail_outbox WHERE booking_id = $1', [r.booking.id])).rows[0].payload;
-    return { id: r.booking.id, ...payload };
+    return { id: r.booking.id, ...(await adminTokens(pool, r.booking.id)) };
 }
 
 test('retention deletes only expired data, with outbox rows, and nothing in dry run', async (t) => {

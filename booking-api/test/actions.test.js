@@ -191,3 +191,28 @@ test('tokens never appear in logs', async (t) => {
     }
     assert.ok(lines.every((l) => !l.includes(b.approveToken) && !l.includes(b.rejectToken)));
 });
+
+test('several confirmation pages open at once: each keeps its own CSRF cookie', async (t) => {
+    const db = await setupDb(t);
+    if (!db) return;
+    const { base } = await startApp(t, { pool: db.pool, rateLimits: { action: { windowMs: 60000, limit: 1000 }, booking: { windowMs: 60000, limit: 1000 } } });
+    const a = await createBookingViaApi(base, db.pool, { email: 'a@example.com', checkin: '2027-07-01', checkout: '2027-07-04' }, { 'Idempotency-Key': 'tab-test-a-0123456789' });
+    const b = await createBookingViaApi(base, db.pool, { email: 'b@example.com', checkin: '2027-08-01', checkout: '2027-08-04' }, { 'Idempotency-Key': 'tab-test-b-0123456789' });
+
+    // Two tabs: open both pages; the browser stores both cookies (distinct names).
+    const pageA = await openConfirm(base, 'approve', a.approveToken);
+    const pageB = await openConfirm(base, 'approve', b.approveToken);
+    const nameOf = (cookie) => cookie.split('=')[0];
+    assert.notEqual(nameOf(pageA.cookie), nameOf(pageB.cookie));
+    const jar = `${pageA.cookie}; ${pageB.cookie}`;
+
+    // Confirm the first tab, then the second: both succeed.
+    assert.equal((await postDecision(base, 'approve', a.approveToken, { csrf: pageA.csrf, cookie: jar })).status, 200);
+    assert.equal((await postDecision(base, 'approve', b.approveToken, { csrf: pageB.csrf, cookie: jar })).status, 200);
+
+    // A value for one link is not accepted for another (bound to the token).
+    const c = await createBookingViaApi(base, db.pool, { email: 'c@example.com', checkin: '2027-09-01', checkout: '2027-09-04' }, { 'Idempotency-Key': 'tab-test-c-0123456789' });
+    const res = await postDecision(base, 'approve', c.approveToken, { csrf: pageA.csrf, cookie: jar });
+    assert.equal(res.status, 403);
+    assert.equal((await bookingState(db.pool, c.bookingId)).status, 'pending');
+});

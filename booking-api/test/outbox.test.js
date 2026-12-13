@@ -2,7 +2,7 @@
 
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { setupDb, startApp, clock, testConfig, fakeTransport, createBookingViaApi } = require('./helpers');
+const { setupDb, startApp, clock, testConfig, fakeTransport, createBookingViaApi, adminTokens, TEST_ENV } = require('./helpers');
 const outbox = require('../src/outbox');
 const bookings = require('../src/bookings');
 
@@ -22,7 +22,7 @@ test('admin notification is sent with action links, stable Message-ID and minima
     const transport = fakeTransport();
 
     const result = await outbox.runOnce({ pool: db.pool, transport, config, workerId: 'w1', now });
-    assert.deepEqual(result, { claimed: 1, sent: 1, retried: 0, failed: 0 });
+    assert.deepEqual(result, { claimed: 1, sent: 1, retried: 0, failed: 0, lost: 0 });
     const [msg] = transport.sent;
     assert.equal(msg.to, 'admin@example.test');
     assert.equal(msg.replyTo, 'anders@example.com');
@@ -57,7 +57,7 @@ test('SMTP failure keeps the booking, retries with backoff and survives a restar
     transport.failNext = 1;
 
     let result = await outbox.runOnce({ pool: db.pool, transport, config, workerId: 'w1', now, random: () => 0.5 });
-    assert.deepEqual(result, { claimed: 1, sent: 0, retried: 1, failed: 0 });
+    assert.deepEqual(result, { claimed: 1, sent: 0, retried: 1, failed: 0, lost: 0 });
     let [job] = await jobs(db.pool);
     assert.equal(job.status, 'queued');
     assert.equal(job.attempts, 1);
@@ -76,7 +76,7 @@ test('SMTP failure keeps the booking, retries with backoff and survives a restar
     const pool2 = db.openPool({ max: 2 });
     t.after(() => pool2.end());
     result = await outbox.runOnce({ pool: pool2, transport, config, workerId: 'w2-after-restart', now });
-    assert.deepEqual(result, { claimed: 1, sent: 1, retried: 0, failed: 0 });
+    assert.deepEqual(result, { claimed: 1, sent: 1, retried: 0, failed: 0, lost: 0 });
     [job] = await jobs(db.pool);
     assert.equal(job.status, 'sent');
     assert.equal(job.attempts, 2);
@@ -144,7 +144,7 @@ test('parallel workers never send the same job twice', async (t) => {
     for (let i = 0; i < 20; i++) {
         await bookings.createBooking(db.pool, {
             value: { name: `Gæst ${i}`, email: `g${i}@example.com`, phone: '', checkin: '2027-07-01', checkout: '2027-07-03', guests: 2, message: '' },
-            now: now(), maxAttempts: 3, messageDomain: 'test.local',
+            now: now(), maxAttempts: 3, messageDomain: 'test.local', payloadSecret: TEST_ENV.CSRF_SECRET,
         });
     }
     const transport = fakeTransport();
@@ -173,9 +173,9 @@ test('guest mails after decision; startWorker loop delivers and stops cleanly', 
     const fastConfig = testConfig({ OUTBOX_POLL_MS: '20' });
     const b = await bookings.createBooking(db.pool, {
         value: { name: 'Bente', email: 'bente@example.com', phone: '', checkin: '2027-08-01', checkout: '2027-08-04', guests: 3, message: '' },
-        now: new Date(), maxAttempts: 3, messageDomain: 'test.local',
+        now: new Date(), maxAttempts: 3, messageDomain: 'test.local', payloadSecret: TEST_ENV.CSRF_SECRET,
     });
-    const payload = (await db.pool.query('SELECT payload FROM mail_outbox WHERE booking_id = $1', [b.booking.id])).rows[0].payload;
+    const payload = await adminTokens(db.pool, b.booking.id);
     const decision = await bookings.decideBooking(db.pool, { action: 'approve', token: payload.approveToken, now: new Date(), maxAttempts: 3, messageDomain: 'test.local' });
     assert.equal(decision.outcome, 'approved');
 
@@ -198,4 +198,83 @@ test('backoff grows exponentially and is capped', () => {
     assert.equal(outbox.backoffMs(2, mid), 60000);
     assert.equal(outbox.backoffMs(3, mid), 120000);
     assert.equal(outbox.backoffMs(30, mid), 6 * 60 * 60 * 1000);
+});
+
+test('action tokens are encrypted at rest in the outbox; wrong key or tampering fails closed', async (t) => {
+    const db = await setupDb(t);
+    if (!db) return;
+    const now = clock('2027-03-01T10:00:00Z');
+    const { base } = await startApp(t, { pool: db.pool, now });
+    const b = await createBookingViaApi(base, db.pool);
+    const raw = (await db.pool.query(`SELECT payload::text AS p FROM mail_outbox WHERE booking_id = $1`, [b.bookingId])).rows[0].p;
+    assert.ok(!raw.includes(b.approveToken) && !raw.includes(b.rejectToken), 'no raw token in the database');
+    assert.doesNotMatch(raw, /[0-9a-f]{64}/);
+
+    // Payload bound to its booking: copying it to another booking does not decrypt.
+    const sealed = require('../src/sealed');
+    const stored = (await db.pool.query(`SELECT payload FROM mail_outbox WHERE booking_id = $1`, [b.bookingId])).rows[0].payload;
+    assert.throws(() => sealed.open(stored, TEST_ENV.CSRF_SECRET, sealed.adminPayloadAad('00000000-0000-4000-8000-000000000000')));
+    const tampered = { ...stored, ct: Buffer.from('x'.repeat(10)).toString('base64') };
+    assert.throws(() => sealed.open(tampered, TEST_ENV.CSRF_SECRET, sealed.adminPayloadAad(b.bookingId)));
+
+    // A worker with another CSRF_SECRET cannot read it: the job fails permanently, nothing is sent.
+    const transport = fakeTransport();
+    const other = testConfig({ CSRF_SECRET: 'y'.repeat(48) });
+    const result = await outbox.runOnce({ pool: db.pool, transport, config: other, workerId: 'w', now });
+    assert.equal(result.failed, 1);
+    assert.equal(transport.sent.length, 0);
+    const job = (await db.pool.query(`SELECT status, last_error FROM mail_outbox WHERE booking_id = $1`, [b.bookingId])).rows[0];
+    assert.deepEqual(job, { status: 'failed', last_error: 'EPAYLOAD' });
+});
+
+test('slow SMTP: the lease is renewed while sending, and jobs are claimed one at a time', { timeout: 30000 }, async (t) => {
+    const db = await setupDb(t);
+    if (!db) return;
+    const shortLease = { ...testConfig(), outbox: { ...testConfig().outbox, leaseMs: 1500 } };
+    for (let i = 0; i < 3; i++) {
+        await bookings.createBooking(db.pool, {
+            value: { name: `Gæst ${i}`, email: `slow${i}@example.com`, phone: '', checkin: '2027-07-01', checkout: '2027-07-03', guests: 2, message: '' },
+            now: new Date(), maxAttempts: 3, messageDomain: 'test.local', payloadSecret: TEST_ENV.CSRF_SECRET,
+        });
+    }
+    const slow = fakeTransport();
+    slow.delayMs = 3500; // more than twice the lease
+    const fast = fakeTransport();
+    const pool2 = db.openPool({ max: 2 });
+    t.after(() => pool2.end());
+
+    const first = outbox.runOnce({ pool: db.pool, transport: slow, config: shortLease, workerId: 'slow', limit: 1 });
+    await new Promise((r) => setTimeout(r, 300));
+    // While the slow worker is busy with one job, the other two are still queued (not leased) …
+    const states = (await db.pool.query(`SELECT status, count(*)::int AS n FROM mail_outbox GROUP BY status ORDER BY status`)).rows;
+    assert.deepEqual(states, [{ status: 'queued', n: 2 }, { status: 'sending', n: 1 }]);
+    // … and a second worker polling past the original lease never steals the job in flight.
+    const deadline = Date.now() + 3000;
+    let stolen = 0;
+    while (Date.now() < deadline) {
+        const r = await outbox.runOnce({ pool: pool2, transport: fast, config: shortLease, workerId: 'fast', limit: 5 });
+        stolen += r.claimed;
+        await new Promise((res) => setTimeout(res, 200));
+    }
+    const slowResult = await first;
+    assert.deepEqual(slowResult, { claimed: 1, sent: 1, retried: 0, failed: 0, lost: 0 });
+    assert.equal(stolen, 2, 'the fast worker only took the two queued jobs');
+    const all = [...slow.sent, ...fast.sent].map((m) => m.messageId);
+    assert.equal(all.length, 3);
+    assert.equal(new Set(all).size, 3, 'no job sent twice');
+});
+
+test('a worker that lost its lease before sending sends nothing', async (t) => {
+    const db = await setupDb(t);
+    if (!db) return;
+    const config = testConfig();
+    const b = await bookings.createBooking(db.pool, {
+        value: { name: 'Lise', email: 'lise@example.com', phone: '', checkin: '2027-07-01', checkout: '2027-07-03', guests: 2, message: '' },
+        now: new Date(), maxAttempts: 3, messageDomain: 'test.local', payloadSecret: TEST_ENV.CSRF_SECRET,
+    });
+    const [job] = await outbox.claimJobs(db.pool, { workerId: 'old', limit: 1, leaseMs: 60000, now: new Date() });
+    assert.equal(job.booking_id, b.booking.id);
+    await db.pool.query(`UPDATE mail_outbox SET locked_by = 'new' WHERE id = $1`, [job.id]);
+    assert.equal(await outbox.renewLease(db.pool, { jobId: job.id, workerId: 'old', leaseMs: 60000, now: new Date() }), false);
+    assert.equal(await outbox.renewLease(db.pool, { jobId: job.id, workerId: 'new', leaseMs: 60000, now: new Date() }), true);
 });

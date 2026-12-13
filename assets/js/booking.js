@@ -179,11 +179,25 @@
         return Array.from(bytes, (b) => b.toString(16).padStart(2, '0')).join('');
     }
 
-    async function fetchWithTimeout(url, options, timeoutMs) {
+    /**
+     * Fetch and read the whole response body within one deadline, so a body
+     * that stalls after the headers is treated like any other timeout.
+     * Resolves to { res, data } (data is null for a non-JSON body); rejects
+     * with an AbortError on timeout or a TypeError on network failure.
+     */
+    async function fetchJson(url, options, timeoutMs) {
         const controller = new AbortController();
         const timer = setTimeout(() => controller.abort(), timeoutMs);
         try {
-            return await fetch(url, { ...options, signal: controller.signal });
+            const res = await fetch(url, { ...options, signal: controller.signal });
+            const text = await res.text();
+            let data = null;
+            try {
+                data = text ? JSON.parse(text) : null;
+            } catch {
+                data = null;
+            }
+            return { res, data };
         } finally {
             clearTimeout(timer);
         }
@@ -199,23 +213,17 @@
         let lastError = { kind: 'network' };
         for (let attempt = 1; attempt <= MAX_ATTEMPTS; attempt++) {
             let res;
+            let data;
             try {
-                res = await fetchWithTimeout(`${apiUrl}/api/booking`, {
+                ({ res, data } = await fetchJson(`${apiUrl}/api/booking`, {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json', 'Idempotency-Key': key },
                     body: JSON.stringify(body),
-                }, REQUEST_TIMEOUT_MS);
+                }, REQUEST_TIMEOUT_MS));
             } catch (err) {
                 lastError = { kind: err && err.name === 'AbortError' ? 'timeout' : 'network' };
                 if (attempt < MAX_ATTEMPTS) { await sleep(RETRY_DELAY_MS); continue; }
                 return { ok: false, error: lastError };
-            }
-
-            let data = null;
-            try {
-                data = await res.json();
-            } catch {
-                data = null;
             }
 
             if (res.ok) {
@@ -243,9 +251,8 @@
         if (s.notification === 'sent' || s.notification === 'failed') return;
         pollTimer = setTimeout(async () => {
             try {
-                const res = await fetchWithTimeout(`${apiUrl}/api/booking/status/${encodeURIComponent(s.bookingId)}`, { cache: 'no-store' }, 10000);
+                const { res, data } = await fetchJson(`${apiUrl}/api/booking/status/${encodeURIComponent(s.bookingId)}`, { cache: 'no-store' }, 10000);
                 if (res.ok) {
-                    const data = await res.json();
                     if (data && typeof data.notification === 'string') {
                         s.notification = data.notification;
                         render();

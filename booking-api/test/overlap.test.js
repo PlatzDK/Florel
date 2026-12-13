@@ -3,11 +3,11 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const crypto = require('crypto');
-const { setupDb, testConfig } = require('./helpers');
+const { setupDb, testConfig, adminTokens, TEST_ENV } = require('./helpers');
 const bookings = require('../src/bookings');
 
 const config = testConfig();
-const opts = { maxAttempts: 8, messageDomain: 'test.local' };
+const opts = { maxAttempts: 8, messageDomain: 'test.local', payloadSecret: TEST_ENV.CSRF_SECRET };
 
 async function create(pool, checkin, checkout, name = 'Gæst Test') {
     const result = await bookings.createBooking(pool, {
@@ -15,8 +15,7 @@ async function create(pool, checkin, checkout, name = 'Gæst Test') {
         now: new Date('2027-01-01T10:00:00Z'),
         ...opts,
     });
-    const { rows } = await pool.query(`SELECT payload FROM mail_outbox WHERE booking_id = $1`, [result.booking.id]);
-    return { id: result.booking.id, ...rows[0].payload };
+    return { id: result.booking.id, ...(await adminTokens(pool, result.booking.id)) };
 }
 
 const decide = (pool, action, token) => bookings.decideBooking(pool, { action, token, now: new Date('2027-01-02T10:00:00Z'), ...opts });

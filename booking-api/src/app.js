@@ -113,6 +113,7 @@ function createApp({ config, pool, now = () => new Date(), rateLimits = {} }) {
                     now: now(),
                     maxAttempts,
                     messageDomain,
+                    payloadSecret: config.csrfSecret,
                 });
                 return res.status(created ? 201 : 200).json({
                     success: true,
@@ -187,7 +188,7 @@ function createApp({ config, pool, now = () => new Date(), rateLimits = {} }) {
                     return sendPage(res, 403, templates.resultPage('Sikkerhedskontrol fejlede', 'Beslutningen blev ikke gemt. Åbn linket fra e-mailen igen og bekræft på siden.', config.siteUrl));
                 }
                 const result = await bookings.decideBooking(pool, { action, token, now: at, maxAttempts, messageDomain });
-                csrf.clear(res, action);
+                csrf.clear(res, { action, token });
                 switch (result.outcome) {
                     case 'approved':
                         return sendPage(res, 200, templates.resultPage('Booking godkendt', 'Bookingen er godkendt. Bekræftelsen til gæsten er lagt i mailkøen og sendes automatisk.', config.siteUrl, { extraHtml: templates.bookingSummary(result.booking) }));

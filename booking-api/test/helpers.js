@@ -4,6 +4,7 @@ const crypto = require('crypto');
 const { createPool, migrate } = require('../src/db');
 const { loadConfig } = require('../src/config');
 const { createApp } = require('../src/app');
+const sealed = require('../src/sealed');
 
 const TEST_ENV = {
     NODE_ENV: 'test',
@@ -113,16 +114,24 @@ function fakeTransport() {
     return transport;
 }
 
+/** Decrypt the admin notification payload (the raw action tokens) of a booking. */
+function openAdminPayload(payload, bookingId, secret = TEST_ENV.CSRF_SECRET) {
+    return sealed.open(payload, secret, sealed.adminPayloadAad(bookingId));
+}
+
+/** Read and decrypt the admin tokens of a booking straight from the outbox. */
+async function adminTokens(pool, bookingId) {
+    const { rows } = await pool.query(
+        `SELECT payload FROM mail_outbox WHERE booking_id = $1 AND kind = 'admin_notification'`, [bookingId]);
+    return openAdminPayload(rows[0].payload, bookingId);
+}
+
 /** Create a booking directly through the API and return its tokens (read from the outbox payload). */
 async function createBookingViaApi(base, pool, overrides = {}, headers = {}) {
     const res = await postJson(base, '/api/booking', validBooking(overrides), headers);
     const body = await res.json();
     if (res.status !== 201) throw new Error(`Unexpected ${res.status}: ${JSON.stringify(body)}`);
-    const { rows } = await pool.query(
-        `SELECT payload FROM mail_outbox WHERE booking_id = $1 AND kind = 'admin_notification'`,
-        [body.bookingId],
-    );
-    return { ...body, ...rows[0].payload };
+    return { ...body, ...(await adminTokens(pool, body.bookingId)) };
 }
 
 async function snapshot(pool) {
@@ -131,4 +140,4 @@ async function snapshot(pool) {
     return JSON.stringify({ bookings: bookings.rows, outbox: outbox.rows });
 }
 
-module.exports = { TEST_ENV, testConfig, setupDb, startApp, clock, validBooking, postJson, fakeTransport, createBookingViaApi, snapshot };
+module.exports = { openAdminPayload, adminTokens, TEST_ENV, testConfig, setupDb, startApp, clock, validBooking, postJson, fakeTransport, createBookingViaApi, snapshot };

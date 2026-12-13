@@ -21,6 +21,10 @@ function createTransport(config) {
         port: config.smtp.port,
         secure: config.smtp.secure,
         auth: { user: config.smtp.user, pass: config.smtp.pass },
+        // Keep every SMTP stage well inside the outbox lease (renewed while sending anyway).
+        connectionTimeout: 30 * 1000,
+        greetingTimeout: 30 * 1000,
+        socketTimeout: 60 * 1000,
     });
 }
 

@@ -24,7 +24,7 @@ run(async () => {
     const pool = await openDatabase();
     try {
         const result = await importLegacy(pool, data, { dryRun: Boolean(args['dry-run']) });
-        if (result.dryRun) console.log(`Tørkørsel OK: ${result.total} booking(er) er gyldige. Intet er skrevet.`);
+        if (result.dryRun) console.log(`Tørkørsel OK: ${result.total} booking(er) er gyldige og passer med databasen (${result.inserted} ville blive importeret, ${result.skipped} findes allerede). Intet er skrevet.`);
         else console.log(`Import færdig: ${result.inserted} indsat, ${result.skipped} fandtes allerede (af ${result.total}). Ingen mails er sendt; kildefilen er urørt.`);
     } finally {
         await pool.end();

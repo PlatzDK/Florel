@@ -74,11 +74,15 @@ function parseCookies(header) {
  *
  * GET issues a signed value that is both set as a SameSite=Strict cookie and
  * embedded in the form. POST must present both, identical, unexpired and
- * signed for the same action + token. A cross-site page cannot read the value
+ * signed for the same action + token, under a cookie name scoped to that
+ * link. A cross-site page cannot read the value
  * and its POST would not carry the SameSite=Strict cookie.
  */
 function createCsrf({ secret, secureCookie }) {
-    const cookieName = (action) => `${secureCookie ? '__Host-' : ''}florel_csrf_${action}`;
+    const digestOf = (token) => crypto.createHash('sha256').update(token).digest('base64url');
+    // One cookie per action AND link, so several open confirmation pages (one per
+    // booking) never overwrite or clear each other's value.
+    const cookieName = (action, token) => `${secureCookie ? '__Host-' : ''}florel_csrf_${action}_${digestOf(token).slice(0, 16)}`;
 
     function sign(payload) {
         return crypto.createHmac('sha256', secret).update(payload).digest('base64url');
@@ -87,9 +91,9 @@ function createCsrf({ secret, secureCookie }) {
     function issue(res, { action, token, now }) {
         const nonce = crypto.randomBytes(18).toString('base64url');
         const expires = now.getTime() + CSRF_TTL_MS;
-        const tokenDigest = crypto.createHash('sha256').update(token).digest('base64url');
+        const tokenDigest = digestOf(token);
         const value = `${nonce}.${expires}.${sign(`${nonce}.${expires}.${action}.${tokenDigest}`)}`;
-        const attrs = [`${cookieName(action)}=${value}`, 'Path=/', 'HttpOnly', 'SameSite=Strict', `Max-Age=${CSRF_TTL_MS / 1000}`];
+        const attrs = [`${cookieName(action, token)}=${value}`, 'Path=/', 'HttpOnly', 'SameSite=Strict', `Max-Age=${CSRF_TTL_MS / 1000}`];
         if (secureCookie) attrs.push('Secure');
         res.append('Set-Cookie', attrs.join('; '));
         return value;
@@ -97,7 +101,7 @@ function createCsrf({ secret, secureCookie }) {
 
     function verify(req, { action, token, now }) {
         const submitted = req.body && typeof req.body.csrf === 'string' ? req.body.csrf : '';
-        const cookie = parseCookies(req.get('Cookie'))[cookieName(action)] || '';
+        const cookie = parseCookies(req.get('Cookie'))[cookieName(action, token)] || '';
         if (!submitted || !cookie) return false;
         const a = Buffer.from(submitted);
         const b = Buffer.from(cookie);
@@ -105,14 +109,14 @@ function createCsrf({ secret, secureCookie }) {
         const [nonce, expires, signature] = submitted.split('.');
         if (!nonce || !expires || !signature || !/^\d+$/.test(expires)) return false;
         if (Number(expires) <= now.getTime()) return false;
-        const tokenDigest = crypto.createHash('sha256').update(token).digest('base64url');
+        const tokenDigest = digestOf(token);
         const expected = Buffer.from(sign(`${nonce}.${expires}.${action}.${tokenDigest}`));
         const actual = Buffer.from(signature);
         return expected.length === actual.length && crypto.timingSafeEqual(expected, actual);
     }
 
-    function clear(res, action) {
-        const attrs = [`${cookieName(action)}=`, 'Path=/', 'HttpOnly', 'SameSite=Strict', 'Max-Age=0'];
+    function clear(res, { action, token }) {
+        const attrs = [`${cookieName(action, token)}=`, 'Path=/', 'HttpOnly', 'SameSite=Strict', 'Max-Age=0'];
         if (secureCookie) attrs.push('Secure');
         res.append('Set-Cookie', attrs.join('; '));
     }

@@ -6,8 +6,9 @@
  * - The whole file is validated before anything is written; any problem
  *   aborts the import (a damaged file is never treated as "no bookings").
  * - Everything is written in one transaction.
- * - Re-running is safe: bookings that already exist with identical data are
- *   skipped; an existing id with different data aborts the import.
+ * - Re-running is safe: bookings that already exist with identical data (every
+ *   migrated field) are skipped; an existing id with any difference aborts.
+ * - A dry run runs the same inserts and constraint checks and rolls back.
  * - IDs, dates, status and still-pending tokens (stored as hashes) are kept.
  * - No mails are queued and the source file is never modified or deleted.
  */
@@ -74,41 +75,72 @@ function validateLegacy(data) {
     return { problems, records };
 }
 
+const IMPORTED_COLUMNS = `name, email, phone, checkin, checkout, guests, message, status,
+    approve_token_hash, reject_token_hash, token_expires_at, submitted_at, resolved_at`;
+
+const sameBytes = (a, b) => (a === null || b === null ? a === b : Buffer.compare(a, b) === 0);
+const sameTime = (a, b) => (a === null || b === null ? a === b : new Date(a).getTime() === new Date(b).getTime());
+
+/** Fields that differ between an existing row and the record from the file. */
+function differences(e, r) {
+    const diff = [];
+    for (const [col, key] of [['name', 'name'], ['email', 'email'], ['phone', 'phone'], ['checkin', 'checkin'],
+        ['checkout', 'checkout'], ['guests', 'guests'], ['message', 'message'], ['status', 'status']]) {
+        if (e[col] !== r[key]) diff.push(col);
+    }
+    if (!sameBytes(e.approve_token_hash, r.approveTokenHash)) diff.push('approveToken');
+    if (!sameBytes(e.reject_token_hash, r.rejectTokenHash)) diff.push('rejectToken');
+    if (!sameTime(e.token_expires_at, r.tokenExpiresAt)) diff.push('expiresAt');
+    if (!sameTime(e.submitted_at, r.submittedAt)) diff.push('submittedAt');
+    if (!sameTime(e.resolved_at, r.resolvedAt)) diff.push('resolvedAt');
+    return diff;
+}
+
+class DryRunRollback extends Error {
+    constructor(result) { super('dry run'); this.result = result; }
+}
+
 /**
- * @returns {Promise<{ total: number, inserted: number, skipped: number }>}
+ * Import the legacy file. A dry run performs exactly the same inserts and
+ * checks (including the database constraints, e.g. overlapping approved
+ * stays, and existing ids) inside a transaction that is then rolled back.
+ * @returns {Promise<{ total: number, inserted: number, skipped: number, dryRun?: true }>}
  */
 async function importLegacy(pool, data, { dryRun = false } = {}) {
     const { problems, records } = validateLegacy(data);
     if (problems.length) {
         throw new Error(`Importen er afbrudt – filen indeholder fejl og intet er skrevet:\n - ${problems.join('\n - ')}`);
     }
-    if (dryRun) return { total: records.length, inserted: 0, skipped: 0, dryRun: true };
 
     return withTransaction(pool, async (client) => {
         let inserted = 0;
         let skipped = 0;
         for (const r of records) {
             const res = await client.query(
-                `INSERT INTO bookings (id, name, email, phone, checkin, checkout, guests, message, status,
-                    approve_token_hash, reject_token_hash, token_expires_at, submitted_at, resolved_at)
+                `INSERT INTO bookings (id, ${IMPORTED_COLUMNS})
                  VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14)
                  ON CONFLICT (id) DO NOTHING`,
                 [r.id, r.name, r.email, r.phone, r.checkin, r.checkout, r.guests, r.message, r.status,
                     r.approveTokenHash, r.rejectTokenHash, r.tokenExpiresAt, r.submittedAt, r.resolvedAt],
             );
             if (res.rowCount === 1) { inserted += 1; continue; }
-            const existing = await client.query(
-                'SELECT name, email, checkin, checkout, guests, status FROM bookings WHERE id = $1', [r.id]);
-            const e = existing.rows[0];
-            const same = e && e.name === r.name && e.email === r.email && e.checkin === r.checkin
-                && e.checkout === r.checkout && e.guests === r.guests;
-            if (!same) throw new Error(`Importen er afbrudt: booking ${r.id} findes allerede med andre data. Intet er skrevet.`);
+            // Only a row that is identical in every migrated field counts as "already imported".
+            // Anything else (e.g. approved in the file, pending or rejected in PostgreSQL) aborts,
+            // so an approved stay can never be skipped and end up outside the overlap protection.
+            const existing = await client.query(`SELECT ${IMPORTED_COLUMNS} FROM bookings WHERE id = $1`, [r.id]);
+            const diff = differences(existing.rows[0], r);
+            if (diff.length) {
+                throw new Error(`Importen er afbrudt: booking ${r.id} findes allerede med andre data (${diff.join(', ')}). Intet er skrevet.`);
+            }
             skipped += 1;
         }
-        return { total: records.length, inserted, skipped };
+        const result = { total: records.length, inserted, skipped };
+        if (dryRun) throw new DryRunRollback({ ...result, dryRun: true });
+        return result;
     }).catch((err) => {
+        if (err instanceof DryRunRollback) return err.result;
         if (err.code === '23P01') {
-            throw new Error('Importen er afbrudt: filen indeholder overlappende godkendte bookinger. Ret dem manuelt først. Intet er skrevet.');
+            throw new Error('Importen er afbrudt: filen indeholder overlappende godkendte bookinger, eller en godkendt booking overlapper en eksisterende. Ret dem manuelt først. Intet er skrevet.');
         }
         throw err;
     });

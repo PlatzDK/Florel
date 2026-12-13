@@ -96,3 +96,40 @@ test('CLI: corrupt JSON stops the import; dry run writes nothing; source file is
     assert.match(out, /2 indsat/);
     assert.equal(fs.readFileSync(good, 'utf8'), content);
 });
+
+test('an existing id with any differing value aborts – an approved stay is never skipped', async (t) => {
+    const db = await setupDb(t);
+    if (!db) return;
+    await importLegacy(db.pool, legacy());
+    // In PostgreSQL the approved stay was (say) set back to rejected; the file still says approved.
+    await db.pool.query(`UPDATE bookings SET status = 'rejected' WHERE id = '22222222-2222-4222-8222-222222222222'`);
+    await assert.rejects(importLegacy(db.pool, legacy()), /22222222-2222-4222-8222-222222222222 findes allerede med andre data \(status\)/);
+    await assert.rejects(importLegacy(db.pool, legacy(), { dryRun: true }), /andre data \(status\)/);
+
+    await db.pool.query(`UPDATE bookings SET status = 'approved' WHERE id = '22222222-2222-4222-8222-222222222222'`);
+    for (const [field, value, label] of [['message', 'Ændret', 'message'], ['phone', '+4599999999', 'phone'], ['submittedAt', '2026-07-01T11:00:00.000Z', 'submittedAt']]) {
+        const changed = legacy();
+        changed['22222222-2222-4222-8222-222222222222'][field] = value;
+        await assert.rejects(importLegacy(db.pool, changed), new RegExp(`andre data \\(${label}\\)`));
+    }
+    const changedToken = legacy();
+    changedToken['11111111-1111-4111-8111-111111111111'].approveToken = 'c'.repeat(64);
+    await assert.rejects(importLegacy(db.pool, changedToken), /andre data \(approveToken\)/);
+    assert.deepEqual(await importLegacy(db.pool, legacy()), { total: 2, inserted: 0, skipped: 2 });
+});
+
+test('dry run checks the database constraints and existing rows, then rolls back', async (t) => {
+    const db = await setupDb(t);
+    if (!db) return;
+    // An approved stay already in PostgreSQL overlaps the approved stay in the file.
+    await db.pool.query(
+        `INSERT INTO bookings (id, name, email, phone, checkin, checkout, guests, message, status, token_expires_at, submitted_at, resolved_at)
+         VALUES ('33333333-3333-4333-8333-333333333333', 'Carl', 'carl@example.com', '', '2026-08-02', '2026-08-06', 2, '', 'approved', now(), now(), now())`);
+    await assert.rejects(importLegacy(db.pool, legacy(), { dryRun: true }), /overlappende godkendte bookinger/);
+    assert.equal((await db.pool.query('SELECT count(*)::int AS n FROM bookings')).rows[0].n, 1);
+
+    await db.pool.query(`DELETE FROM bookings`);
+    const dry = await importLegacy(db.pool, legacy(), { dryRun: true });
+    assert.deepEqual(dry, { total: 2, inserted: 2, skipped: 0, dryRun: true });
+    assert.equal((await db.pool.query('SELECT count(*)::int AS n FROM bookings')).rows[0].n, 0, 'dry run writes nothing');
+});
