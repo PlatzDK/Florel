@@ -4,14 +4,27 @@ Static website for the Skovkrogen 37 rental property.
 
 ## Local preview
 
-This repository is a plain HTML/CSS/JS site. You can open `index.html` directly in a browser, or use a simple local server:
+The page uses locally built Tailwind CSS and a self-hosted Inter font — no CDN, Google Fonts or other
+runtime dependencies. Build once (Node.js ≥ 20, Python 3), then serve the output under `/Florel/` like
+GitHub Pages does:
 
 ```bash
 cd Florel
-python3 -m http.server 8000
+npm ci
+npm run build                      # Tailwind CSS + gallery manifest + _site/
+mkdir -p /tmp/pages && ln -sfn "$PWD/_site" /tmp/pages/Florel
+python3 -m http.server 8000 --directory /tmp/pages
 ```
 
-Then open `http://localhost:8000`.
+Then open `http://localhost:8000/Florel/`. While editing, `npm run build:css` regenerates
+`assets/css/tailwind.css` (git-ignored) so `index.html` can also be served directly from the repository root.
+
+### Tests
+
+```bash
+npm test                                         # translations, assets, policy checks
+TEST_DATABASE_URL=postgres://… npm test          # also the browser journey (needs `npm run build` and Playwright Chromium)
+```
 
 ## Gallery data generation
 
@@ -46,14 +59,27 @@ One-time setup: in the repository go to **Settings → Pages → Build and deplo
 
 On every push to `main` (and on manual dispatch) the workflow:
 
-1. Runs `scripts/generate_gallery.py` to regenerate `gallery_data.json`.
-2. Assembles `_site/` containing only `index.html`, `gallery_data.json`, `.nojekyll` and `assets/` — `booking-api/`, `scripts/`, docs and `.github/` are never published.
-3. Verifies that every gallery image exists and that `index.html` uses no root-absolute paths (the site is served under the `/Florel/` subpath, so all asset paths must stay relative).
-4. Deploys `_site/` to GitHub Pages.
+1. Installs the pinned Tailwind CSS 3 build (`npm ci`) and runs `scripts/build-site.sh`, which builds
+   `assets/css/tailwind.css` from `tailwind.config.js`, regenerates `gallery_data.json` and assembles `_site/`
+   containing only `index.html`, `gallery_data.json`, `.nojekyll` and `assets/` — `booking-api/`, `scripts/`,
+   `node_modules/`, docs and `.github/` are never published.
+2. Runs `scripts/verify-site.sh`: gallery images and every local asset exist, no root-absolute paths
+   (the site is served under `/Florel/`), no runtime CDN/Google Fonts/remote images, the CSP allows the
+   booking API, dynamically used CSS classes are in the built CSS, and no non-public files are in the output.
+3. Runs the site tests and deploys `_site/` to GitHub Pages.
 
-Pull requests run the build and verification steps without deploying. Changes that only touch `booking-api/` or Markdown files do not trigger a deployment.
+Pull requests run the build and verification steps without deploying. API tests run in `.github/workflows/ci.yml`
+for every push and pull request, including API-only changes.
 
-GitHub Pages cannot set custom HTTP response headers, so cache/security headers from `vercel.json` do not apply there.
+**Security headers:** GitHub Pages cannot set custom HTTP response headers. `index.html` therefore carries a
+Content-Security-Policy `<meta>` tag (scripts, styles, fonts and images only from the site; `connect-src`
+limited to the booking API; frames only from Google Maps after a click). Header-only protections — e.g.
+`frame-ancestors`, `X-Frame-Options`, HSTS, `Permissions-Policy` — cannot be set via `<meta>` and are **not**
+in effect on GitHub Pages. When the booking API URL changes, update both `data-api-url` on `#booking-form`
+and `connect-src` in the CSP.
+
+**Map and privacy:** the Google Maps embed is only loaded after the visitor clicks "Vis kort"; until then
+the page makes no requests to Google. The plain "Åbn i Google Maps" link is always available.
 
 ### Vercel (alternative)
 
@@ -61,7 +87,8 @@ The repository also includes a `vercel.json` configuration for deploying to [Ver
 
 1. Import the repository in the Vercel dashboard.
 2. Vercel will auto-detect the configuration — no manual settings are required.
-3. The build step runs `scripts/generate_gallery.py` to regenerate `gallery_data.json`.
+3. The build runs `npm ci` and `scripts/build-site.sh dist` (Tailwind CSS + gallery manifest + public files only).
+   Unlike GitHub Pages, Vercel sends the security headers configured in `vercel.json`.
 4. Keep `scripts/` in the repository for Vercel builds. Do not exclude it via `.vercelignore`, because Vercel also excludes ignored files from the build inputs.
 5. If you want helper files such as scripts, docs, or other non-public sources omitted from the served site, publish a dedicated build output directory that contains only the static site files instead of relying on `.vercelignore` for build-time assets.
 
@@ -74,4 +101,8 @@ SITE_URL=https://platzdk.github.io/Florel/
 ALLOWED_ORIGINS=https://platzdk.github.io
 ```
 
-`ALLOWED_ORIGINS` must be the origin only (no `/Florel` path). The frontend's API URL is set via `data-api-url` on `#booking-form` in `index.html` and must point to the deployed API.
+`ALLOWED_ORIGINS` must be the origin only (no `/Florel` path). The frontend's API URL is set via `data-api-url` on `#booking-form` in `index.html` (and `connect-src` in its CSP) and must point to the deployed API.
+
+The API needs PostgreSQL, `TRUST_PROXY` and `CSRF_SECRET` in addition to the SMTP settings. See
+`booking-api/README.md` and [`docs/launch-checklist.md`](docs/launch-checklist.md) for what the owner must
+set up and decide before launch.

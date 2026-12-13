@@ -10,42 +10,55 @@ The site is a single-page HTML/TailwindCSS/vanilla-JS app deployed to GitHub Pag
 ```
 index.html                  Main single-page website
 assets/
-  css/styles.css            Minimal custom CSS (body colours, full-screen sections)
-  js/booking.js             Booking form handler (IIFE, strict mode)
+  css/styles.css            Minimal custom CSS (body colours, focus, reduced motion)
+  css/tailwind.input.css    Tailwind source + @font-face (built to css/tailwind.css, git-ignored)
+  fonts/inter/              Self-hosted Inter (OFL)
+  js/i18n.js                DA/EN/DE translations
+  js/booking.js             Booking enquiry form (IIFE, strict mode)
   js/gallery.js             Gallery loader from gallery_data.json
+  js/map.js                 Click-to-load Google Maps
+  js/nav.js                 Mobile navigation
   images/gallery/<category> Source images per category
 booking-api/
-  server.js                 Express API – booking submission, approve/reject workflow
-  package.json              Node ≥ 18 dependencies
-  .env.example              Required environment variables
+  server.js, worker.js      Entry points (API + outbox worker)
+  src/                      App, config, validation, DB, outbox, templates
+  migrations/               Versioned PostgreSQL migrations
+  scripts/                  migrate, import-json, outbox, retention, data-request
+  test/                     node:test suite (PostgreSQL)
+  .env.example              Environment variables
 scripts/
   generate_gallery.py       Python 3 script → gallery_data.json
+  build-site.sh             Build CSS + gallery + _site/
+  verify-site.sh            Verify the built site
+tests/                      Site tests + browser journey
+tailwind.config.js          Tailwind 3 config (palette, content paths)
 gallery_data.json           Auto-generated gallery manifest (do not edit manually)
-.github/workflows/static.yml  GitHub Pages deployment workflow
+.github/workflows/static.yml  GitHub Pages build/deploy
+.github/workflows/ci.yml      API + site + browser tests, dependency/secret scanning
 ```
 
 ## Tech stack
 
 | Layer      | Technology                                                    |
 |------------|---------------------------------------------------------------|
-| Frontend   | HTML 5, Vanilla JavaScript (ES6+), TailwindCSS 3.4.5 (CDN)  |
-| Fonts      | Google Fonts — Inter (weights 300, 400, 600, 800)             |
-| Backend    | Node.js ≥ 18, Express 4, Nodemailer, validator, express-rate-limit |
-| Scripting  | Python 3 + Pillow (gallery manifest generation)               |
+| Frontend   | HTML 5, Vanilla JavaScript (ES6+), Tailwind CSS 3 (built locally) |
+| Fonts      | Inter, self-hosted (weights 300, 400, 600, 800)               |
+| Backend    | Node.js ≥ 20, Express 4, pg, Nodemailer, validator, express-rate-limit |
+| Scripting  | Python 3 (gallery manifest), Bash build scripts               |
 | Deployment | GitHub Pages (static site), separate Node host (API)          |
-| Database   | Local JSON file (`bookings.json`, gitignored)                 |
+| Database   | PostgreSQL (bookings + mail outbox)                           |
 
 ## Language & locale
 
-All user-facing text is **hardcoded in Danish** (HTML `lang="da"`).
-Email templates, validation messages, and UI copy are all in Danish.
-There is no i18n framework — keep new UI strings in Danish to match.
+The site is translated into Danish, English and German by `assets/js/i18n.js` (DA is the default and the
+HTML fallback). Every new UI string needs all three languages. API error texts, e-mails and the
+approve/reject pages are Danish; the API also returns stable error `code`s that the frontend translates.
 
 ## Coding conventions
 
 ### HTML / TailwindCSS
 - Use TailwindCSS utility classes for all styling; avoid custom CSS unless truly necessary.
-- Custom colour tokens are defined inline in `<script>tailwind.config</script>` inside `index.html`.
+- Custom colour tokens are defined in `tailwind.config.js`; CSS is built with `npm run build:css` (no CDN).
 - The colour palette uses earth/water/accent groups — always use the semantic names:
   - **Earth tones:** `forest` (#0F1612), `peat` (#1A1E1C), `sand` (#E3DDD3)
   - **Water tones:** `slate` (#2C3534), `teal` (#1B3B36), `smoke` (#8A9694)
@@ -57,16 +70,16 @@ There is no i18n framework — keep new UI strings in Danish to match.
 - All scripts use `'use strict'` at the top.
 - Wrap feature scripts in an **IIFE** to avoid polluting the global scope (see `booking.js`).
 - Use `DOMContentLoaded` for init when needed (see `gallery.js`).
-- No build step — scripts are loaded directly via `<script src>`.
+- No JS bundler — scripts are loaded directly via `<script src>` (only CSS is built).
 - Keep scripts framework-free (no jQuery, no React).
 
 ### JavaScript (API — `booking-api/`)
-- CommonJS (`require`) modules — no ESM.
-- All secrets in environment variables (see `.env.example`).
-- Use the `validator` library for input validation.
+- CommonJS (`require`) modules — no ESM. See `.github/instructions/booking-api.instructions.md`.
+- All secrets in environment variables (see `.env.example`). PostgreSQL only — no JSON fallback.
+- Use the `validator` library for input validation; check types before string operations.
 - Use `escapeHtml()` for any user-supplied values rendered in HTML.
 - Rate-limit public endpoints with `express-rate-limit`.
-- Danish validation error messages returned in `{ error: "..." }`.
+- Errors: `{ error: "<Danish>", code: "<stable_code>" }`.
 
 ### Python (scripts)
 - Python 3, type hints for function signatures.
@@ -83,41 +96,45 @@ There is no i18n framework — keep new UI strings in Danish to match.
 
 ## Booking API workflow
 
-1. Guest submits form → `POST /api/booking` → saved to `bookings.json`, admin email sent.
-2. Admin clicks approve/reject link in email → `GET /api/booking/approve/:token` or `reject/:token`.
-3. Guest receives confirmation or rejection email.
-- Tokens are 256-bit cryptographic random, valid 7 days.
+1. Guest submits the enquiry form → `POST /api/booking` → booking (`pending`) and an admin mail job are stored in one PostgreSQL transaction.
+2. The outbox worker sends the admin mail (retry/backoff, at-least-once).
+3. Admin opens the approve/reject link → `GET` only shows a confirmation page (no state change).
+4. Admin confirms → `POST` with CSRF → overlap check against approved stays, status change, both tokens invalidated and a guest mail job queued, all in one transaction.
+- Tokens are 256-bit random, valid 7 days, stored as hashes only.
 - No dashboard — privacy by design (occupancy never exposed publicly).
 
 ## Security practices
 
 - Honeypot field on the booking form for bot prevention.
-- CORS whitelist via `ALLOWED_ORIGINS` env var.
-- Rate limiting (10 req / IP / 15 min) on booking endpoint.
-- All user input HTML-escaped in email templates.
+- Fail-closed CORS whitelist via `ALLOWED_ORIGINS`; explicit `TRUST_PROXY`.
+- Rate limiting on public endpoints; security headers and `Cache-Control: no-store` on the API.
+- All user input HTML-escaped in email templates; tokens/PII never logged.
+- Static site: CSP `<meta>` (GitHub Pages cannot send headers), no third-party requests until the map is clicked.
 - No secrets committed — use `.env` (gitignored).
 
 ## Running locally
 
 ```bash
-# Static site
-python3 -m http.server 8000          # then open localhost:8000
+# Static site (builds Tailwind CSS + _site/)
+npm ci && npm run build
+npm run build:css                     # rebuild CSS while editing
 
 # Gallery manifest
 python3 scripts/generate_gallery.py
 
-# Booking API
-cd booking-api && npm install && cp .env.example .env
-# Edit .env with real SMTP credentials
-npm run dev                           # uses node --watch
+# Booking API (needs PostgreSQL)
+cd booking-api && npm ci && cp .env.example .env
+# Edit .env (DATABASE_URL, SMTP, CSRF_SECRET, …)
+npm run migrate && npm run dev
+TEST_DATABASE_URL=postgres://… npm test
 ```
 
 ## Deployment
 
 The GitHub Actions workflow (`.github/workflows/static.yml`) on push to `main`:
-1. Installs Python + Pillow.
-2. Runs `scripts/generate_gallery.py`.
-3. Assembles `_site/` with only `index.html`, `gallery_data.json`, `.nojekyll` and `assets/`, and verifies it.
+1. Installs Node (Tailwind build) and Python.
+2. Runs `scripts/build-site.sh` (CSS, gallery manifest, `_site/` with only public files).
+3. Runs `scripts/verify-site.sh` and the site tests.
 4. Deploys `_site/` to GitHub Pages at `https://platzdk.github.io/Florel/`.
 
 The site is served under the `/Florel/` subpath — always use relative asset paths (never `/assets/...`).

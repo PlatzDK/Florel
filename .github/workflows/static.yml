@@ -1,6 +1,8 @@
 # Builds and deploys the static site to GitHub Pages.
-# Only the public site files (index.html, gallery_data.json, assets/) are published —
-# booking-api/, scripts/, docs and repository metadata are never served.
+# Only the public site files (index.html, gallery_data.json, assets/ incl. the
+# locally built CSS and fonts) are published — booking-api/, scripts/,
+# node_modules/, docs and repository metadata are never served.
+# API tests run in ci.yml, which is not path-filtered.
 name: Deploy static content to Pages
 
 on:
@@ -35,47 +37,32 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: npm
+
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
           python-version: "3.12"
 
-      - name: Install Dependencies
-        run: pip install Pillow
-
-      - name: Generate Gallery Manifest
-        run: python3 scripts/generate_gallery.py
-
-      - name: Assemble site
+      - name: Install dependencies
         run: |
-          rm -rf _site
-          mkdir -p _site
-          cp index.html gallery_data.json .nojekyll _site/
-          cp -R assets _site/
+          npm ci
+          pip install Pillow
+
+      # Builds Tailwind CSS locally (no runtime CDN), regenerates the gallery
+      # manifest and copies only public files into _site/.
+      - name: Build site
+        run: bash scripts/build-site.sh _site
 
       - name: Verify site
-        run: |
-          set -euo pipefail
-          test -f _site/index.html
-          test -f _site/.nojekyll
-          # Every path in the gallery manifest must exist in the published output
-          python3 - <<'PY'
-          import json, pathlib, sys
-          site = pathlib.Path("_site")
-          manifest = json.loads((site / "gallery_data.json").read_text(encoding="utf-8"))
-          missing = [p for imgs in manifest.values() for p in imgs if not (site / p).is_file()]
-          if missing:
-              sys.exit(f"Missing gallery files: {missing}")
-          PY
-          # Root-absolute URLs break under the /<repo>/ project-site subpath
-          if grep -nE '(src|href)="/[^/]' _site/index.html; then
-            echo "::error::Root-absolute paths found in index.html; use relative paths for GitHub Pages."
-            exit 1
-          fi
-          if find _site -name '.env*' -o -name '*.py' -o -name 'server.js' | grep -q .; then
-            echo "::error::Non-public files found in site output."
-            exit 1
-          fi
+        run: bash scripts/verify-site.sh _site
+
+      - name: Site tests
+        run: npm test
 
       - name: Setup Pages
         if: github.event_name != 'pull_request'

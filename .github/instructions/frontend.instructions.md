@@ -6,14 +6,20 @@ applyTo: "index.html,assets/**"
 
 ## Styling
 
-- Use **TailwindCSS utility classes** exclusively. The CDN build is loaded in `index.html`.
-- Custom colours are defined in the inline `tailwind.config` block inside `<head>`:
+- Use **TailwindCSS utility classes** exclusively. Tailwind 3 is built locally (`npm run build:css`) from
+  `tailwind.config.js` into `assets/css/tailwind.css` (git-ignored). Never load Tailwind, fonts or images from a CDN.
+- `tailwind.config.js` scans `index.html` and `assets/js/**/*.js`: write class names as complete literal strings
+  (also in JS) so the build includes them.
+- Custom colours are defined in `tailwind.config.js`:
   - Earth: `forest`, `peat`, `sand`
   - Water: `slate`, `teal`, `smoke`
   - Accent: `copper`, `rust`, `junebug`
 - Never use raw hex values in class names — always reference the custom token names above.
-- Font: `font-sans` resolves to Inter via the Tailwind config.
-- Micro-labels: `text-[10px] uppercase tracking-[0.2em] text-rust font-bold`.
+- Font: `font-sans` resolves to the self-hosted Inter (`assets/fonts/inter`, OFL) declared in `assets/css/tailwind.input.css`.
+- Micro-labels: `text-[10px] uppercase tracking-[0.2em] text-copper font-bold`.
+- Contrast: normal text needs ≥ 4.5:1, large text ≥ 3:1. On `forest`/`peat` use `sand`, `smoke` or `copper` for
+  small text; `rust` and `slate` are only for large text, borders and decoration. Copper buttons use
+  `hover:text-forest` (white on copper is too low).
 - Section headings: `text-4xl md:text-6xl font-bold uppercase tracking-tight text-sand`.
 - Links and CTAs use `text-copper` / `hover:text-sand` with `transition-colors duration-300`.
 - Borders are very subtle: `border-white/5` or `border-white/10`.
@@ -32,14 +38,24 @@ applyTo: "index.html,assets/**"
 - DOM element IDs follow the pattern `section-element` (e.g., `booking-form`, `gallery-grid`, `hero-image`).
 - No frameworks — plain `document.getElementById`, `fetch`, `addEventListener`.
 - Prefer `const` over `let`; never use `var`.
-- Error messages and UI text must be in **Danish**.
+- All UI text goes through `assets/js/i18n.js` (DA/EN/DE – keep all three in sync; `npm test` checks it).
+  Use `data-i18n`, `data-i18n-html`, `data-i18n-placeholder`, `data-i18n-title`, `data-i18n-alt` or
+  `data-i18n-aria-label`; text set from JS must be re-rendered on the `langchange` event.
+- Respect `prefers-reduced-motion` (use `motion-safe:` for decorative animation) and keep visible focus.
+- Paths must be relative (the site is served under `/Florel/`). The page has a CSP `<meta>`; inline scripts,
+  inline styles and third-party resources are blocked.
 
 ## Booking form
 
 - The form reads its API URL from `data-api-url` on `#booking-form`.
 - Honeypot field (`name="website"`, hidden) — always include for bot prevention.
-- Date inputs enforce `min` to today; checkout `min` syncs with checkin selection.
-- Submit feedback: show/hide `#booking-success` and `#booking-error` divs; hide the form on success.
+- Wording: it is an **enquiry**, not an instant booking. Never add prices, fees, response times or terms the owner has not provided.
+- Date limits use `Europe/Copenhagen`; checkout `min` is the day after check-in.
+- Requests send an `Idempotency-Key` that is reused when the same enquiry is retried; requests time out and
+  transient failures are retried. Only a 2xx with a valid JSON body counts as saved.
+- Errors are translated from the API's stable `code` (`booking.error.code.*`, `booking.error.field.*`).
+- Success shows the booking reference and the owner-notification mail state from `/api/booking/status/:id`.
+- When `data-api-url` changes, update `connect-src` in the CSP meta tag as well.
 
 ## Gallery
 
@@ -47,3 +63,8 @@ applyTo: "index.html,assets/**"
 - `cover` images set the hero background; `about` images set the about-section image.
 - All other categories render in the `#gallery-grid` using a repeating column-span pattern.
 - Use `encodeURI()` on image paths; set `loading="lazy"` and `decoding="async"` on `<img>`.
+- Every image needs a descriptive alt text per language (`gallery.alt.<category>/<file>` in `i18n.js`).
+
+## Map
+
+- Google Maps is click-to-load (`assets/js/map.js`); never embed an iframe that loads on page load.
