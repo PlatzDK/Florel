@@ -61,7 +61,12 @@ function todayCph() {
 
 test('browser journey: languages, dates, errors, retry, success, keyboard, map, 375px + desktop', { timeout: 120000 }, async (t) => {
     const reason = skipReason();
-    if (reason) { t.skip(reason); return; }
+    if (reason) {
+        // In CI the journey is mandatory: a missing prerequisite is a failure, not a skip.
+        if (process.env.REQUIRE_BROWSER_TEST === '1') throw new Error(`Browsertest kunne ikke køre: ${reason}`);
+        t.skip(reason);
+        return;
+    }
 
     // --- API with an isolated schema ---------------------------------------
     const { createPool, migrate } = require(path.join(ROOT, 'booking-api/src/db'));

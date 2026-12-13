@@ -231,6 +231,15 @@ Testene bruger `node:test`, en lokal HTTP-server, en kontrolleret mailtransport 
 testfil. Sæt `REQUIRE_TEST_DATABASE=1` for at få testene til at fejle i stedet for at springe over, når
 databasen mangler (det gør CI).
 
+`test/e2e.test.js` starter den rigtige `server.js` som child process med nodemailer mod en lokal
+SMTP-server (`smtp-server`/`mailparser`, kun devDependencies) og kører hele flowet: forespørgsel →
+pending + mailjob → SMTP nede → hård genstart (SIGKILL) → admin-mail → GET/HEAD uden sideeffekt →
+godkendelse via POST med CSRF → konfliktafvisning → afslag → gæste-mails med stabile Message-ID'er.
+
+CI (`.github/workflows/ci.yml`) kører testene mod en PostgreSQL 16-service, `npm audit --audit-level=high`
+og gitleaks på hele historikken ved hver push og pull request, uden path-filter. Hvad ejeren selv skal
+gøre før lancering, står i [`docs/launch-checklist.md`](../docs/launch-checklist.md).
+
 ## Hosting
 
 Enhver Node.js-host med PostgreSQL kan bruges (f.eks. Render, Railway, Fly.io eller en VPS bag Nginx).

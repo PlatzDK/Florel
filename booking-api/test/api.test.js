@@ -6,7 +6,7 @@ const { setupDb, startApp, clock, validBooking, postJson, testConfig } = require
 const { createPool } = require('../src/db');
 
 const ORIGIN = 'https://platzdk.github.io';
-const KEY = 'test-key-0123456789abcdef';
+const IDEMPOTENCY = 'test-idem-0123456789abcdef';
 
 async function countRows(pool) {
     const b = await pool.query('SELECT count(*)::int AS n FROM bookings');
@@ -156,16 +156,16 @@ test('idempotent submission: retry returns the same booking; changed payload is 
     if (!db) return;
     const { base } = await startApp(t, { pool: db.pool });
 
-    const first = await postJson(base, '/api/booking', validBooking(), { 'Idempotency-Key': KEY });
+    const first = await postJson(base, '/api/booking', validBooking(), { 'Idempotency-Key': IDEMPOTENCY });
     assert.equal(first.status, 201);
     const a = await first.json();
 
-    const retry = await postJson(base, '/api/booking', validBooking(), { 'Idempotency-Key': KEY });
+    const retry = await postJson(base, '/api/booking', validBooking(), { 'Idempotency-Key': IDEMPOTENCY });
     assert.equal(retry.status, 200);
     const b = await retry.json();
     assert.equal(b.bookingId, a.bookingId);
 
-    const changed = await postJson(base, '/api/booking', validBooking({ guests: '5' }), { 'Idempotency-Key': KEY });
+    const changed = await postJson(base, '/api/booking', validBooking({ guests: '5' }), { 'Idempotency-Key': IDEMPOTENCY });
     assert.equal(changed.status, 409);
     assert.equal((await changed.json()).code, 'idempotency_conflict');
 

@@ -68,8 +68,9 @@ On every push to `main` (and on manual dispatch) the workflow:
    booking API, dynamically used CSS classes are in the built CSS, and no non-public files are in the output.
 3. Runs the site tests and deploys `_site/` to GitHub Pages.
 
-Pull requests run the build and verification steps without deploying. API tests run in `.github/workflows/ci.yml`
-for every push and pull request, including API-only changes.
+Pull requests run the build and verification steps without deploying. API tests (against PostgreSQL, including an
+end-to-end run with a local SMTP server), the browser journey, `npm audit` and a gitleaks secret scan run in
+`.github/workflows/ci.yml` for every push and pull request, including API-only changes.
 
 **Security headers:** GitHub Pages cannot set custom HTTP response headers. `index.html` therefore carries a
 Content-Security-Policy `<meta>` tag (scripts, styles, fonts and images only from the site; `connect-src`
