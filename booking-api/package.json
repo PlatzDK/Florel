@@ -1,21 +1,32 @@
 {
   "name": "skovkrogen-booking-api",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "description": "Booking approval API for Skovkrogen 37",
   "main": "server.js",
   "scripts": {
     "start": "node server.js",
-    "dev": "node --watch server.js"
+    "dev": "node --watch server.js",
+    "worker": "node worker.js",
+    "migrate": "node scripts/migrate.js",
+    "import:json": "node scripts/import-json.js",
+    "outbox": "node scripts/outbox.js",
+    "retention": "node scripts/retention.js",
+    "data-request": "node scripts/data-request.js",
+    "test": "node --test test/*.test.js"
   },
   "dependencies": {
-    "cors": "^2.8.5",
-    "express": "^4.19.2",
+    "express": "^4.22.3",
     "express-rate-limit": "^7.3.1",
-    "nodemailer": "^8.0.4",
+    "nodemailer": "^10.6.6",
+    "pg": "^8.23.1",
     "validator": "^13.12.0"
   },
   "engines": {
-    "node": ">=18.0.0"
+    "node": ">=20.0.0"
   },
-  "license": "MIT"
+  "license": "MIT",
+  "devDependencies": {
+    "mailparser": "^3.15.4",
+    "smtp-server": "^3.21.11"
+  }
 }

@@ -1,0 +1,12 @@
+# Kendte, vurderede fund i git-historikken. Tilføj kun linjer her efter en
+# konkret vurdering, og skriv begrundelsen. Rigtige hemmeligheder skal roteres,
+# ikke ignoreres.
+#
+# Testkonstant (idempotency-nøgle) i en API-test, ikke en hemmelighed; omdøbt
+# senere, men linjen findes i den allerede pushede commit bdef9f8.
+bdef9f81092c56e7948c7163743726b4a21f601c:booking-api/test/api.test.js:generic-api-key:9
+# Next.js-buildartefakt (.next/) committet 2025-11-21 og fjernet i 8e26c2e.
+# Nøglen er en build-genereret Server Actions-krypteringsnøgle fra en Next.js-
+# build, der ikke længere findes i repoet eller bruges af sitet. Historikken
+# omskrives ikke uden ejerens mandat; se docs/launch-checklist.md.
+adb27af49e589f263fed03b530f98d657120182c:.next/server/server-reference-manifest.json:generic-api-key:4
