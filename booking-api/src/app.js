@@ -145,13 +145,16 @@ function createApp({ config, pool, now = () => new Date(), rateLimits = {} }) {
     // link scanners and previews are harmless. The decision is a POST with a
     // double-submit CSRF value bound to the action and token.
     // ---------------------------------------------------------------------
-    const actionPath = '/api/booking/:action(approve|reject)/:token';
+    // Plain parameters (no inline regex) so the route works on Express 4 and 5;
+    // any other action falls through to the JSON 404 handler.
+    const actionPath = '/api/booking/:action/:token';
+    const onlyKnownActions = (req, _res, next) => (req.params.action === 'approve' || req.params.action === 'reject' ? next() : next('route'));
 
     const sendPage = (res, status, html) => res.status(status).set('Content-Security-Policy', PAGE_CSP).type('html').send(html);
     const notFoundPage = (res) => sendPage(res, 404, templates.resultPage('Ugyldigt link', 'Linket er ugyldigt, udløbet eller allerede brugt.', config.siteUrl));
     const expiredPage = (res) => sendPage(res, 410, templates.resultPage('Link udløbet', 'Linket er udløbet. Forespørgslen er ikke behandlet; kontakt gæsten direkte.', config.siteUrl));
 
-    app.get(actionPath, actionLimiter, async (req, res, next) => {
+    app.get(actionPath, onlyKnownActions, actionLimiter, async (req, res, next) => {
         try {
             const { action, token } = req.params;
             const at = now();
@@ -170,6 +173,7 @@ function createApp({ config, pool, now = () => new Date(), rateLimits = {} }) {
     });
 
     app.post(actionPath,
+        onlyKnownActions,
         actionLimiter,
         (req, res, next) => {
             const origin = req.get('Origin');

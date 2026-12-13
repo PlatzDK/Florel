@@ -82,17 +82,6 @@ and `connect-src` in the CSP.
 **Map and privacy:** the Google Maps embed is only loaded after the visitor clicks "Vis kort"; until then
 the page makes no requests to Google. The plain "Åbn i Google Maps" link is always available.
 
-### Vercel (alternative)
-
-The repository also includes a `vercel.json` configuration for deploying to [Vercel](https://vercel.com):
-
-1. Import the repository in the Vercel dashboard.
-2. Vercel will auto-detect the configuration — no manual settings are required.
-3. The build runs `npm ci` and `scripts/build-site.sh dist` (Tailwind CSS + gallery manifest + public files only).
-   Unlike GitHub Pages, Vercel sends the security headers configured in `vercel.json`.
-4. Keep `scripts/` in the repository for Vercel builds. Do not exclude it via `.vercelignore`, because Vercel also excludes ignored files from the build inputs.
-5. If you want helper files such as scripts, docs, or other non-public sources omitted from the served site, publish a dedicated build output directory that contains only the static site files instead of relying on `.vercelignore` for build-time assets.
-
 ### Booking API
 
 The booking API (`booking-api/`) must be deployed separately to any Node.js host (GitHub Pages only serves static files). See `booking-api/README.md` for setup details. For the GitHub Pages site, configure the API with:

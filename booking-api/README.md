@@ -49,7 +49,7 @@ npm start                 # API + outbox-worker i samme proces
 | Variabel | Påkrævet | Beskrivelse |
 |---|---|---|
 | `DATABASE_URL` | ja | PostgreSQL-forbindelse. Brug TLS (`sslmode=require`) mod en ekstern database. |
-| `API_BASE_URL` | ja | Offentlig HTTPS-URL til API'et, f.eks. `https://florel.onrender.com`. Bruges i godkend/afvis-links. |
+| `API_BASE_URL` | ja | Offentlig HTTPS-URL til API'et, f.eks. `https://api.example.com`. Bruges i godkend/afvis-links. |
 | `SITE_URL` | nej | Sitets URL inkl. `/Florel/` (standard `https://platzdk.github.io/Florel/`). |
 | `ALLOWED_ORIGINS` | ja | Kommasepareret liste af origins (kun skema + vært), f.eks. `https://platzdk.github.io`. Tom eller ugyldig liste stopper opstarten. |
 | `TRUST_PROXY` | ja (produktion) | `false`, antal proxy-hop (`1`–`9`) eller proxy-IP/CIDR-liste. Se nedenfor. `true` afvises. |
@@ -253,7 +253,7 @@ gøre før lancering, står i [`docs/launch-checklist.md`](../docs/launch-checkl
 
 ## Hosting
 
-Enhver Node.js-host med PostgreSQL kan bruges (f.eks. Render, Railway, Fly.io eller en VPS bag Nginx).
+Enhver Node.js-host med PostgreSQL kan bruges (en PaaS eller en VPS bag Nginx).
 
 1. Opret en PostgreSQL-database med krypterede backups.
 2. Sæt alle miljøvariabler på værten (se tabellen ovenfor).
