@@ -169,6 +169,9 @@ test('full booking flow through server.js with SMTP outage, crash/restart, confl
     // 4. Link scanner: GET + HEAD on all four links change nothing
     const la = links(adminA);
     const lb = links(adminB);
+    // The SMTP server can receive a mail a moment before the worker marks the job "sent";
+    // wait until the outbox is idle so the snapshot is stable.
+    await waitFor(async () => (await db.pool.query(`SELECT count(*)::int AS n FROM mail_outbox WHERE status <> 'sent'`)).rows[0].n === 0, { label: 'outbox idle' });
     const before = await snapshot(db.pool);
     const mailCount = smtp.state.mails.length;
     for (const url of [la.approve, la.reject, lb.approve, lb.reject]) {

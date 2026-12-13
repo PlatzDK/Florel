@@ -216,3 +216,15 @@ test('several confirmation pages open at once: each keeps its own CSRF cookie', 
     assert.equal(res.status, 403);
     assert.equal((await bookingState(db.pool, c.bookingId)).status, 'pending');
 });
+
+test('unknown actions are not routed to the decision handlers', async (t) => {
+    const db = await setupDb(t);
+    if (!db) return;
+    const { base } = await startApp(t, { pool: db.pool });
+    const token = 'a'.repeat(64);
+    for (const method of ['GET', 'POST']) {
+        const res = await fetch(`${base}/api/booking/delete/${token}`, { method });
+        assert.equal(res.status, 404);
+        assert.equal((await res.json()).code, 'not_found');
+    }
+});
