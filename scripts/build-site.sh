@@ -11,7 +11,9 @@ python3 scripts/generate_gallery.py
 
 rm -rf "$OUT"
 mkdir -p "$OUT"
-cp index.html gallery_data.json .nojekyll "$OUT"/
+cp index.html gallery_data.json "$OUT"/
+# GitHub Pages marker; .vercelignore leaves it out of Vercel builds, so it is optional.
+if [ -f .nojekyll ]; then cp .nojekyll "$OUT"/; fi
 cp -R assets "$OUT"/
 rm -f "$OUT/assets/css/tailwind.input.css"
 echo "Site built in $OUT"

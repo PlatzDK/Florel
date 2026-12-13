@@ -11,3 +11,7 @@ booking-api/
 # Documentation (not part of the deployed site)
 README.md
 LICENSE
+
+# Not part of the deployed site
+docs/
+tests/
