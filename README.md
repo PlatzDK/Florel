@@ -59,8 +59,8 @@ One-time setup: in the repository go to **Settings → Pages → Build and deplo
 
 On every push to `main` (and on manual dispatch) the workflow:
 
-1. Installs the pinned Tailwind CSS 3 build (`npm ci`) and runs `scripts/build-site.sh`, which builds
-   `assets/css/tailwind.css` from `tailwind.config.js`, regenerates `gallery_data.json` and assembles `_site/`
+1. Installs the pinned Tailwind CSS 4 build (`npm ci`) and runs `scripts/build-site.sh`, which builds
+   `assets/css/tailwind.css` from `assets/css/tailwind.input.css`, regenerates `gallery_data.json` and assembles `_site/`
    containing only `index.html`, `gallery_data.json`, `.nojekyll` and `assets/` — `booking-api/`, `scripts/`,
    `node_modules/`, docs and `.github/` are never published.
 2. Runs `scripts/verify-site.sh`: gallery images and every local asset exist, no root-absolute paths

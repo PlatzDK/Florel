@@ -1,35 +1,91 @@
-/* Source for assets/css/tailwind.css (generated – run `npm run build:css`). */
+/*
+ * Source for assets/css/tailwind.css (generated – run `npm run build:css`).
+ * Tailwind CSS 4: the theme lives here (no tailwind.config.js).
+ *
+ * Automatic source detection is switched off; only the files below are
+ * scanned. Class names built in JavaScript must appear there as complete
+ * literal strings (gallery grid, language buttons, form states).
+ */
+@import 'tailwindcss' source(none);
+@source '../../index.html';
+@source '../js';
+
+@theme {
+  --color-forest: #0f1612;
+  --color-peat: #1a1e1c;
+  --color-sand: #e3ddd3;
+  --color-slate: #2c3534;
+  --color-teal: #1b3b36;
+  --color-smoke: #8a9694;
+  --color-copper: #b87d4b;
+  --color-rust: #9a5b38;
+  --color-junebug: #4a3b4f;
+
+  --font-sans: Inter, ui-sans-serif, system-ui, sans-serif;
+}
+
+/*
+  The default border color has changed to `currentcolor` in Tailwind CSS v4,
+  so we've added these compatibility styles to make sure everything still
+  looks the same as it did with Tailwind CSS v3.
+
+  If we ever want to remove these styles, we need to add an explicit border
+  color utility to any element that depends on these defaults.
+*/
+@layer base {
+  *,
+  ::after,
+  ::before,
+  ::backdrop,
+  ::file-selector-button {
+    border-color: var(--color-gray-200, currentcolor);
+  }
+}
+
+/*
+  Tailwind CSS 4 defaults kept as in v3: placeholder colour (v4 uses 50 % of
+  the text colour) and the pointer cursor on buttons (v4 uses `default`).
+*/
+@layer base {
+  input::placeholder,
+  textarea::placeholder {
+    color: #9ca3af;
+  }
+
+  button:not(:disabled),
+  [role='button']:not(:disabled) {
+    cursor: pointer;
+  }
+}
 
 /* Inter, self-hosted (SIL Open Font License 1.1 – see assets/fonts/inter/OFL.txt) */
-@font-face {
+@layer base {
+  @font-face {
     font-family: 'Inter';
     font-style: normal;
     font-weight: 300;
     font-display: swap;
     src: url('../fonts/inter/inter-latin-300-normal.woff2') format('woff2');
-}
-@font-face {
+  }
+  @font-face {
     font-family: 'Inter';
     font-style: normal;
     font-weight: 400;
     font-display: swap;
     src: url('../fonts/inter/inter-latin-400-normal.woff2') format('woff2');
-}
-@font-face {
+  }
+  @font-face {
     font-family: 'Inter';
     font-style: normal;
     font-weight: 600;
     font-display: swap;
     src: url('../fonts/inter/inter-latin-600-normal.woff2') format('woff2');
-}
-@font-face {
+  }
+  @font-face {
     font-family: 'Inter';
     font-style: normal;
     font-weight: 800;
     font-display: swap;
     src: url('../fonts/inter/inter-latin-800-normal.woff2') format('woff2');
+  }
 }
-
-@tailwind base;
-@tailwind components;
-@tailwind utilities;

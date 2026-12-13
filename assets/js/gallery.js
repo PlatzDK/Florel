@@ -111,9 +111,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
             images.forEach((img, i) => {
                 const spanClass = pattern[i % pattern.length];
-                let aspectClass = 'aspect-[16/9]';
-                if (spanClass === 'md:col-span-4') aspectClass = 'aspect-[3/4]';
-                if (spanClass === 'md:col-span-12') aspectClass = 'aspect-[21/9]';
+                let aspectClass = 'aspect-video';
+                if (spanClass === 'md:col-span-4') aspectClass = 'aspect-3/4';
+                if (spanClass === 'md:col-span-12') aspectClass = 'aspect-21/9';
 
                 const figure = document.createElement('figure');
                 figure.className = `${spanClass} relative ${aspectClass} group overflow-hidden bg-gray-900`;
