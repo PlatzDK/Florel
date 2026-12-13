@@ -43,17 +43,25 @@ external_loads = re.findall(r'<(?:script|link|img|iframe)[^>]+(?:src|href)="(htt
 if external_loads:
     errors.append(f"External resources loaded on page load: {external_loads}")
 
-# CSP must allow the configured booking API
-api = re.search(r'data-api-url="([^"]+)"', html)
+# The booking API (set at build time from BOOKING_API_URL) and the CSP's
+# connect-src must agree exactly: the API origin is allowed, nothing else is.
+api = re.search(r'data-api-url="([^"]*)"', html)
 csp = re.search(r'http-equiv="Content-Security-Policy"\s+content="([^"]+)"', html)
+if not api:
+    errors.append("data-api-url missing on #booking-form")
 if not csp:
     errors.append("Content-Security-Policy meta tag missing")
 elif api:
-    from urllib.parse import urlsplit
-    origin = "{0.scheme}://{0.netloc}".format(urlsplit(api.group(1)))
     connect = re.search(r"connect-src ([^;]+)", csp.group(1))
-    if not connect or origin not in connect.group(1).split():
-        errors.append(f"CSP connect-src does not allow the booking API {origin}")
+    allowed = connect.group(1).split() if connect else []
+    url = api.group(1)
+    expected = ["'self'"] + ([url] if url else [])
+    if url and not re.fullmatch(r"https://[A-Za-z0-9.-]+(:[0-9]+)?|http://(localhost|127\.0\.0\.1)(:[0-9]+)?", url):
+        errors.append(f"data-api-url is not an https origin: {url}")
+    if allowed != expected:
+        errors.append(f"CSP connect-src {allowed} does not match the booking API {expected}")
+if not api or not api.group(1):
+    print("Note: built without BOOKING_API_URL – the booking form is shown as closed.")
 
 # Gallery classes generated in JS must exist in the built CSS
 css = (site / "assets/css/tailwind.css").read_text(encoding="utf-8")

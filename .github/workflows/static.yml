@@ -52,8 +52,13 @@ jobs:
           pip install Pillow
 
       # Builds Tailwind CSS locally (no runtime CDN), regenerates the gallery
-      # manifest and copies only public files into _site/.
+      # manifest and copies only public files into _site/. The booking API's
+      # origin comes from the repository variable BOOKING_API_URL
+      # (Settings → Secrets and variables → Actions → Variables); without it
+      # the form is published as temporarily closed.
       - name: Build site
+        env:
+          BOOKING_API_URL: ${{ vars.BOOKING_API_URL }}
         run: bash scripts/build-site.sh _site
 
       - name: Verify site

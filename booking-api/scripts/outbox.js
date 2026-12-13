@@ -3,7 +3,7 @@
 /**
  * Operate the mail outbox (requires DATABASE_URL, i.e. shell access to the API host).
  *
- *   node scripts/outbox.js list [--status queued|sending|sent|failed]
+ *   node scripts/outbox.js list [--status queued|sending|sent|failed|cancelled]
  *   node scripts/outbox.js retry <job-id>
  *   node scripts/outbox.js retry-failed
  */

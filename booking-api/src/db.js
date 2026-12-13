@@ -60,8 +60,9 @@ function listMigrations() {
 /**
  * Apply pending migrations, each in its own transaction, serialised across
  * concurrent runners with an advisory lock. Returns the versions applied.
+ * `target` (e.g. '001') stops after that version; used to test data migrations.
  */
-async function migrate(pool, { log = () => {} } = {}) {
+async function migrate(pool, { log = () => {}, target = null } = {}) {
     const client = await pool.connect();
     const applied = [];
     try {
@@ -74,6 +75,7 @@ async function migrate(pool, { log = () => {} } = {}) {
         const { rows } = await client.query('SELECT version FROM schema_migrations');
         const done = new Set(rows.map((r) => r.version));
         for (const m of listMigrations()) {
+            if (target && m.version > target) break;
             if (done.has(m.version)) continue;
             await client.query('BEGIN');
             try {

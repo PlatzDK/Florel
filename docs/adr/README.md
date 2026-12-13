@@ -9,4 +9,4 @@ Væsentlige arkitekturbeslutninger for Skovkrogen 37 dokumenteres her som korte,
 
 | Nr. | Titel | Status |
 |---|---|---|
-| [0001](0001-bookingflow.md) | Bookingflow med ejer-indbakke, gæsteside og tilbudstrin | Foreslået |
+| [0001](0001-bookingflow.md) | Bookingflow med ejer-indbakke, gæsteside og tilbudstrin | Accepteret |

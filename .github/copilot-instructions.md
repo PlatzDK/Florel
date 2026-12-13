@@ -3,7 +3,7 @@
 ## Project overview
 
 Skovkrogen 37 is a static rental-property website for a fishing lodge near Silkeborg, Denmark.
-The site is a single-page HTML/TailwindCSS/vanilla-JS app deployed to GitHub Pages, paired with a separate Node.js/Express booking-approval API.
+The site is a single-page HTML/TailwindCSS/vanilla-JS app deployed to GitHub Pages, paired with a separate Node.js/Express booking API (enquiries, offers, an owner inbox and a personal page per guest).
 
 ## Repository layout
 
@@ -20,10 +20,11 @@ assets/
   js/nav.js                 Mobile navigation
   images/gallery/<category> Source images per category
 booking-api/
-  server.js, worker.js      Entry points (API + outbox worker)
-  src/                      App, config, validation, DB, outbox, templates
+  server.js, worker.js      Entry points (API + worker: outbox and maintenance)
+  src/                      App, config, validation, DB, workflow, auth, links, outbox
+  src/pages/, src/mail/     Server-rendered guest page and owner inbox; mails and .ics
   migrations/               Versioned PostgreSQL migrations
-  scripts/                  migrate, import-json, outbox, retention, data-request
+  scripts/                  migrate, owner, import-json, outbox, retention, data-request
   test/                     node:test suite (PostgreSQL)
   .env.example              Environment variables
 scripts/
@@ -43,16 +44,17 @@ gallery_data.json           Auto-generated gallery manifest (do not edit manuall
 |------------|---------------------------------------------------------------|
 | Frontend   | HTML 5, Vanilla JavaScript (ES6+), Tailwind CSS 3 (built locally) |
 | Fonts      | Inter, self-hosted (weights 300, 400, 600, 800)               |
-| Backend    | Node.js ≥ 20, Express 4, pg, Nodemailer, validator, express-rate-limit |
+| Backend    | Node.js ≥ 20, Express 5, pg, Nodemailer, validator, express-rate-limit |
 | Scripting  | Python 3 (gallery manifest), Bash build scripts               |
 | Deployment | GitHub Pages (static site), separate Node host (API)          |
-| Database   | PostgreSQL (bookings + mail outbox)                           |
+| Database   | PostgreSQL (enquiries, offers, occupancy, events, mail outbox, owners) |
 
 ## Language & locale
 
 The site is translated into Danish, English and German by `assets/js/i18n.js` (DA is the default and the
-HTML fallback). Every new UI string needs all three languages. API error texts, e-mails and the
-approve/reject pages are Danish; the API also returns stable error `code`s that the frontend translates.
+HTML fallback). Every new UI string needs all three languages. Guest mails and the guest page use the
+enquiry's language (`booking-api/src/i18n.js`, also DA/EN/DE). The owner inbox and owner mails are Danish.
+API error texts are Danish; the API also returns stable error `code`s that the frontend translates.
 
 ## Coding conventions
 
@@ -96,19 +98,25 @@ approve/reject pages are Danish; the API also returns stable error `code`s that 
 
 ## Booking API workflow
 
-1. Guest submits the enquiry form → `POST /api/booking` → booking (`pending`) and an admin mail job are stored in one PostgreSQL transaction.
-2. The outbox worker sends the admin mail (retry/backoff, at-least-once).
-3. Admin opens the approve/reject link → `GET` only shows a confirmation page (no state change).
-4. Admin confirms → `POST` with CSRF → overlap check against approved stays, status change, both tokens invalidated and a guest mail job queued, all in one transaction.
-- Tokens are 256-bit random, valid 7 days, stored as hashes only.
-- No dashboard — privacy by design (occupancy never exposed publicly).
+Decided in `docs/adr/0001-bookingflow.md`.
+
+1. Guest submits the enquiry form → `POST /api/booking` → enquiry (`received`), event and mail jobs (owner
+   notice, guest receipt with a personal link) in one PostgreSQL transaction.
+2. The outbox worker sends the mails (retry/backoff, at-least-once).
+3. The owner logs in at `/admin` with a code sent by e-mail and sends an offer (`offered`, the dates are held),
+   confirms directly (`confirmed`) or declines.
+4. The guest accepts or declines the offer, or withdraws, on the personal page `/f/<id>/<signature>`
+   (HMAC capability link, never stored). Unanswered offers lapse; the owner can cancel a confirmed stay.
+- Stays, holds and owner blocks share one `occupancy` table with an EXCLUDE constraint (no overlaps).
+- Availability is never exposed publicly.
 
 ## Security practices
 
 - Honeypot field on the booking form for bot prevention.
 - Fail-closed CORS whitelist via `ALLOWED_ORIGINS`; explicit `TRUST_PROXY`.
 - Rate limiting on public endpoints; security headers and `Cache-Control: no-store` on the API.
-- All user input HTML-escaped in email templates; tokens/PII never logged.
+- All user input HTML-escaped (`html` tagged template); links, codes, cookies and PII never logged.
+- Owner sessions hashed in the DB with a per-session CSRF token; form POSTs must be same-origin.
 - Static site: CSP `<meta>` (GitHub Pages cannot send headers), no third-party requests until the map is clicked.
 - No secrets committed — use `.env` (gitignored).
 
@@ -124,8 +132,8 @@ python3 scripts/generate_gallery.py
 
 # Booking API (needs PostgreSQL)
 cd booking-api && npm ci && cp .env.example .env
-# Edit .env (DATABASE_URL, SMTP, CSRF_SECRET, …)
-npm run migrate && npm run dev
+# Edit .env (DATABASE_URL, SMTP, LINK_SECRET, …)
+npm run migrate && npm run owner -- add you@example.com && npm run dev
 TEST_DATABASE_URL=postgres://… npm test
 ```
 
@@ -133,7 +141,8 @@ TEST_DATABASE_URL=postgres://… npm test
 
 The GitHub Actions workflow (`.github/workflows/static.yml`) on push to `main`:
 1. Installs Node (Tailwind build) and Python.
-2. Runs `scripts/build-site.sh` (CSS, gallery manifest, `_site/` with only public files).
+2. Runs `scripts/build-site.sh` (CSS, gallery manifest, `_site/` with only public files; the booking API
+   origin comes from the repository variable `BOOKING_API_URL`).
 3. Runs `scripts/verify-site.sh` and the site tests.
 4. Deploys `_site/` to GitHub Pages at `https://platzdk.github.io/Florel/`.
 

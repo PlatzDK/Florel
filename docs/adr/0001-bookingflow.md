@@ -2,14 +2,17 @@
 
 | | |
 |---|---|
-| **Status** | Foreslået |
+| **Status** | Accepteret (2026-12-13) |
 | **Dato** | 2026-12-13 |
 | **Beslutter** | Ejeren (proces, vilkår, hosting) og vedligeholderen (teknik) |
 | **Berører** | `booking-api/`, `assets/js/booking.js`, `assets/js/i18n.js`, `index.html`, `docs/launch-checklist.md` |
 | **Erstatter** | Princippet "ingen dashboard og intet login" i `booking-api/README.md` og `.github/copilot-instructions.md` |
 
-Status forbliver *Foreslået*, indtil forudsætningen i afsnit 3 og de åbne spørgsmål i afsnit 8 er afklaret.
-Ejeren ændrer den derefter til *Accepteret* eller *Afvist*.
+Accepteret med beslutningen om at bygge flowet selv (afsnit 3: privat udlejning uden kanalsynkronisering
+og onlinebetaling) og at fjerne den tidligere hosting. Fase 1–3 og dele af fase 4 er implementeret i
+booking-api 3.0.0 (PR #64). Afsnit 10 beskriver, hvor implementeringen præciserer eller afviger fra
+skitsen. De åbne spørgsmål i afsnit 8 ændrer ikke beslutningen; de afgøres af ejeren i indbakkens
+indstillinger, i tilbuddene og i `docs/launch-checklist.md`.
 
 ## 1. Kontekst
 
@@ -425,3 +428,35 @@ accept i samme øjeblik, som tilbuddet udløber.
 - `.github/instructions/frontend.instructions.md`: afsnittet om visning af mailstatus efter succes.
 - `docs/launch-checklist.md`: nye punkter (opret ejer, abonnér på kalenderfeed, opsæt mailudbyderens
   webhook).
+
+## 10. Præciseringer ved implementeringen (booking-api 3.0.0)
+
+Fastlagt under implementeringen og en del af den accepterede beslutning:
+
+1. **Flere overgange.** Ejeren kan erstatte et åbent tilbud (`offered` → `offered`). Holdet bevares, det
+   gamle tilbud lukkes, og en tilbudsmail, der endnu ikke er sendt, annulleres. Ejeren kan også bekræfte på
+   gæstens vegne (`offered` → `confirmed`, fx efter en telefonsamtale); indbakken beder om en ekstra afkrydsning.
+2. **Mailstatus `cancelled`.** En mail, der er blevet forældet, før den blev sendt (et erstattet tilbud, en
+   påmindelse om en besvaret forespørgsel), sendes ikke, men får status `cancelled` med årsagen.
+   Tilbudsmailen nævner kun, at den erstatter et tidligere tilbud, hvis det tidligere faktisk blev sendt.
+3. **Mailtyper.** `owner_new_enquiry` (reply-to gæsten), `owner_update` (gæsten har accepteret, afslået
+   eller trukket tilbage, eller tilbuddet er udløbet), `owner_reminder`, `guest_receipt`, `guest_link`
+   ("send mit link igen"), `guest_offer`, `guest_confirmed`, `guest_changed`, `guest_declined`,
+   `guest_lapsed` og `guest_cancelled`. Er der ingen ejere, venter ejer-mails i køen.
+4. **Misbrugsgrænser.** Højst 3 kvitteringer og 3 link-mails pr. modtageradresse pr. døgn; en
+   link-bestilling sender links til højst de 5 seneste forespørgsler. Svaret er altid `202`.
+5. **Sprog og idempotens.** Sproget er en visningspræference, ikke en del af forespørgslen: et nyt forsøg
+   med samme `Idempotency-Key` efter et sprogskift er samme forespørgsel. Fingeraftrykket har derfor samme
+   felter som i 2.x, så migrerede fingeraftryk stadig gælder.
+6. **API-adressen er en build-variabel.** `BOOKING_API_URL` (repository-variabel) skrives ind i formularen
+   og sitets CSP ved hver build; kilden indeholder ingen host. Uden variablen vises formularen som
+   midlertidigt lukket. Wake-ping og koldstarts-timeout er fjernet.
+7. **Indbakken viser kun mulige handlinger.** Overlapper en ny forespørgsel noget i kalenderen, vises
+   tilbud og bekræftelse ikke, kun afvisning og ændring af datoer. Serveren afviser alligevel med `409`
+   uden sideeffekter.
+8. **Ikke implementeret endnu (fase 4):** bounce-webhook (`MAIL_WEBHOOK_SECRET`) og passkeys.
+   Kalenderfeed og automatisk retention er implementeret. Svar på mails til gæsten går til afsenderadressen
+   (`MAIL_FROM`), som derfor skal være en postkasse, ejeren læser.
+9. **Migration og import.** Migration `002` flytter 2.x-data som beskrevet i fase 1. Mails, der stod i kø i
+   2.x, flyttes ikke, fordi deres godkend/afvis-links hører til det gamle flow; ubesvarede forespørgsler
+   ligger i stedet i indbakken. `importer.js` er bevaret og opdateret til den nye model.

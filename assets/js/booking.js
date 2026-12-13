@@ -3,13 +3,20 @@
 /**
  * Booking enquiry form for Skovkrogen 37.
  *
- * - Submits JSON to the booking API (URL from the form's data-api-url).
+ * - Submits JSON to the booking API. Its URL is set at build time
+ *   (BOOKING_API_URL → data-api-url); without it the form is shown as closed.
+ * - The guest's language (da/en/de) is sent along; every mail to the guest is
+ *   written in it.
  * - Date limits follow Europe/Copenhagen; departure is at least one day after arrival.
  * - Each enquiry carries an Idempotency-Key that is reused when the same
  *   enquiry is retried, so a timeout or network error never creates duplicates.
+ *   The language is not part of the enquiry: switching it keeps the key.
  * - Requests time out and transient failures are retried automatically.
  * - Only a 2xx response with a valid JSON body counts as saved.
- * - After success, the reference and the owner-notification mail state are shown.
+ * - After success, the reference is shown; the guest's receipt mail carries a
+ *   personal link to follow and answer the enquiry.
+ * - "Lost your link?" asks the API to mail the links again. The answer is the
+ *   same whether or not the address is known.
  * - All messages are translated and re-rendered when the language changes.
  */
 
@@ -18,17 +25,25 @@
     if (!form) return;
 
     const apiUrl = (form.dataset.apiUrl || '').replace(/\/$/, '');
+    const resendForm = document.getElementById('booking-resend-form');
+
     if (!apiUrl) {
-        console.warn('Booking form: data-api-url attribute is missing.');
+        // Built without BOOKING_API_URL: say so instead of failing on submit.
+        const notice = document.getElementById('booking-unavailable');
+        if (notice) notice.classList.remove('hidden');
+        for (const f of [form, resendForm]) {
+            if (!f) continue;
+            Array.from(f.elements).forEach((el) => { el.disabled = true; });
+            f.setAttribute('aria-disabled', 'true');
+        }
         return;
     }
 
-    const REQUEST_TIMEOUT_MS = 30000; // the API host may need a cold start
+    const REQUEST_TIMEOUT_MS = 15000;
     const MAX_ATTEMPTS = 2;
     const RETRY_DELAY_MS = 2000;
-    const STATUS_POLL_MS = 4000;
-    const STATUS_POLL_MAX = 8;
     const TIME_ZONE = 'Europe/Copenhagen';
+    const LANGUAGES = ['da', 'en', 'de'];
     const FIELDS = ['name', 'email', 'phone', 'checkin', 'checkout', 'guests', 'message'];
 
     const submitBtn = document.getElementById('booking-submit');
@@ -36,7 +51,6 @@
     const spinner = document.getElementById('booking-spinner');
     const successBox = document.getElementById('booking-success');
     const successRef = document.getElementById('booking-success-reference');
-    const successStatus = document.getElementById('booking-success-status');
     const errorBox = document.getElementById('booking-error');
     const errorText = document.getElementById('booking-error-text');
     const errorList = document.getElementById('booking-error-list');
@@ -45,12 +59,10 @@
 
     // Current UI state, re-rendered on language change
     const state = { loading: false, error: null, success: null };
+    const resend = { loading: false, result: null };
     // Idempotency keys per enquiry content: retrying the same enquiry (even after
     // editing and changing it back) reuses its key, so it is never created twice.
     const keysByFingerprint = new Map();
-    let pollTimer = null;
-
-    wakeApi();
 
     /* -------------------------------------------------------------- */
     /* i18n helpers                                                   */
@@ -58,6 +70,11 @@
     function t(key, fallback) {
         const dict = window.__i18n || {};
         return dict[key] !== undefined ? dict[key] : fallback;
+    }
+
+    function currentLanguage() {
+        const lang = window.__currentLang || document.documentElement.lang || 'da';
+        return LANGUAGES.includes(lang) ? lang : 'da';
     }
 
     /* -------------------------------------------------------------- */
@@ -118,10 +135,9 @@
         }
 
         // Success
-        if (state.success) {
-            successRef.textContent = state.success.reference;
-            successStatus.textContent = t(`booking.notify.${state.success.notification}`, '');
-        }
+        if (state.success) successRef.textContent = state.success.reference;
+
+        renderResend();
     }
 
     function errorMessage(error) {
@@ -160,13 +176,12 @@
 
     function showSuccess(data) {
         state.error = null;
-        state.success = { reference: data.reference, bookingId: data.bookingId, notification: data.notification || 'queued' };
+        state.success = { reference: data.reference, bookingId: data.bookingId };
         markInvalidFields([]);
         form.classList.add('hidden');
         successBox.classList.remove('hidden');
         render();
         successBox.focus();
-        pollNotification(0);
     }
 
     /* -------------------------------------------------------------- */
@@ -205,6 +220,14 @@
 
     const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
+    /** Turn a non-2xx response into an error state. */
+    function apiError(data) {
+        if (data && typeof data.code === 'string') {
+            return { kind: 'api', code: data.code, message: data.error, details: Array.isArray(data.details) ? data.details : [] };
+        }
+        return { kind: 'server' };
+    }
+
     /**
      * POST the enquiry. Retries network errors, timeouts and 502/503/504 with
      * the same idempotency key. Resolves to { ok: true, data } or { ok: false, error }.
@@ -236,37 +259,9 @@
                 await sleep(RETRY_DELAY_MS);
                 continue;
             }
-            if (data && typeof data.code === 'string') {
-                return { ok: false, error: { kind: 'api', code: data.code, message: data.error, details: Array.isArray(data.details) ? data.details : [] } };
-            }
-            return { ok: false, error: { kind: 'server' } };
+            return { ok: false, error: apiError(data) };
         }
         return { ok: false, error: lastError };
-    }
-
-    async function pollNotification(round) {
-        clearTimeout(pollTimer);
-        const s = state.success;
-        if (!s || round >= STATUS_POLL_MAX) return;
-        if (s.notification === 'sent' || s.notification === 'failed') return;
-        pollTimer = setTimeout(async () => {
-            try {
-                const { res, data } = await fetchJson(`${apiUrl}/api/booking/status/${encodeURIComponent(s.bookingId)}`, { cache: 'no-store' }, 10000);
-                if (res.ok) {
-                    if (data && typeof data.notification === 'string') {
-                        s.notification = data.notification;
-                        render();
-                    }
-                }
-            } catch {
-                // Keep the last known state; the enquiry itself is saved.
-            }
-            pollNotification(round + 1);
-        }, STATUS_POLL_MS);
-    }
-
-    function wakeApi() {
-        fetch(`${apiUrl}/health`, { method: 'GET', mode: 'cors', cache: 'no-store', keepalive: true }).catch(() => {});
     }
 
     /* -------------------------------------------------------------- */
@@ -285,7 +280,7 @@
         const honeypot = form.elements.website;
         if (honeypot && honeypot.value) return;
 
-        const body = {
+        const enquiry = {
             name: getValue('name'),
             email: getValue('email'),
             phone: getValue('phone'),
@@ -293,9 +288,8 @@
             checkout: getValue('checkout'),
             guests: getValue('guests'),
             message: getValue('message'),
-            website: '',
         };
-        const fingerprint = JSON.stringify(body);
+        const fingerprint = JSON.stringify(enquiry);
         if (!keysByFingerprint.has(fingerprint)) keysByFingerprint.set(fingerprint, newKey());
         const key = keysByFingerprint.get(fingerprint);
 
@@ -303,7 +297,7 @@
         state.error = null;
         render();
 
-        const result = await submitEnquiry(body, key);
+        const result = await submitEnquiry({ ...enquiry, language: currentLanguage(), website: '' }, key);
         state.loading = false;
         if (result.ok) {
             keysByFingerprint.clear();
@@ -312,6 +306,74 @@
             showError(result.error);
         }
     });
+
+    /* -------------------------------------------------------------- */
+    /* "Lost your link?"                                              */
+    /* -------------------------------------------------------------- */
+    const resendEmail = document.getElementById('bf-resend-email');
+    const resendBtn = document.getElementById('booking-resend-submit');
+    const resendStatus = document.getElementById('booking-resend-status');
+
+    function renderResend() {
+        if (!resendForm) return;
+        resendBtn.disabled = resend.loading;
+        resendBtn.setAttribute('aria-busy', resend.loading ? 'true' : 'false');
+        resendBtn.textContent = resend.loading
+            ? t('booking.sending', 'Sending…')
+            : t('booking.resend.submit', 'Send the link again');
+
+        const r = resend.result;
+        let text = '';
+        if (r && r.ok) {
+            text = t('booking.resend.done', '');
+        } else if (r && r.error) {
+            const field = (r.error.details || [])[0];
+            if (field) text = t(`booking.error.field.${field.code}`, field.message || field.code);
+            else if (r.error.kind === 'api') text = errorMessage(r.error);
+            else text = t('booking.resend.failed', 'The link could not be sent right now. Please try again later.');
+        }
+        resendStatus.textContent = text;
+        resendStatus.classList.toggle('hidden', !text);
+        if (r && r.error && (r.error.details || []).length) {
+            resendEmail.setAttribute('aria-invalid', 'true');
+            resendEmail.setAttribute('aria-describedby', 'booking-resend-status');
+        } else {
+            resendEmail.removeAttribute('aria-invalid');
+            resendEmail.removeAttribute('aria-describedby');
+        }
+    }
+
+    if (resendForm) {
+        resendForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            if (resend.loading) return;
+            const honeypot = resendForm.elements.website;
+            if (honeypot && honeypot.value) return;
+
+            resend.loading = true;
+            resend.result = null;
+            render();
+            let result;
+            try {
+                const { res, data } = await fetchJson(`${apiUrl}/api/booking/resend-link`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ email: resendEmail.value.trim(), website: '' }),
+                }, REQUEST_TIMEOUT_MS);
+                if (res.ok) {
+                    result = data && data.success === true ? { ok: true } : { error: { kind: 'unexpected' } };
+                } else {
+                    result = { error: apiError(data) };
+                }
+            } catch (err) {
+                result = { error: { kind: err && err.name === 'AbortError' ? 'timeout' : 'network' } };
+            }
+            resend.loading = false;
+            resend.result = result;
+            render();
+            if (result.error && (result.error.details || []).length) resendEmail.focus();
+        });
+    }
 
     render();
 })();

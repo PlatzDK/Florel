@@ -6,16 +6,19 @@
  * - The whole file is validated before anything is written; any problem
  *   aborts the import (a damaged file is never treated as "no bookings").
  * - Everything is written in one transaction.
- * - Re-running is safe: bookings that already exist with identical data (every
- *   migrated field) are skipped; an existing id with any difference aborts.
+ * - Re-running is safe: enquiries that already exist with identical data
+ *   (every migrated field) are skipped; an existing id with any difference aborts.
  * - A dry run runs the same inserts and constraint checks and rolls back.
- * - IDs, dates, status and still-pending tokens (stored as hashes) are kept.
+ * - IDs and dates are kept. pending → received (it appears in the inbox),
+ *   approved → confirmed with the stay in the calendar, rejected → declined.
+ *   The old approve/reject tokens are dropped: that flow no longer exists.
  * - No mails are queued and the source file is never modified or deleted.
  */
 
 const { withTransaction } = require('./db');
 const { isIsoDate } = require('./dates');
-const { hashToken } = require('./bookings');
+
+const STATUS = { pending: 'received', approved: 'confirmed', rejected: 'declined' };
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const TOKEN_RE = /^[0-9a-f]{64}$/;
@@ -64,35 +67,26 @@ function validateLegacy(data) {
             checkout: b.checkout,
             guests: b.guests,
             message: (b.message || '').trim(),
-            status: b.status,
-            approveTokenHash: pending && b.approveToken ? hashToken(b.approveToken) : null,
-            rejectTokenHash: pending && b.rejectToken ? hashToken(b.rejectToken) : null,
-            tokenExpiresAt: new Date(b.expiresAt),
-            submittedAt: new Date(b.submittedAt),
+            status: STATUS[b.status],
+            createdAt: new Date(b.submittedAt),
             resolvedAt: pending ? null : new Date(b.resolvedAt || b.submittedAt),
         });
     }
     return { problems, records };
 }
 
-const IMPORTED_COLUMNS = `name, email, phone, checkin, checkout, guests, message, status,
-    approve_token_hash, reject_token_hash, token_expires_at, submitted_at, resolved_at`;
+const IMPORTED_COLUMNS = 'name, email, phone, checkin, checkout, guests, message, status, created_at, closed_at';
 
-const sameBytes = (a, b) => (a === null || b === null ? a === b : Buffer.compare(a, b) === 0);
 const sameTime = (a, b) => (a === null || b === null ? a === b : new Date(a).getTime() === new Date(b).getTime());
 
 /** Fields that differ between an existing row and the record from the file. */
 function differences(e, r) {
     const diff = [];
-    for (const [col, key] of [['name', 'name'], ['email', 'email'], ['phone', 'phone'], ['checkin', 'checkin'],
-        ['checkout', 'checkout'], ['guests', 'guests'], ['message', 'message'], ['status', 'status']]) {
-        if (e[col] !== r[key]) diff.push(col);
+    for (const key of ['name', 'email', 'phone', 'checkin', 'checkout', 'guests', 'message', 'status']) {
+        if (e[key] !== r[key]) diff.push(key);
     }
-    if (!sameBytes(e.approve_token_hash, r.approveTokenHash)) diff.push('approveToken');
-    if (!sameBytes(e.reject_token_hash, r.rejectTokenHash)) diff.push('rejectToken');
-    if (!sameTime(e.token_expires_at, r.tokenExpiresAt)) diff.push('expiresAt');
-    if (!sameTime(e.submitted_at, r.submittedAt)) diff.push('submittedAt');
-    if (!sameTime(e.resolved_at, r.resolvedAt)) diff.push('resolvedAt');
+    if (!sameTime(e.created_at, r.createdAt)) diff.push('submittedAt');
+    if (!sameTime(e.closed_at, r.status === 'declined' ? r.resolvedAt : null)) diff.push('resolvedAt');
     return diff;
 }
 
@@ -117,17 +111,37 @@ async function importLegacy(pool, data, { dryRun = false } = {}) {
         let skipped = 0;
         for (const r of records) {
             const res = await client.query(
-                `INSERT INTO bookings (id, ${IMPORTED_COLUMNS})
-                 VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14)
+                `INSERT INTO enquiries (id, language, ${IMPORTED_COLUMNS}, updated_at)
+                 VALUES ($1, 'da', $2, $3, $4, $5, $6, $7, $8, $9, $10::timestamptz, $11::timestamptz, COALESCE($11::timestamptz, $10::timestamptz))
                  ON CONFLICT (id) DO NOTHING`,
                 [r.id, r.name, r.email, r.phone, r.checkin, r.checkout, r.guests, r.message, r.status,
-                    r.approveTokenHash, r.rejectTokenHash, r.tokenExpiresAt, r.submittedAt, r.resolvedAt],
+                    r.createdAt, r.status === 'declined' ? r.resolvedAt : null],
             );
-            if (res.rowCount === 1) { inserted += 1; continue; }
+            if (res.rowCount === 1) {
+                inserted += 1;
+                await client.query(
+                    `INSERT INTO events (enquiry_id, at, actor, type, data) VALUES ($1, $2, 'guest', 'received', '{"imported":true}')`,
+                    [r.id, r.createdAt],
+                );
+                if (r.status !== 'received') {
+                    await client.query(
+                        `INSERT INTO events (enquiry_id, at, actor, type, data) VALUES ($1, $2, 'owner', $3, '{"imported":true}')`,
+                        [r.id, r.resolvedAt, r.status],
+                    );
+                }
+                if (r.status === 'confirmed') {
+                    await client.query(
+                        `INSERT INTO occupancy (kind, enquiry_id, period, active, created_at, updated_at)
+                         VALUES ('stay', $1, daterange($2::date, $3::date, '[)'), true, $4, $4)`,
+                        [r.id, r.checkin, r.checkout, r.resolvedAt],
+                    );
+                }
+                continue;
+            }
             // Only a row that is identical in every migrated field counts as "already imported".
-            // Anything else (e.g. approved in the file, pending or rejected in PostgreSQL) aborts,
-            // so an approved stay can never be skipped and end up outside the overlap protection.
-            const existing = await client.query(`SELECT ${IMPORTED_COLUMNS} FROM bookings WHERE id = $1`, [r.id]);
+            // Anything else (e.g. approved in the file, declined in PostgreSQL) aborts,
+            // so a confirmed stay can never be skipped and end up outside the overlap protection.
+            const existing = await client.query(`SELECT ${IMPORTED_COLUMNS} FROM enquiries WHERE id = $1`, [r.id]);
             const diff = differences(existing.rows[0], r);
             if (diff.length) {
                 throw new Error(`Importen er afbrudt: booking ${r.id} findes allerede med andre data (${diff.join(', ')}). Intet er skrevet.`);
@@ -140,7 +154,7 @@ async function importLegacy(pool, data, { dryRun = false } = {}) {
     }).catch((err) => {
         if (err instanceof DryRunRollback) return err.result;
         if (err.code === '23P01') {
-            throw new Error('Importen er afbrudt: filen indeholder overlappende godkendte bookinger, eller en godkendt booking overlapper en eksisterende. Ret dem manuelt først. Intet er skrevet.');
+            throw new Error('Importen er afbrudt: filen indeholder overlappende godkendte bookinger, eller en godkendt booking overlapper noget, der allerede står i kalenderen. Ret dem manuelt først. Intet er skrevet.');
         }
         throw err;
     });

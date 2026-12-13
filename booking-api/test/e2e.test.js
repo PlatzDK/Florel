@@ -2,18 +2,19 @@
 
 /**
  * End-to-end flow against the real entry point (server.js as a child process),
- * real PostgreSQL migrations and a controlled local SMTP server:
+ * real PostgreSQL migrations, the owner CLI and a controlled local SMTP server:
  *
- * submit → durable pending booking + mail job → SMTP failure + crash/restart →
- * admin mail → GET/HEAD without side effects → POST with CSRF → conflict check →
- * status + guest mail job → guest mail.
+ * owner added with the CLI → enquiry while SMTP is down → crash/restart →
+ * owner notice + guest receipt → owner logs in with a mailed code → offer →
+ * guest opens the link from the mail and accepts → confirmation with calendar
+ * event → overlapping enquiry refused, then declined → stay cancelled.
  */
 
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const net = require('net');
 const path = require('path');
-const { spawn } = require('child_process');
+const { spawn, execFileSync } = require('child_process');
 const { SMTPServer } = require('smtp-server');
 const { simpleParser } = require('mailparser');
 const { setupDb, snapshot } = require('./helpers');
@@ -72,29 +73,17 @@ function stopApi(api, signal = 'SIGTERM') {
     return new Promise((resolve) => { api.child.once('exit', resolve); api.child.kill(signal); });
 }
 
-async function openConfirm(url) {
-    const res = await fetch(url);
-    const html = await res.text();
-    const csrf = (html.match(/name="csrf" value="([^"]+)"/) || [])[1];
-    const cookie = (res.headers.get('set-cookie') || '').split(';')[0];
-    return { res, html, csrf, cookie };
-}
 
-function postDecision(url, { csrf, cookie }) {
-    return fetch(url, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/x-www-form-urlencoded', Cookie: cookie, Origin: 'null' },
-        body: new URLSearchParams({ csrf }).toString(),
-    });
-}
+const form = (base, path, body, cookie) => fetch(`${base}${path}`, {
+    method: 'POST',
+    redirect: 'manual',
+    headers: { 'Content-Type': 'application/x-www-form-urlencoded', Origin: base, ...(cookie ? { Cookie: cookie } : {}) },
+    body: new URLSearchParams(body),
+});
 
-function links(mail) {
-    const approve = mail.html.match(/href="([^"]+\/api\/booking\/approve\/[0-9a-f]{64})"/)[1];
-    const reject = mail.html.match(/href="([^"]+\/api\/booking\/reject\/[0-9a-f]{64})"/)[1];
-    return { approve, reject };
-}
+const linkIn = (mail) => /(http:\/\/127\.0\.0\.1:\d+\/f\/[0-9a-f-]{36}\/[A-Za-z0-9_-]{43})/.exec(mail.text)[1];
 
-test('full booking flow through server.js with SMTP outage, crash/restart, conflict check and guest mails', { timeout: 90000 }, async (t) => {
+test('full flow through server.js: SMTP outage, crash/restart, e-mail login, offer, guest acceptance, conflict, cancellation', { timeout: 90000 }, async (t) => {
     const db = await setupDb(t);
     if (!db) return;
 
@@ -113,107 +102,121 @@ test('full booking flow through server.js with SMTP outage, crash/restart, confl
         SITE_URL: 'https://platzdk.github.io/Florel/',
         ALLOWED_ORIGINS: ORIGIN,
         TRUST_PROXY: 'false',
-        CSRF_SECRET: 'e2e'.repeat(16),
+        LINK_SECRET: 'e2e'.repeat(16),
         SMTP_HOST: '127.0.0.1',
         SMTP_PORT: String(smtp.port),
         SMTP_SECURE: 'false',
         SMTP_USER: 'booking@example.test',
         SMTP_PASS: 'not-a-real-password',
-        ADMIN_EMAIL: 'owner@example.test',
         OUTBOX_POLL_MS: '200',
         OUTBOX_MAX_ATTEMPTS: '5',
     };
+
+    // 0. The owner is added with the CLI
+    const ownerCli = path.join(__dirname, '..', 'scripts', 'owner.js');
+    assert.match(execFileSync(process.execPath, [ownerCli, 'add', 'Owner@Example.test'], { env, encoding: 'utf8' }), /Ejer tilføjet: owner@example\.test/);
+    assert.match(execFileSync(process.execPath, [ownerCli, 'list'], { env, encoding: 'utf8' }), /owner@example\.test/);
 
     let api = startApi(env);
     t.after(() => stopApi(api));
     await waitFor(async () => (await fetch(`${base}/ready`).catch(() => null))?.ok, { label: 'API ready' });
 
-    // 1. Submit while SMTP is down: booking is saved, mail is retried, never reported as sent
-    const submit = (name, checkin, checkout) => fetch(`${base}/api/booking`, {
+    // 1. Submit while SMTP is down: the enquiry is saved, mails are retried
+    const submit = (name, checkin, checkout, language) => fetch(`${base}/api/booking`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', Origin: ORIGIN, 'Idempotency-Key': `e2e-${name}-key-0123456789` },
-        body: JSON.stringify({ name, email: `${name.toLowerCase()}@example.com`, checkin, checkout, guests: '2', message: '' }),
+        body: JSON.stringify({ language, name, email: `${name.toLowerCase()}@example.com`, checkin, checkout, guests: '2', message: '' }),
     });
-    const resA = await submit('Alice', '2027-07-10', '2027-07-14');
+    const resA = await submit('Alice', '2027-07-10', '2027-07-14', 'en');
     assert.equal(resA.status, 201);
     const a = await resA.json();
-    assert.equal(a.notification, 'queued');
+    assert.equal(a.status, 'received');
 
     await waitFor(async () => {
-        const { rows } = await db.pool.query('SELECT attempts, status, last_error FROM mail_outbox WHERE booking_id = $1', [a.bookingId]);
+        const { rows } = await db.pool.query(`SELECT attempts, status, last_error FROM mail_outbox WHERE enquiry_id = $1 AND kind = 'owner_new_enquiry'`, [a.bookingId]);
         return rows[0].attempts >= 1 && rows[0].status === 'queued' && /451/.test(rows[0].last_error || '');
     }, { label: 'first failed attempt' });
-    assert.equal((await (await fetch(`${base}/api/booking/status/${a.bookingId}`)).json()).notification, 'retrying');
     assert.equal(smtp.state.mails.length, 0);
 
-    // 2. Crash the API (SIGKILL) and restart it with SMTP back up: nothing is lost
+    // 2. Crash (SIGKILL) and restart with SMTP back up: nothing is lost
     await stopApi(api, 'SIGKILL');
-    const pending = await db.pool.query('SELECT status FROM bookings WHERE id = $1', [a.bookingId]);
-    assert.equal(pending.rows[0].status, 'pending');
     smtp.state.down = false;
-    // Let the backoff elapse (instead of waiting 30 s)
+    // Time passes: backoff is over, and a job the killed process held keeps its lease until it runs out
     await db.pool.query(`UPDATE mail_outbox SET next_attempt_at = now() WHERE status = 'queued'`);
+    await db.pool.query(`UPDATE mail_outbox SET locked_until = now() WHERE status = 'sending'`);
     api = startApi(env);
     await waitFor(async () => (await fetch(`${base}/ready`).catch(() => null))?.ok, { label: 'API ready after restart' });
 
-    const adminA = await waitFor(() => smtp.state.mails.find((m) => /Ny bookingforespørgsel/.test(m.subject) && m.html.includes('Alice')), { label: 'admin mail A' });
-    assert.equal(adminA.to.text, 'owner@example.test');
-    await waitFor(async () => (await (await fetch(`${base}/api/booking/status/${a.bookingId}`)).json()).notification === 'sent', { label: 'status sent' });
+    const ownerA = await waitFor(() => smtp.state.mails.find((m) => /^Ny forespørgsel/.test(m.subject) && m.text.includes('Alice')), { label: 'owner mail A' });
+    assert.equal(ownerA.to.text, 'owner@example.test');
+    assert.equal(ownerA.replyTo.text, 'alice@example.com');
+    const receiptA = await waitFor(() => smtp.state.mails.find((m) => m.to.text === 'alice@example.com' && /^We have received your enquiry/.test(m.subject)), { label: 'receipt A' });
+    const linkA = linkIn(receiptA);
 
     // 3. A second, overlapping enquiry is accepted (enquiries may overlap)
-    const resB = await submit('Bob', '2027-07-12', '2027-07-16');
-    assert.equal(resB.status, 201);
-    const b = await resB.json();
-    const adminB = await waitFor(() => smtp.state.mails.find((m) => /Ny bookingforespørgsel/.test(m.subject) && m.html.includes('Bob')), { label: 'admin mail B' });
+    const b = await (await submit('Bob', '2027-07-12', '2027-07-16', 'da')).json();
+    await waitFor(() => smtp.state.mails.find((m) => /^Ny forespørgsel/.test(m.subject) && m.text.includes('Bob')), { label: 'owner mail B' });
 
-    // 4. Link scanner: GET + HEAD on all four links change nothing
-    const la = links(adminA);
-    const lb = links(adminB);
-    // The SMTP server can receive a mail a moment before the worker marks the job "sent";
-    // wait until the outbox is idle so the snapshot is stable.
-    await waitFor(async () => (await db.pool.query(`SELECT count(*)::int AS n FROM mail_outbox WHERE status <> 'sent'`)).rows[0].n === 0, { label: 'outbox idle' });
+    // 4. The owner logs in with a code sent by mail and lands on the enquiry from the notice
+    const inboxLink = /(http:\/\/[^\s]+\/admin\/enquiries\/[0-9a-f-]{36})/.exec(ownerA.text)[1];
+    const unauth = await fetch(inboxLink, { redirect: 'manual' });
+    const next = new URL(unauth.headers.get('location'), base).searchParams.get('next');
+    const start = await form(base, '/admin/login', { email: 'owner@example.test', next });
+    const loginCookie = start.headers.get('set-cookie').split(';')[0];
+    const codeMail = await waitFor(() => smtp.state.mails.find((m) => /Loginkode/.test(m.subject)), { label: 'login code' });
+    const code = /\b(\d{6})\b/.exec(codeMail.text)[1];
+    const loggedIn = await form(base, '/admin/login/code', { code, next }, loginCookie);
+    assert.equal(loggedIn.status, 303);
+    assert.equal(loggedIn.headers.get('location'), `/admin/enquiries/${a.bookingId}`);
+    const session = loggedIn.headers.getSetCookie().find((c) => c.startsWith('florel_admin=')).split(';')[0];
+    const csrf = /name="csrf" value="([^"]+)"/.exec(await (await fetch(inboxLink, { headers: { Cookie: session } })).text())[1];
+
+    // 5. Offer → the guest opens the link from the offer mail and accepts
+    const validUntil = new Date(Date.now() + 5 * 86400000).toISOString().slice(0, 10);
+    assert.equal((await form(base, `/admin/enquiries/${a.bookingId}/offer`, { csrf, price: '£ 600 incl. cleaning', terms: '', valid_until: validUntil, message: 'Looking forward!' }, session)).status, 303);
+    const offerMail = await waitFor(() => smtp.state.mails.find((m) => /^Offer for your stay/.test(m.subject)), { label: 'offer mail' });
+    assert.match(offerMail.text, /£ 600 incl\. cleaning/);
+    assert.equal(linkIn(offerMail), linkA, 'the same personal link in every mail');
+    const guestPage = await (await fetch(linkA)).text();
+    assert.match(guestPage, /Offer – awaiting your reply/);
+    const accept = await form(base, `${new URL(linkA).pathname}/accept`, { confirm: 'yes' });
+    assert.equal(accept.status, 303);
+    const confirmed = await waitFor(() => smtp.state.mails.find((m) => /^Your stay is confirmed/.test(m.subject)), { label: 'confirmation' });
+    const ics = confirmed.attachments.find((x) => /calendar/.test(x.contentType));
+    assert.match(ics.content.toString(), /METHOD:PUBLISH/);
+    await waitFor(() => smtp.state.mails.find((m) => /^Tilbud accepteret/.test(m.subject)), { label: 'owner update' });
+
+    // 6. Confirming the overlapping B is refused without side effects; declining works
+    await waitFor(async () => (await db.pool.query(`SELECT count(*)::int AS n FROM mail_outbox WHERE status NOT IN ('sent', 'cancelled')`)).rows[0].n === 0, { label: 'outbox idle' });
     const before = await snapshot(db.pool);
-    const mailCount = smtp.state.mails.length;
-    for (const url of [la.approve, la.reject, lb.approve, lb.reject]) {
-        assert.equal((await fetch(url)).status, 200);
-        assert.equal((await fetch(url, { method: 'HEAD' })).status, 200);
-    }
-    await new Promise((r) => setTimeout(r, 600)); // give the worker a chance to (not) send anything
+    const refused = await form(base, `/admin/enquiries/${b.bookingId}/confirm`, { csrf, message: '' }, session);
+    assert.equal(refused.status, 409);
+    assert.match(await refused.text(), /overlapper et bekræftet ophold/);
     assert.equal(await snapshot(db.pool), before);
-    assert.equal(smtp.state.mails.length, mailCount);
+    assert.equal((await form(base, `/admin/enquiries/${b.bookingId}/decline`, { csrf, message: 'Desværre optaget.' }, session)).status, 303);
+    const declined = await waitFor(() => smtp.state.mails.find((m) => m.to.text === 'bob@example.com' && /^Svar på din forespørgsel/.test(m.subject)), { label: 'decline B' });
+    assert.match(declined.text, /Desværre optaget\./);
 
-    // 5. Approve A via the confirmation page
-    const pageA = await openConfirm(la.approve);
-    const approveA = await postDecision(la.approve, pageA);
-    assert.equal(approveA.status, 200);
-    const guestA = await waitFor(() => smtp.state.mails.find((m) => m.to.text === 'alice@example.com'), { label: 'guest mail A' });
-    assert.match(guestA.subject, /godkendt/);
+    // 7. The stay is cancelled: the guest's calendar event is withdrawn
+    assert.equal((await form(base, `/admin/enquiries/${a.bookingId}/cancel`, { csrf, confirm: 'yes', message: '' }, session)).status, 303);
+    const cancelled = await waitFor(() => smtp.state.mails.find((m) => /^Your stay has been cancelled/.test(m.subject)), { label: 'cancellation' });
+    assert.match(cancelled.attachments[0].content.toString(), /METHOD:CANCEL[\s\S]*SEQUENCE:1/);
 
-    // 6. Approving the overlapping B is refused without side effects; rejecting works
-    const pageB = await openConfirm(lb.approve);
-    const conflict = await postDecision(lb.approve, pageB);
-    assert.equal(conflict.status, 409);
-    assert.match(await conflict.text(), /overlapper en allerede godkendt booking/);
-    const stillPending = await db.pool.query('SELECT status FROM bookings WHERE id = $1', [b.bookingId]);
-    assert.equal(stillPending.rows[0].status, 'pending');
-    const rejectPage = await openConfirm(lb.reject);
-    assert.equal((await postDecision(lb.reject, rejectPage)).status, 200);
-    const guestB = await waitFor(() => smtp.state.mails.find((m) => m.to.text === 'bob@example.com'), { label: 'guest mail B' });
-    assert.match(guestB.subject, /Svar på din bookingforespørgsel/);
-
-    // 7. Exactly four mails, unique stable Message-IDs matching the outbox
+    // 8. Every outbox mail arrived once, with the Message-ID from the outbox
+    await waitFor(async () => (await db.pool.query(`SELECT count(*)::int AS n FROM mail_outbox WHERE status NOT IN ('sent', 'cancelled')`)).rows[0].n === 0, { label: 'outbox idle' });
     await new Promise((r) => setTimeout(r, 600));
-    assert.equal(smtp.state.mails.length, 4);
-    const ids = smtp.state.mails.map((m) => m.messageId.replace(/[<>]/g, ''));
-    assert.equal(new Set(ids).size, 4);
+    const outboxMails = smtp.state.mails.filter((m) => !/Loginkode/.test(m.subject));
+    const ids = outboxMails.map((m) => m.messageId.replace(/[<>]/g, ''));
+    assert.equal(new Set(ids).size, ids.length);
     const outboxIds = (await db.pool.query(`SELECT message_id FROM mail_outbox WHERE status = 'sent'`)).rows.map((r) => r.message_id.replace(/[<>]/g, ''));
     assert.deepEqual([...ids].sort(), outboxIds.sort());
-    const states = await db.pool.query('SELECT status FROM bookings ORDER BY submitted_at');
-    assert.deepEqual(states.rows.map((r) => r.status), ['approved', 'rejected']);
+    const states = await db.pool.query('SELECT status FROM enquiries ORDER BY created_at');
+    assert.deepEqual(states.rows.map((r) => r.status), ['cancelled', 'declined']);
 
-    // 8. Used links are dead; logs never contain tokens
-    assert.equal((await fetch(la.reject)).status, 404);
+    // 9. Logs never contain the login code, the session or the guest link's signature
     await stopApi(api);
     const log = api.output.join('');
-    for (const url of [la.approve, la.reject, lb.approve, lb.reject]) assert.ok(!log.includes(url.split('/').pop()));
+    for (const secret of [code, session.split('=')[1], linkA.split('/').pop(), 'alice@example.com', 'owner@example.test']) {
+        assert.ok(!log.includes(secret), `log contains ${secret.slice(0, 6)}…`);
+    }
 });

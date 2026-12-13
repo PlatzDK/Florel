@@ -9,7 +9,7 @@ const ORIGIN = 'https://platzdk.github.io';
 const IDEMPOTENCY = 'test-idem-0123456789abcdef';
 
 async function countRows(pool) {
-    const b = await pool.query('SELECT count(*)::int AS n FROM bookings');
+    const b = await pool.query('SELECT count(*)::int AS n FROM enquiries');
     const o = await pool.query('SELECT count(*)::int AS n FROM mail_outbox');
     return { bookings: b.rows[0].n, outbox: o.rows[0].n };
 }
@@ -67,6 +67,7 @@ test('validation errors are explicit 400s with field codes and Danish text', asy
         [{ checkin: '2027-02-29', checkout: '2027-03-03' }, 'checkin_invalid'],
         [{ checkin: '2027-07-14', checkout: '2027-07-14' }, 'checkout_not_after_checkin'],
         [{ message: 'x'.repeat(1001) }, 'message_too_long'],
+        [{ language: 'fr' }, 'language_invalid'],
     ];
     for (const [override, code] of cases) {
         const res = await postJson(base, '/api/booking', validBooking(override));
@@ -80,34 +81,72 @@ test('validation errors are explicit 400s with field codes and Danish text', asy
     assert.deepEqual(await countRows(db.pool), { bookings: 0, outbox: 0 });
 });
 
-test('successful submission stores pending booking and queued admin mail atomically', async (t) => {
+test('successful submission stores a received enquiry, the owner notice and the receipt atomically', async (t) => {
     const db = await setupDb(t);
     if (!db) return;
     const { base } = await startApp(t, { pool: db.pool, now: clock('2027-03-01T10:00:00Z') });
 
-    const res = await postJson(base, '/api/booking', validBooking({ guests: 4 }), { Origin: ORIGIN });
+    const res = await postJson(base, '/api/booking', validBooking({ guests: 4, language: 'en' }), { Origin: ORIGIN });
     assert.equal(res.status, 201);
     assert.equal(res.headers.get('access-control-allow-origin'), ORIGIN);
     assert.equal(res.headers.get('cache-control'), 'no-store');
     const body = await res.json();
+    assert.deepEqual(Object.keys(body).sort(), ['bookingId', 'reference', 'status', 'success']);
     assert.equal(body.success, true);
-    assert.equal(body.status, 'pending');
-    assert.equal(body.notification, 'queued');
+    assert.equal(body.status, 'received');
     assert.match(body.reference, /^[0-9A-F]{8}$/);
 
-    const { rows } = await db.pool.query('SELECT b.status, b.guests, o.kind, o.status AS mail FROM bookings b JOIN mail_outbox o ON o.booking_id = b.id');
-    assert.deepEqual(rows, [{ status: 'pending', guests: 4, kind: 'admin_notification', mail: 'queued' }]);
+    const { rows } = await db.pool.query(
+        `SELECT e.status, e.guests, e.language, o.kind, o.status AS mail
+         FROM enquiries e JOIN mail_outbox o ON o.enquiry_id = e.id ORDER BY o.id`);
+    assert.deepEqual(rows, [
+        { status: 'received', guests: 4, language: 'en', kind: 'owner_new_enquiry', mail: 'queued' },
+        { status: 'received', guests: 4, language: 'en', kind: 'guest_receipt', mail: 'queued' },
+    ]);
+    // A request is not a reservation: nothing is in the calendar yet.
+    assert.equal((await db.pool.query('SELECT count(*)::int AS n FROM occupancy')).rows[0].n, 0);
+    // The v2 polling endpoint is gone.
+    assert.equal((await fetch(`${base}/api/booking/status/${body.bookingId}`)).status, 404);
+});
 
-    // Tokens are stored as hashes only
-    const tokens = await db.pool.query('SELECT approve_token_hash, reject_token_hash FROM bookings');
-    assert.equal(tokens.rows[0].approve_token_hash.length, 32);
+test('resend-link answers the same for known and unknown addresses and limits mails per address', async (t) => {
+    const db = await setupDb(t);
+    if (!db) return;
+    const { base } = await startApp(t, { pool: db.pool, rateLimits: { resend: { windowMs: 60000, limit: 100 } } });
+    await postJson(base, '/api/booking', validBooking({ email: 'known@example.com' }));
 
-    // Status endpoint exposes only the notification state
-    const status = await fetch(`${base}/api/booking/status/${body.bookingId}`, { headers: { Origin: ORIGIN } });
-    assert.equal(status.status, 200);
-    assert.deepEqual(await status.json(), { reference: body.reference, notification: 'queued' });
-    const unknown = await fetch(`${base}/api/booking/status/00000000-0000-4000-8000-000000000000`);
-    assert.equal(unknown.status, 404);
+    const known = await postJson(base, '/api/booking/resend-link', { email: 'Known@Example.com' }, { Origin: ORIGIN });
+    const unknown = await postJson(base, '/api/booking/resend-link', { email: 'unknown@example.com' }, { Origin: ORIGIN });
+    assert.equal(known.status, 202);
+    assert.equal(unknown.status, 202);
+    assert.deepEqual(await known.json(), await unknown.json());
+    assert.equal(known.headers.get('access-control-allow-origin'), ORIGIN);
+
+    for (let i = 0; i < 5; i++) await postJson(base, '/api/booking/resend-link', { email: 'known@example.com' });
+    const { rows } = await db.pool.query(`SELECT count(*)::int AS n FROM mail_outbox WHERE kind = 'guest_link'`);
+    assert.equal(rows[0].n, 3, 'at most three link mails per address and day');
+
+    const bad = await postJson(base, '/api/booking/resend-link', { email: 'nope' });
+    assert.equal(bad.status, 400);
+    assert.equal((await bad.json()).details[0].code, 'email_invalid');
+    const honeypot = await postJson(base, '/api/booking/resend-link', { email: 'known@example.com', website: 'x' });
+    assert.equal(honeypot.status, 202);
+    const evil = await postJson(base, '/api/booking/resend-link', { email: 'known@example.com' }, { Origin: 'https://evil.example' });
+    assert.equal(evil.status, 403);
+});
+
+test('receipts are limited per address, so the form cannot be used to mail someone repeatedly', async (t) => {
+    const db = await setupDb(t);
+    if (!db) return;
+    const { base } = await startApp(t, { pool: db.pool, rateLimits: { booking: { windowMs: 60000, limit: 100 } } });
+    for (let i = 0; i < 5; i++) {
+        const res = await postJson(base, '/api/booking', validBooking({ email: 'victim@example.com', checkin: `2027-0${i + 4}-01`, checkout: `2027-0${i + 4}-03` }));
+        assert.equal(res.status, 201);
+    }
+    const kinds = (await db.pool.query('SELECT kind, count(*)::int AS n FROM mail_outbox GROUP BY kind ORDER BY kind')).rows;
+    assert.deepEqual(kinds, [{ kind: 'guest_receipt', n: 3 }, { kind: 'owner_new_enquiry', n: 5 }]);
+    const suppressed = await db.pool.query(`SELECT count(*)::int AS n FROM events WHERE type = 'receipt_suppressed'`);
+    assert.equal(suppressed.rows[0].n, 2);
 });
 
 test('honeypot submissions get a fake success and store nothing', async (t) => {
@@ -165,6 +204,12 @@ test('idempotent submission: retry returns the same booking; changed payload is 
     const b = await retry.json();
     assert.equal(b.bookingId, a.bookingId);
 
+    // Switching language between attempts is the same enquiry; the first language is kept
+    const otherLang = await postJson(base, '/api/booking', validBooking({ language: 'de' }), { 'Idempotency-Key': IDEMPOTENCY });
+    assert.equal(otherLang.status, 200);
+    assert.equal((await otherLang.json()).bookingId, a.bookingId);
+    assert.equal((await db.pool.query('SELECT language FROM enquiries WHERE id = $1', [a.bookingId])).rows[0].language, 'da');
+
     const changed = await postJson(base, '/api/booking', validBooking({ guests: '5' }), { 'Idempotency-Key': IDEMPOTENCY });
     assert.equal(changed.status, 409);
     assert.equal((await changed.json()).code, 'idempotency_conflict');
@@ -182,7 +227,7 @@ test('idempotent submission: retry returns the same booking; changed payload is 
         ids.add((await r.json()).bookingId);
     }
     assert.equal(ids.size, 1);
-    assert.deepEqual(await countRows(db.pool), { bookings: 2, outbox: 2 });
+    assert.deepEqual(await countRows(db.pool), { bookings: 2, outbox: 4 });
 });
 
 test('liveness vs readiness, and database outages are explicit 503s', async (t) => {
@@ -211,18 +256,19 @@ test('liveness vs readiness, and database outages are explicit 503s', async (t) 
     assert.ok(!('stack' in body));
 });
 
-test('a failing query mid-transaction leaves neither booking nor mail job', async (t) => {
+test('a failing query mid-transaction leaves neither enquiry, event nor mail job', async (t) => {
     const db = await setupDb(t);
     if (!db) return;
     const { base } = await startApp(t, { pool: db.pool });
     // Break the outbox insert: the booking insert must be rolled back with it.
-    await db.pool.query(`ALTER TABLE mail_outbox ADD CONSTRAINT break_inserts CHECK (kind <> 'admin_notification') NOT VALID`);
+    await db.pool.query(`ALTER TABLE mail_outbox ADD CONSTRAINT break_inserts CHECK (kind <> 'guest_receipt') NOT VALID`);
     const res = await postJson(base, '/api/booking', validBooking());
     assert.equal(res.status, 500);
     const body = await res.json();
     assert.equal(body.code, 'server_error');
     assert.equal(body.success, undefined);
     assert.deepEqual(await countRows(db.pool), { bookings: 0, outbox: 0 });
+    assert.equal((await db.pool.query('SELECT count(*)::int AS n FROM events')).rows[0].n, 0);
 });
 
 test('rate limiting returns a JSON 429', async (t) => {

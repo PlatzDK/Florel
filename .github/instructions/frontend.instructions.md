@@ -47,15 +47,21 @@ applyTo: "index.html,assets/**"
 
 ## Booking form
 
-- The form reads its API URL from `data-api-url` on `#booking-form`.
+- The form reads its API URL from `data-api-url` on `#booking-form`. It is empty in the source and set at
+  build time from `BOOKING_API_URL` (`scripts/build-site.sh`), together with the CSP's `connect-src`. Never
+  hardcode an API host in `index.html`. Without a URL the form is disabled and `#booking-unavailable` is shown.
 - Honeypot field (`name="website"`, hidden) — always include for bot prevention.
 - Wording: it is an **enquiry**, not an instant booking. Never add prices, fees, response times or terms the owner has not provided.
 - Date limits use `Europe/Copenhagen`; checkout `min` is the day after check-in.
 - Requests send an `Idempotency-Key` that is reused when the same enquiry is retried; requests time out and
   transient failures are retried. Only a 2xx with a valid JSON body counts as saved.
 - Errors are translated from the API's stable `code` (`booking.error.code.*`, `booking.error.field.*`).
-- Success shows the booking reference and the owner-notification mail state from `/api/booking/status/:id`.
-- When `data-api-url` changes, update `connect-src` in the CSP meta tag as well.
+- The enquiry carries the page language (`language`: da/en/de); the guest's mails and personal page use it.
+  The language is not part of the idempotency fingerprint.
+- Success shows the reference and explains the receipt mail with the guest's personal link. Nothing is sent to
+  the API before the guest submits (no wake-up requests).
+- "Lost your link?" (`#booking-resend-form`) posts to `/api/booking/resend-link`; the answer is the same for
+  known and unknown addresses.
 
 ## Gallery
 

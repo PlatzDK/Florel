@@ -2,8 +2,10 @@
 
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { validateBooking, parseGuests } = require('../src/validation');
-const { todayInCopenhagen, isIsoDate, addDays } = require('../src/dates');
+const {
+    validateBooking, validateResendRequest, parseGuests, parseOfferForm, parseChangeForm, parseBlockForm, parseSettingsForm, parseNoteForm,
+} = require('../src/validation');
+const { todayInCopenhagen, isIsoDate, addDays, endOfDayInCopenhagen } = require('../src/dates');
 const { validBooking } = require('./helpers');
 
 const NOW = new Date('2027-03-01T10:00:00Z');
@@ -15,6 +17,25 @@ test('accepts a valid booking and normalises it', () => {
     assert.equal(result.value.name, 'Anders');
     assert.equal(result.value.email, 'anders@example.com');
     assert.equal(result.value.guests, 4);
+    assert.equal(result.value.language, 'da');
+});
+
+test('language: da/en/de (any case), Danish when missing, anything else rejected', () => {
+    for (const [given, expected] of [['en', 'en'], ['DE', 'de'], [' da ', 'da'], [undefined, 'da'], ['', 'da'], [null, 'da']]) {
+        const result = validateBooking(validBooking({ language: given }), { now: NOW });
+        assert.equal(result.ok, true, JSON.stringify(given));
+        assert.equal(result.value.language, expected);
+    }
+    for (const bad of ['fr', 'en-GB', 42, ['da'], {}]) {
+        assert.deepEqual(codes(validateBooking(validBooking({ language: bad }), { now: NOW })), ['language_invalid'], JSON.stringify(bad));
+    }
+});
+
+test('resend-link request: only a valid e-mail address', () => {
+    assert.deepEqual(validateResendRequest({ email: ' Ann@Example.com ' }), { ok: true, value: { email: 'ann@example.com' } });
+    assert.deepEqual(codes(validateResendRequest({})), ['email_required']);
+    assert.deepEqual(codes(validateResendRequest({ email: 'nope' })), ['email_invalid']);
+    assert.deepEqual(codes(validateResendRequest({ email: ['a@b.dk'] })), ['email_invalid_type']);
 });
 
 test('rejects wrong types without throwing', () => {
@@ -102,4 +123,44 @@ test('missing fields each get a field-level code', () => {
     const result = validateBooking({}, { now: NOW });
     assert.deepEqual(codes(result), ['name_required', 'email_required', 'checkin_required', 'checkout_required', 'guests_required']);
     for (const d of result.details) assert.equal(typeof d.message, 'string');
+});
+
+test('end of a calendar day in Copenhagen, winter and summer time', () => {
+    assert.equal(endOfDayInCopenhagen('2027-01-15').toISOString(), '2027-01-15T22:59:59.000Z');
+    assert.equal(endOfDayInCopenhagen('2027-07-15').toISOString(), '2027-07-15T21:59:59.000Z');
+    // the days summer time starts and ends
+    assert.equal(endOfDayInCopenhagen('2027-03-28').toISOString(), '2027-03-28T21:59:59.000Z');
+    assert.equal(endOfDayInCopenhagen('2027-10-31').toISOString(), '2027-10-31T22:59:59.000Z');
+});
+
+test('owner offer form: price required, valid until today … one year ahead, end of that day', () => {
+    const ok = parseOfferForm({ price: ' 4.500 kr.\r\ninkl. el ', terms: '', valid_until: '2027-03-08', message: '' }, { now: NOW });
+    assert.equal(ok.ok, true);
+    assert.equal(ok.value.priceText, '4.500 kr.\ninkl. el');
+    assert.equal(ok.value.validUntil.toISOString(), '2027-03-08T22:59:59.000Z');
+    assert.match(parseOfferForm({ price: '', valid_until: '2027-03-08' }, { now: NOW }).error, /Pris/);
+    assert.match(parseOfferForm({ price: 'x', valid_until: '2027-02-28' }, { now: NOW }).error, /før i dag/);
+    assert.match(parseOfferForm({ price: 'x', valid_until: '2028-03-02' }, { now: NOW }).error, /et år/);
+    assert.match(parseOfferForm({ price: 'x', valid_until: '8/3/2027' }, { now: NOW }).error, /gyldig dato/);
+    assert.match(parseOfferForm({ price: 'x'.repeat(501), valid_until: '2027-03-08' }, { now: NOW }).error, /500/);
+    assert.match(parseOfferForm({ price: ['a', 'b'], valid_until: '2027-03-08' }, { now: NOW }).error, /tekst/);
+    assert.equal(parseOfferForm({ price: 'x', valid_until: '2027-03-01' }, { now: NOW }).ok, true);
+});
+
+test('owner change, block, note and settings forms', () => {
+    assert.deepEqual(parseChangeForm({ checkin: '2027-07-01', checkout: '2027-07-05', guests: '3', message: ' hej ' }),
+        { ok: true, value: { checkin: '2027-07-01', checkout: '2027-07-05', guests: 3, message: 'hej' } });
+    assert.match(parseChangeForm({ checkin: '2027-07-05', checkout: '2027-07-05', guests: '3' }).error, /efter ankomst/);
+    assert.match(parseChangeForm({ checkin: '2027-07-01', checkout: '2027-07-05', guests: '7' }).error, /mellem 1 og 6/);
+    assert.match(parseChangeForm({ checkin: '2027-07-01', checkout: '2027-07-05', guests: '2.5' }).error, /helt tal/);
+    assert.equal(parseBlockForm({ start: '2027-07-01', end: '2027-07-02', note: '' }).ok, true);
+    assert.match(parseBlockForm({ start: '2027-07-02', end: '2027-07-01' }).error, /efter/);
+    assert.match(parseNoteForm({ text: '  ' }).error, /udfyldes/);
+    assert.deepEqual(parseSettingsForm({ reminder_after_days: '', offer_validity_days: '7', retention_days: '' }),
+        { ok: true, value: { reminderAfterDays: null, offerValidityDays: 7, retentionDays: null } });
+    assert.deepEqual(parseSettingsForm({ reminder_after_days: '3', offer_validity_days: '14', retention_days: '365' }).value,
+        { reminderAfterDays: 3, offerValidityDays: 14, retentionDays: 365 });
+    assert.match(parseSettingsForm({ offer_validity_days: '' }).error, /helt tal/);
+    assert.match(parseSettingsForm({ offer_validity_days: '7', retention_days: '10' }).error, /30 og 3650/);
+    assert.match(parseSettingsForm({ offer_validity_days: '7', reminder_after_days: '0' }).error, /1 og 60/);
 });

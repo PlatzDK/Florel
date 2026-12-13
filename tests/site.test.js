@@ -60,7 +60,7 @@ test('every data-i18n key used in index.html exists', () => {
 
 test('every API error code has a frontend translation', () => {
     const { MESSAGES } = require(path.join(ROOT, 'booking-api/src/errors.js'));
-    const fieldCodes = Object.keys(MESSAGES).filter((c) => /^(name|email|phone|checkin|checkout|guests|message)_/.test(c));
+    const fieldCodes = Object.keys(MESSAGES).filter((c) => /^(name|email|phone|checkin|checkout|guests|message|language)_/.test(c));
     const requestCodes = Object.keys(MESSAGES).filter((c) => !fieldCodes.includes(c) && c !== 'not_found');
     for (const code of requestCodes) assert.ok(`booking.error.code.${code}` in translations.da, `booking.error.code.${code}`);
     for (const code of fieldCodes) assert.ok(`booking.error.field.${code}` in translations.da, `booking.error.field.${code}`);
@@ -88,6 +88,14 @@ test('index.html loads no runtime CDN, web font service or remote images', () =>
     assert.match(html, /http-equiv="Content-Security-Policy"/);
     assert.equal((html.match(/<h1[\s>]/g) || []).length, 1, 'exactly one h1');
     assert.match(html, /<main id="main"/);
+});
+
+test('the source names no booking API host: it is set at build time', () => {
+    assert.match(html, /<form id="booking-form"\s+data-api-url=""/);
+    const csp = /http-equiv="Content-Security-Policy"\s+content="([^"]+)"/.exec(html)[1];
+    assert.equal(/connect-src ([^;]+)/.exec(csp)[1].trim(), "'self'");
+    assert.doesNotMatch(html, /onrender\.com|vercel\.app/);
+    assert.match(html, /id="booking-unavailable"[^>]*class="hidden/);
 });
 
 test('booking texts describe an enquiry, not an instant booking, and invent no prices', () => {

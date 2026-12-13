@@ -56,15 +56,29 @@ test('TRUST_PROXY must be explicit in production and never "true"', () => {
     assert.equal(loadConfig({ ...TEST_ENV, TRUST_PROXY: '' }).trustProxy, false);
 });
 
-test('production requires https URLs and a CSRF secret', () => {
+test('production requires https URLs and a link secret', () => {
     assert.ok(problemsFor({ ...PROD, API_BASE_URL: 'http://api.example.test' }).some((p) => p.includes('API_BASE_URL')));
-    assert.ok(problemsFor({ ...PROD, CSRF_SECRET: '' }).some((p) => p.includes('CSRF_SECRET')));
-    assert.ok(problemsFor({ ...PROD, CSRF_SECRET: 'short' }).some((p) => p.includes('CSRF_SECRET')));
+    assert.ok(problemsFor({ ...PROD, LINK_SECRET: '' }).some((p) => p.includes('LINK_SECRET')));
+    assert.ok(problemsFor({ ...PROD, LINK_SECRET: 'short' }).some((p) => p.includes('LINK_SECRET')));
+    assert.equal(loadConfig(PROD).secureCookies, true);
+    assert.equal(loadConfig(TEST_ENV).secureCookies, false);
 });
 
-test('SMTP settings are required for the API and worker', () => {
-    const problems = problemsFor({ ...PROD, SMTP_HOST: '', ADMIN_EMAIL: '' });
+test('development gets a random link secret when none is set', () => {
+    const a = loadConfig({ ...TEST_ENV, LINK_SECRET: '' });
+    const b = loadConfig({ ...TEST_ENV, LINK_SECRET: '' });
+    assert.ok(a.linkSecret.length >= 32);
+    assert.notEqual(a.linkSecret, b.linkSecret);
+});
+
+test('a v2 configuration with only CSRF_SECRET fails with a pointer to LINK_SECRET', () => {
+    const problems = problemsFor({ ...PROD, LINK_SECRET: '', CSRF_SECRET: 'y'.repeat(48) });
+    assert.ok(problems.some((p) => p.includes('CSRF_SECRET er erstattet af LINK_SECRET')));
+});
+
+test('SMTP settings are required for the API and worker; owners live in the database', () => {
+    const problems = problemsFor({ ...PROD, SMTP_HOST: '' });
     assert.ok(problems.some((p) => p.includes('SMTP_HOST')));
-    assert.ok(problems.some((p) => p.includes('ADMIN_EMAIL')));
     assert.doesNotThrow(() => loadConfig({ ...PROD, SMTP_HOST: '' }, { requireMail: false }));
+    assert.doesNotThrow(() => loadConfig({ ...PROD, ADMIN_EMAIL: '' }));
 });

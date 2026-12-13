@@ -84,6 +84,9 @@ jobs:
       - name: Dependency audit (site)
         run: npm audit --audit-level=high
       - name: Build
+        env:
+          # A fixed test origin: the browser journey routes it to a local API
+          BOOKING_API_URL: https://booking-api.florel.test
         run: npm run build
       - name: Verify
         run: npm run verify
