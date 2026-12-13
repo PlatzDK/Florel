@@ -49,9 +49,9 @@ cp .env.example .env
 | `SMTP_PASS` | Password or app-specific password for the email account |
 | `ADMIN_EMAIL` | Where booking notifications are sent (the person who approves/rejects) |
 | `API_BASE_URL` | Public URL of this API (e.g. `https://florel.onrender.com`) |
-| `SITE_URL` | URL of the main website |
+| `SITE_URL` | URL of the main website (default: `https://platzdk.github.io/Florel/`) |
 | `PORT` | Port the server listens on (default: `3000`) |
-| `ALLOWED_ORIGINS` | Comma-separated list of allowed origins for CORS (e.g. `https://florel.vercel.app`) |
+| `ALLOWED_ORIGINS` | Comma-separated list of allowed origins for CORS — origin only, no path (e.g. `https://platzdk.github.io`) |
 
 ### Gmail-opsætning (anbefalet)
 
