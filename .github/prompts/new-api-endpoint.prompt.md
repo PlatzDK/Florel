@@ -6,37 +6,23 @@ tools: ["editFiles", "codebase"]
 
 # Add a new API endpoint
 
-Add a new endpoint to `booking-api/server.js`.
-
-## Placement
-
-Add the new route in the `// Routes` section of `server.js`, after the existing routes and before the `actionPage()` helper function.
-
-## Template
-
-Follow the existing pattern:
-
-```javascript
-// DESCRIPTION
-app.METHOD('/api/ROUTE', async (req, res) => {
-    // Implementation
-});
-```
+Add the route in `booking-api/src/app.js` inside `createApp()`, before the 404/error fallbacks.
+Put data access in a function in `src/bookings.js` (or a new module) that takes the `pool`.
 
 ## Checklist
 
-- [ ] Use `'use strict'` (already at file top).
-- [ ] Validate all input using the `validator` library.
-- [ ] Return errors as `{ error: "Danish message" }` with appropriate HTTP status.
-- [ ] Apply `bookingLimiter` middleware to any public-facing POST endpoint.
-- [ ] Escape any user data rendered in HTML responses with `escapeHtml()`.
-- [ ] Use `loadBookings()` / `saveBookings()` for data access.
-- [ ] Keep all text (error messages, email copy) in **Danish**.
-- [ ] Add CORS support (already global via middleware).
+- [ ] Apply `publicCors` (browser-facing) and a rate limiter to public endpoints.
+- [ ] Validate body/params types before string operations; reject with `ApiError(400, '<code>')`.
+- [ ] Add new error codes with Danish messages to `src/errors.js`; respond `{ error, code }`.
+- [ ] Use parameterised queries; wrap multi-step writes in `withTransaction()`.
+- [ ] Never change state on GET/HEAD; state changes need POST (+ CSRF for browser forms).
+- [ ] Queue mails through `mail_outbox`; never send from the request handler.
+- [ ] Escape user data in HTML with `escapeHtml()`; keep text in Danish.
+- [ ] Do not log tokens, URLs with tokens, bodies or e-mail addresses.
+- [ ] Add `node:test` tests (with `setupDb(t)` for DB behaviour) and update `booking-api/README.md`.
 
 ## Security reminders
 
-- Rate-limit public endpoints.
-- Validate and sanitise all input before processing.
 - Never expose booking details or occupancy info to unauthenticated users.
-- Use cryptographic tokens for any sensitive operations.
+- CORS is not authentication.
+- Use cryptographic tokens (store hashes only) for any sensitive operation.
