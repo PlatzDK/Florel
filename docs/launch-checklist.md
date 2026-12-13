@@ -13,7 +13,7 @@ Status pr. ændringen i PR #50: intet af nedenstående er udført eller verifice
    Notér forbindelses-URL'en til `DATABASE_URL`. Kræver udbyderen TLS, så brug den URL/de parametre,
    udbyderen angiver.
 2. **Sæt miljøvariabler på API-hosten** (fuld liste og forklaring i `booking-api/README.md`):
-   - `NODE_ENV=production`, `DATABASE_URL`, `API_BASE_URL` (fx `https://florel.onrender.com`)
+   - `NODE_ENV=production`, `DATABASE_URL`, `API_BASE_URL` (API'ets offentlige https-URL)
    - `SITE_URL=https://platzdk.github.io/Florel/`, `ALLOWED_ORIGINS=https://platzdk.github.io`
    - `CSRF_SECRET`: mindst 32 tilfældige tegn, fx `node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"`.
      Gem den kun hos hosten, aldrig i repoet. Samme værdi skal bruges af en evt. separat worker. Den
@@ -21,7 +21,7 @@ Status pr. ændringen i PR #50: intet af nedenstående er udført eller verifice
    - `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, `SMTP_USER`, `SMTP_PASS`, `ADMIN_EMAIL`, evt. `MAIL_FROM`
    - `TRUST_PROXY`: se punkt 3.
 3. **Verificér reverse proxy.** `TRUST_PROXY` skal svare til det faktiske antal proxyer foran Node
-   (typisk `1` på Render). Kontrollér efter deploy, at rate limiting rammer klientens IP og ikke proxyens:
+   (typisk `1` bag én load balancer). Kontrollér efter deploy, at rate limiting rammer klientens IP og ikke proxyens:
    send 11 forespørgsler på 15 minutter fra én maskine og bekræft, at den 11. får 429, mens en anden
    maskine stadig kan sende. `true` afvises bevidst i produktion.
 4. **Kør migreringen**: `npm run migrate` i `booking-api/` mod produktions-DB'en (sker ikke automatisk).
@@ -30,7 +30,7 @@ Status pr. ændringen i PR #50: intet af nedenstående er udført eller verifice
    `npm run import:json -- <fil>`. Den nye version læser ikke længere JSON-filen. Fremgangsmåde og rollback står i
    `booking-api/README.md`.
 6. **Start mail-workeren.** Som standard kører outbox-workeren i API-processen. Sover hosten ved
-   inaktivitet (fx Render free tier), sendes mails først, når API'et vågner. Overvej en plan uden
+   inaktivitet (fx gratis planer hos mange PaaS-udbydere), sendes mails først, når API'et vågner. Overvej en plan uden
    dvale, eller kør `npm run worker` som separat proces.
 7. **Røgtest efter deploy** med egne testdata: `/ready` svarer `ready`; send en forespørgsel fra sitet;
    bekræft admin-mail; åbn linket (siden må ikke ændre noget), godkend via knappen; bekræft gæste-mail;

@@ -12,8 +12,6 @@ on:
       - "booking-api/**"
       - "**/*.md"
       - "LICENSE"
-      - "vercel.json"
-      - ".vercelignore"
   pull_request:
     branches: ["main"]
     paths-ignore:
