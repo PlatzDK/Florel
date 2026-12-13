@@ -16,7 +16,7 @@
   },
   "dependencies": {
     "express": "^4.22.3",
-    "express-rate-limit": "^7.3.1",
+    "express-rate-limit": "^8.7.6",
     "nodemailer": "^10.6.6",
     "pg": "^8.23.1",
     "validator": "^13.12.0"
