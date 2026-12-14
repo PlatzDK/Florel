@@ -1,0 +1,157 @@
+{
+  "//": "Geo-pipeline (WP-07). Se README.md. cabin og pois leveres af ejeren i WP-00; bbox skrives af 'python -m geopipe bbox'. Nøgler med // er kommentarer.",
+  "version": 1,
+  "cabin": null,
+  "local": {
+    "sizeM": 2000,
+    "cabinPoi": { "id": "cabin", "labelKey": "geo.poi.cabin" }
+  },
+  "searchArea": {
+    "//": "Grov søgeramme i WGS84 til OSM-udtrækket (Karup Å-systemet og Silkeborg). Ikke et faktum; pipelinen fejler, hvis et vandløb skæres af.",
+    "west": 8.8,
+    "south": 56.05,
+    "east": 9.75,
+    "north": 56.75
+  },
+  "riverSource": "osm",
+  "rivers": [
+    { "id": "karup-aa", "nameKey": "geo.river.karup", "names": ["Karup Å"], "outlet": "coast" },
+    { "id": "skygge-aa", "nameKey": "geo.river.skygge", "names": ["Skygge Å"], "outlet": "karup-aa" },
+    { "id": "bording-aa", "nameKey": "geo.river.bording", "names": ["Bording Å"], "outlet": "karup-aa" },
+    { "id": "bolling-so-kanal", "nameKey": "geo.river.bollingKanal", "names": ["Bølling Sø Kanal"], "outlet": "nearest-river", "optional": true }
+  ],
+  "journey": {
+    "main": "karup-aa",
+    "tributary": "skygge-aa",
+    "coastNameKey": "geo.coast",
+    "stops": {
+      "outlet": { "id": "outlet", "labelKey": "geo.stop.outlet" },
+      "confluence": { "id": "skygge-bro", "labelKey": "geo.stop.skyggeBro", "factId": "F-001" },
+      "end": { "id": "cabin", "labelKey": "geo.stop.cabin" }
+    }
+  },
+  "network": {
+    "maxGapM": 75,
+    "maxDroppedShare": 0.2,
+    "minDirectionAgreement": 0.5,
+    "maxConfluenceDistanceM": 150,
+    "maxCabinDistanceM": 300
+  },
+  "simplify": { "regionalM": 15, "localM": 2 },
+  "region": {
+    "marginM": 5000,
+    "decimals": 5,
+    "places": [
+      { "id": "skive", "name": "Skive" },
+      { "id": "karup", "name": "Karup" },
+      { "id": "engesvang", "name": "Engesvang" },
+      { "id": "silkeborg", "name": "Silkeborg" }
+    ]
+  },
+  "route": {
+    "fromPlace": "Silkeborg",
+    "fromId": "silkeborg",
+    "marginM": 3000,
+    "simplifyM": 10,
+    "maxSnapM": { "from": 1500, "to": 1000 },
+    "speedsKmh": {
+      "motorway": 110, "motorway_link": 60,
+      "trunk": 80, "trunk_link": 50,
+      "primary": 80, "primary_link": 50,
+      "secondary": 70, "secondary_link": 40,
+      "tertiary": 60, "tertiary_link": 40,
+      "unclassified": 50, "residential": 40, "living_street": 15,
+      "service": 20, "track": 15
+    }
+  },
+  "terrain": { "heightPx": 512, "fetchPx": 2048, "maxNodataShare": 0.01 },
+  "relief": { "widthPx": 1024, "fetchWidthPx": 1024 },
+  "ortho": { "px": 2048, "fetchPx": 2048, "quality": 70, "year": null },
+  "pois": [],
+  "budgetBytes": 1500000,
+  "sources": {
+    "overpass": { "endpoint": "https://overpass-api.de/api/interpreter" },
+    "dhm": {
+      "//": "Endpoint svarer 401/Bearer (findes på den nye platform). coverage er ubekræftet: tjek med 'python -m geopipe layers dhm'.",
+      "endpoint": "https://api.dataforsyningen.dk/dhm_wcs_DAF",
+      "coverage": "dhm_terraen",
+      "format": "GTiff",
+      "auth": "bearer"
+    },
+    "ortho": {
+      "//": "Endpoint svarer 401/Bearer. layer er ubekræftet: tjek med 'python -m geopipe layers ortho'. Sæt ortho.year, når årgangen er kendt.",
+      "endpoint": "https://api.dataforsyningen.dk/orto_foraar_DAF",
+      "layer": "orto_foraar",
+      "format": "image/png",
+      "auth": "bearer"
+    },
+    "geodanmark": { "nameProperty": "navn" }
+  },
+  "attribution": {
+    "osm": {
+      "owner": "OpenStreetMap-bidragydere",
+      "dataset": "OpenStreetMap",
+      "license": "ODbL 1.0",
+      "licenseUrl": {
+        "da": "https://www.openstreetmap.org/copyright/da",
+        "en": "https://www.openstreetmap.org/copyright/en",
+        "de": "https://www.openstreetmap.org/copyright/de"
+      },
+      "datasetUrl": "https://www.openstreetmap.org/copyright",
+      "text": {
+        "da": "© OpenStreetMap-bidragydere. Data under Open Database License (ODbL), hentet {retrieved}. Bearbejdet: udvalgt og forenklet.",
+        "en": "© OpenStreetMap contributors. Data under the Open Database License (ODbL), retrieved {retrieved}. Modified: selected and simplified.",
+        "de": "© OpenStreetMap-Mitwirkende. Daten unter der Open Database License (ODbL), abgerufen am {retrieved}. Bearbeitet: ausgewählt und vereinfacht."
+      }
+    },
+    "geodanmark": {
+      "owner": "Danske kommuner og Klimadatastyrelsen (GeoDanmark)",
+      "dataset": "GeoDanmark, vandløbsmidte",
+      "license": "CC BY 4.0",
+      "licenseUrl": {
+        "da": "https://creativecommons.org/licenses/by/4.0/deed.da",
+        "en": "https://creativecommons.org/licenses/by/4.0/deed.en",
+        "de": "https://creativecommons.org/licenses/by/4.0/deed.de"
+      },
+      "datasetUrl": "https://dataforsyningen.dk/data/danmarks-geografi---geodanmark",
+      "text": {
+        "da": "Vandløb: GeoDanmark (danske kommuner og Klimadatastyrelsen) via Dataforsyningen.dk, hentet {retrieved}. Licens: CC BY 4.0. Bearbejdet: udvalgt, sammensat og forenklet.",
+        "en": "Watercourses: GeoDanmark (Danish municipalities and Klimadatastyrelsen) via Dataforsyningen.dk, retrieved {retrieved}. Licence: CC BY 4.0. Modified: selected, joined and simplified.",
+        "de": "Fließgewässer: GeoDanmark (dänische Kommunen und Klimadatastyrelsen) über Dataforsyningen.dk, abgerufen am {retrieved}. Lizenz: CC BY 4.0. Bearbeitet: ausgewählt, zusammengeführt und vereinfacht."
+      }
+    },
+    "kds-dhm": {
+      "owner": "Klimadatastyrelsen",
+      "dataset": "Danmarks Højdemodel, terræn",
+      "license": "CC BY 4.0",
+      "licenseUrl": {
+        "da": "https://creativecommons.org/licenses/by/4.0/deed.da",
+        "en": "https://creativecommons.org/licenses/by/4.0/deed.en",
+        "de": "https://creativecommons.org/licenses/by/4.0/deed.de"
+      },
+      "datasetUrl": "https://dataforsyningen.dk/data",
+      "text": {
+        "da": "Højdedata: Klimadatastyrelsen, Danmarks Højdemodel (terræn), via Dataforsyningen.dk, hentet {retrieved}. Licens: CC BY 4.0. Bearbejdet: nedsamplet og omkodet.",
+        "en": "Elevation data: Klimadatastyrelsen, Danish Elevation Model (Danmarks Højdemodel, terrain), via Dataforsyningen.dk, retrieved {retrieved}. Licence: CC BY 4.0. Modified: resampled and re-encoded.",
+        "de": "Höhendaten: Klimadatastyrelsen, Dänisches Höhenmodell (Danmarks Højdemodel, Gelände), über Dataforsyningen.dk, abgerufen am {retrieved}. Lizenz: CC BY 4.0. Bearbeitet: neu abgetastet und umkodiert."
+      }
+    },
+    "kds-ortho": {
+      "owner": "Klimadatastyrelsen",
+      "dataset": "Ortofoto, forårsbilleder",
+      "license": "CC BY 4.0",
+      "licenseUrl": {
+        "da": "https://creativecommons.org/licenses/by/4.0/deed.da",
+        "en": "https://creativecommons.org/licenses/by/4.0/deed.en",
+        "de": "https://creativecommons.org/licenses/by/4.0/deed.de"
+      },
+      "datasetUrl": "https://dataforsyningen.dk/data",
+      "text": {
+        "da": "Luftfoto: Klimadatastyrelsen, ortofoto (forårsbilleder), via Dataforsyningen.dk, hentet {retrieved}. Licens: CC BY 4.0. Bearbejdet: skaleret og komprimeret.",
+        "en": "Aerial imagery: Klimadatastyrelsen, orthophoto (spring imagery), via Dataforsyningen.dk, retrieved {retrieved}. Licence: CC BY 4.0. Modified: resized and compressed.",
+        "de": "Luftbild: Klimadatastyrelsen, Orthofoto (Frühjahrsbefliegung), über Dataforsyningen.dk, abgerufen am {retrieved}. Lizenz: CC BY 4.0. Bearbeitet: skaliert und komprimiert."
+      }
+    }
+  },
+  "bbox": null
+}
