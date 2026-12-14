@@ -252,11 +252,15 @@ test('simultaneous confirmations and offers over separate connections: at most o
         const p1 = db.openPool({ max: 1 });
         const p2 = db.openPool({ max: 1 });
         try {
-            const results = await Promise.all([
-                E.confirm(p1, a.id, { now: NOW, config }),
-                round % 2 ? offer(p2, b.id) : E.confirm(p2, b.id, { now: NOW, config }),
-            ]);
+            const second = [
+                () => E.confirm(p2, b.id, { now: NOW, config }),
+                () => offer(p2, b.id),
+                () => E.createBlock(p2, { start: b.checkin, end: b.checkout, now: NOW }),
+            ][round % 3];
+            const results = await Promise.all([E.confirm(p1, a.id, { now: NOW, config }), second()]);
             assert.deepEqual(results.map((r) => (r.ok ? 'ok' : r.reason)).sort(), ['conflict', 'ok'], `round ${round}`);
+            // the calendar lock makes the loser see the winner, so the owner is told what is in the way
+            assert.ok(results.find((r) => !r.ok).conflict, `round ${round}: conflict names the period in the way`);
         } finally {
             await p1.end();
             await p2.end();

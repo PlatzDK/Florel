@@ -13,8 +13,10 @@
  * sent from here; the outbox worker sends them.
  *
  * Overlaps between stays, holds and blocks are prevented by the
- * occupancy_no_overlap EXCLUDE constraint. The query before each reservation
- * only exists to tell the owner *what* is in the way.
+ * occupancy_no_overlap EXCLUDE constraint. Every reservation (a new stay,
+ * hold or block, or a period that moves) first takes the calendar lock, so
+ * reservations happen one at a time and the query before each one is exact:
+ * the owner is told *what* is in the way, and the constraint is the backstop.
  */
 
 const crypto = require('crypto');
@@ -29,6 +31,7 @@ const GUEST_MAILS_PER_ADDRESS_PER_DAY = 3;
 const LINKS_PER_REQUEST = 5;
 const DAY_MS = 24 * 60 * 60 * 1000;
 const ADDRESS_LOCK_NS = 470_113_040;
+const CALENDAR_LOCK_NS = 470_113_041;
 
 const COLUMNS = `id, language, name, email, phone, checkin, checkout, guests, message, status,
     link_version, ics_sequence, created_at, updated_at, closed_at, reminded_at`;
@@ -82,6 +85,21 @@ async function queueMail(client, { enquiryId, eventId = null, kind, now, config 
     );
 }
 
+/**
+ * Serialise reservations until the transaction ends.
+ *
+ * Without this lock, two transactions that insert overlapping periods at the
+ * same moment wait for each other inside the EXCLUDE check (PostgreSQL adds
+ * the index entry before it looks for conflicts), and the deadlock detector
+ * aborts one of them with 40P01 instead of 23P01. With it, findConflict sees
+ * every reservation committed before the lock was granted (READ COMMITTED
+ * takes a new snapshot per statement), so the loser gets a normal conflict.
+ * Lock order: the enquiry row first (transition), then this lock.
+ */
+async function lockCalendar(client) {
+    await client.query('SELECT pg_advisory_xact_lock($1, 0)', [CALENDAR_LOCK_NS]);
+}
+
 /** The first active stay, hold or block overlapping [checkin, checkout), ignoring the enquiry's own. */
 async function findConflict(db, { checkin, checkout, excludeEnquiryId = null }) {
     const { rows } = await db.query(
@@ -98,6 +116,7 @@ async function findConflict(db, { checkin, checkout, excludeEnquiryId = null }) 
 }
 
 async function reserve(client, enquiry, kind, now) {
+    await lockCalendar(client);
     const conflict = await findConflict(client, { checkin: enquiry.checkin, checkout: enquiry.checkout, excludeEnquiryId: enquiry.id });
     if (conflict) throw new Refusal('conflict', { conflict });
     await client.query(
@@ -146,7 +165,7 @@ async function transition(pool, id, fn) {
         });
     } catch (err) {
         if (err instanceof Refusal) return { ok: false, reason: err.reason, ...err.extra };
-        // occupancy_no_overlap raced with a concurrent reservation (defence in depth)
+        // a write to occupancy that bypassed lockCalendar (defence in depth)
         if (err.code === '23P01') return { ok: false, reason: 'conflict', conflict: null };
         throw err;
     }
@@ -330,6 +349,7 @@ function change(pool, id, { checkin, checkout, guests, message = '', ownerId = n
         if (e.checkin === checkin && e.checkout === checkout && e.guests === guests) throw new Refusal('unchanged');
         const datesChanged = e.checkin !== checkin || e.checkout !== checkout;
         if (datesChanged) {
+            await lockCalendar(client);
             const occupied = await client.query('SELECT id FROM occupancy WHERE enquiry_id = $1 AND active FOR UPDATE', [e.id]);
             if (occupied.rowCount > 0) {
                 const conflict = await findConflict(client, { checkin, checkout, excludeEnquiryId: e.id });
@@ -446,6 +466,7 @@ async function createBlock(pool, { start, end, note = '', ownerId = null, now })
     if (!(end > start)) return { ok: false, reason: 'invalid_input' };
     try {
         return await withTransaction(pool, async (client) => {
+            await lockCalendar(client);
             const conflict = await findConflict(client, { checkin: start, checkout: end });
             if (conflict) throw new Refusal('conflict', { conflict });
             const { rows } = await client.query(

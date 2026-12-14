@@ -460,3 +460,9 @@ Fastlagt under implementeringen og en del af den accepterede beslutning:
 9. **Migration og import.** Migration `002` flytter 2.x-data som beskrevet i fase 1. Mails, der stod i kø i
    2.x, flyttes ikke, fordi deres godkend/afvis-links hører til det gamle flow; ubesvarede forespørgsler
    ligger i stedet i indbakken. `importer.js` er bevaret og opdateret til den nye model.
+10. **Kalenderlås.** To samtidige reservationer med overlappende perioder venter på hinanden inde i
+    `EXCLUDE`-tjekket (PostgreSQL indsætter indeksrækken, før den leder efter konflikter), og databasen
+    afbryder den ene med en deadlock i stedet for en konflikt. Alle reservationer tager derfor en
+    transaktionslås på kalenderen (`pg_advisory_xact_lock`) efter rækkelåsen på forespørgslen. De sker én ad
+    gangen, og den sidste får en almindelig konflikt med det, der er i vejen. Constrainten er sidste værn.
+    Ét hus giver så få reservationer, at låsen ikke koster noget mærkbart.

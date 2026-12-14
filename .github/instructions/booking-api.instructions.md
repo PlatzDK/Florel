@@ -50,7 +50,9 @@ Small CommonJS modules, no framework beyond Express:
 - Every state change goes through `src/enquiries.js`: status, event, occupancy and mail jobs in one transaction.
   Enquiry status: `received | offered | confirmed | declined | withdrawn | lapsed | cancelled`.
 - Calendar conflicts are enforced by the `occupancy` EXCLUDE constraint (stays, holds and blocks, half-open
-  periods). Never check availability only in application code.
+  periods). Never check availability only in application code. Every write that adds or moves an active
+  period calls `lockCalendar()` first (after the enquiry row lock); without it, two concurrent overlapping
+  inserts deadlock in the EXCLUDE check (40P01) instead of returning a conflict.
 - Never send mail from a request handler: insert an outbox row; the worker sends it (login codes are the one
   exception). Mail status (`queued | sending | sent | failed | cancelled`) is separate from enquiry status.
   `sent` means accepted by SMTP, not delivered. Delivery is at-least-once.

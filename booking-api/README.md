@@ -208,8 +208,10 @@ skifter gæsten sprog mellem to forsøg, er det stadig samme forespørgsel.
 - **Ingen tilstandsændrende GET**: link-scannere og forhåndsvisninger kan åbne alle links uden effekt.
   Alle ændringer kræver POST; ejerens formularer kræver desuden CSRF-værdien, og POST fra en fremmed
   `Origin` eller `Sec-Fetch-Site: cross-site` afvises.
-- **Samtidighed**: overgange sker i transaktioner med rækkelås, og `EXCLUDE`-constrainten i databasen
-  forhindrer overlappende ophold, holds og spærringer, også ved samtidige klik.
+- **Samtidighed**: overgange sker i transaktioner med rækkelås. Reservationer i kalenderen (nyt ophold,
+  hold eller spærring, eller flyttede datoer) tager desuden en kalenderlås (`pg_advisory_xact_lock`), så de
+  sker én ad gangen, og den, der kommer sidst, får `409` med det, der er i vejen. `EXCLUDE`-constrainten
+  i databasen er sidste værn mod overlappende ophold, holds og spærringer.
 - **Headere**: `Cache-Control: no-store`, `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`
   og HSTS i produktion. HTML-sider har CSP `default-src 'none'; style-src 'self'; img-src 'self';
   form-action 'self'; frame-ancestors 'none'` (intet JavaScript), `Referrer-Policy: same-origin`
