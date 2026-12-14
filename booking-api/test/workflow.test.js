@@ -20,6 +20,8 @@ async function create(pool, checkin, checkout, overrides = {}) {
 }
 
 const offer = (pool, id, extra = {}) => E.makeOffer(pool, id, { priceText: '4.500 kr.', validUntil: WEEK, now: NOW, config, ...extra });
+/** The id the guest page shows in its accept and decline forms. */
+const openOfferId = async (pool, id) => (await pool.query(`SELECT id FROM offers WHERE enquiry_id = $1 AND status = 'open'`, [id])).rows[0].id;
 
 async function occupancyOf(pool, id) {
     const { rows } = await pool.query('SELECT kind, active, lower(period) AS start, upper(period) AS "end" FROM occupancy WHERE enquiry_id = $1 ORDER BY id', [id]);
@@ -93,7 +95,8 @@ test('offer: received → offered holds the dates; accept → confirmed turns th
     // A held period blocks other offers and confirmations
     assert.equal((await offer(db.pool, b.id)).conflict.kind, 'hold');
 
-    const accepted = await E.acceptOffer(db.pool, a.id, { now: NOW, config });
+    const offerId = await openOfferId(db.pool, a.id);
+    const accepted = await E.acceptOffer(db.pool, a.id, { offerId, now: NOW, config });
     assert.equal(accepted.enquiry.status, 'confirmed');
     assert.deepEqual(await occupancyOf(db.pool, a.id), [{ kind: 'stay', active: true, start: '2027-07-01', end: '2027-07-08' }]);
     const offers = (await db.pool.query('SELECT status, price_text, terms_text FROM offers WHERE enquiry_id = $1', [a.id])).rows;
@@ -101,7 +104,7 @@ test('offer: received → offered holds the dates; accept → confirmed turns th
     assert.deepEqual(await mailKinds(db.pool, a.id), ['owner_new_enquiry', 'guest_receipt', 'guest_offer', 'guest_confirmed', 'owner_update']);
     assert.deepEqual(await eventTypes(db.pool, a.id), ['received', 'offered', 'offer_accepted']);
     // Accepting twice changes nothing
-    assert.equal((await E.acceptOffer(db.pool, a.id, { now: NOW, config })).reason, 'invalid_state');
+    assert.equal((await E.acceptOffer(db.pool, a.id, { offerId, now: NOW, config })).reason, 'invalid_state');
 });
 
 test('replacing an open offer keeps the hold; only the newest offer is open', async (t) => {
@@ -118,12 +121,32 @@ test('replacing an open offer keeps the hold; only the newest offer is open', as
     assert.equal(events[1].data.replaced, true);
 });
 
+test('the guest answers the offer they saw: after a replacement, an answer to the old offer changes nothing', async (t) => {
+    const db = await setupDb(t);
+    if (!db) return;
+    const a = await create(db.pool, '2027-07-01', '2027-07-08');
+    await offer(db.pool, a.id);
+    const seen = await openOfferId(db.pool, a.id);
+    await offer(db.pool, a.id, { priceText: '6.000 kr.' });
+    const before = await snapshot(db.pool);
+    for (const offerId of [seen, null, undefined, 'x']) {
+        assert.equal((await E.acceptOffer(db.pool, a.id, { offerId, now: NOW, config })).reason, 'offer_changed', `accept ${offerId}`);
+        assert.equal((await E.declineOffer(db.pool, a.id, { offerId, now: NOW, config })).reason, 'offer_changed', `decline ${offerId}`);
+    }
+    assert.equal(await snapshot(db.pool), before, 'no side effects');
+    // The offer on the page now is the replacement
+    const current = await openOfferId(db.pool, a.id);
+    assert.equal((await E.acceptOffer(db.pool, a.id, { offerId: String(current), now: NOW, config })).enquiry.status, 'confirmed');
+    const accepted = (await db.pool.query(`SELECT price_text FROM offers WHERE enquiry_id = $1 AND status = 'accepted'`, [a.id])).rows;
+    assert.deepEqual(accepted, [{ price_text: '6.000 kr.' }]);
+});
+
 test('the guest declines an offer, or the owner withdraws it: the hold is released', async (t) => {
     const db = await setupDb(t);
     if (!db) return;
     const a = await create(db.pool, '2027-07-01', '2027-07-08');
     await offer(db.pool, a.id);
-    assert.equal((await E.declineOffer(db.pool, a.id, { now: NOW, config })).enquiry.status, 'withdrawn');
+    assert.equal((await E.declineOffer(db.pool, a.id, { offerId: await openOfferId(db.pool, a.id), now: NOW, config })).enquiry.status, 'withdrawn');
     assert.deepEqual(await occupancyOf(db.pool, a.id), [{ kind: 'hold', active: false, start: '2027-07-01', end: '2027-07-08' }]);
     assert.deepEqual((await mailKinds(db.pool, a.id)).slice(-1), ['owner_update']);
 
@@ -155,7 +178,7 @@ test('an offer past its deadline cannot be accepted and lapses; the dates are re
     const a = await create(db.pool, '2027-07-01', '2027-07-08');
     await offer(db.pool, a.id);
     const late = new Date(WEEK.getTime() + 1000);
-    assert.equal((await E.acceptOffer(db.pool, a.id, { now: late, config })).reason, 'offer_expired');
+    assert.equal((await E.acceptOffer(db.pool, a.id, { offerId: await openOfferId(db.pool, a.id), now: late, config })).reason, 'offer_expired');
     assert.equal((await E.lapseOffer(db.pool, a.id, { now: NOW, config })).reason, 'not_due');
     const lapsed = await E.lapseOffer(db.pool, a.id, { now: late, config });
     assert.equal(lapsed.enquiry.status, 'lapsed');

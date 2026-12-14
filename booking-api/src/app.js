@@ -46,7 +46,8 @@ const DEFAULT_LIMITS = {
 };
 const GUEST_ACTIONS = { accept: 'acceptOffer', decline: 'declineOffer', withdraw: 'withdraw' };
 const GUEST_DONE = { accept: 'accepted', decline: 'declined', withdraw: 'withdrawn' };
-const GUEST_NOTICES = new Set(['accepted', 'declined', 'withdrawn', 'expired', 'unchanged', 'confirmRequired']);
+const GUEST_NOTICES = new Set(['accepted', 'declined', 'withdrawn', 'expired', 'offerChanged', 'unchanged', 'confirmRequired']);
+const GUEST_REFUSALS = { offer_expired: 'expired', offer_changed: 'offerChanged' };
 const SAFE_NEXT_RE = /^\/admin(\/[A-Za-z0-9-]+)*$/;
 const MONTH_RE = /^\d{4}-(0[1-9]|1[0-2])$/;
 
@@ -196,9 +197,11 @@ function createApp({ config, pool, transport = null, now = () => new Date(), rat
         const back = `/f/${enquiry.id}/${sig}`;
         if (!req.body || req.body.confirm !== 'yes') return res.redirect(303, `${back}?done=confirmRequired`);
 
-        const result = await enquiries[GUEST_ACTIONS[action]](pool, enquiry.id, { now: now(), config });
+        // accept and decline name the offer the page showed (ignored by withdraw)
+        const offerId = typeof req.body.offer === 'string' ? req.body.offer : null;
+        const result = await enquiries[GUEST_ACTIONS[action]](pool, enquiry.id, { offerId, now: now(), config });
         let done = GUEST_DONE[action];
-        if (!result.ok) done = result.reason === 'offer_expired' ? 'expired' : 'unchanged';
+        if (!result.ok) done = GUEST_REFUSALS[result.reason] || 'unchanged';
         return res.redirect(303, `${back}?done=${done}`);
     });
 

@@ -18,7 +18,7 @@ const { page } = require('./layout');
 const GUEST_EVENTS = new Set(['received', 'offered', 'confirmed', 'offer_accepted', 'offer_declined', 'declined', 'withdrawn', 'offer_lapsed', 'cancelled', 'changed']);
 
 const NOTICES = {
-    accepted: 'good', declined: 'good', withdrawn: 'good', expired: 'warn', unchanged: 'warn', confirmRequired: 'warn',
+    accepted: 'good', declined: 'good', withdrawn: 'good', expired: 'warn', offerChanged: 'warn', unchanged: 'warn', confirmRequired: 'warn',
 };
 
 function eventLabel(lang, ev) {
@@ -26,8 +26,9 @@ function eventLabel(lang, ev) {
     return t(lang, `event.${ev.type}`);
 }
 
-function confirmForm(lang, action, { checkbox, button, secondary = false }) {
+function confirmForm(lang, action, { checkbox, button, secondary = false, offerId = null }) {
     return html`<form method="post" action="${action}" class="stack panel">
+  ${offerId === null ? '' : html`<input type="hidden" name="offer" value="${String(offerId)}">`}
   <label class="check"><input type="checkbox" name="confirm" value="yes" required> <span>${checkbox}</span></label>
   <div><button type="submit" class="${secondary ? 'secondary' : ''}">${button}</button></div>
 </form>`;
@@ -71,8 +72,8 @@ ${status === 'offered' && openOffer ? html`
     ${offerMessage ? html`<dt>${t(lang, 'field.ownerMessage')}</dt><dd class="pre">${offerMessage}</dd>` : ''}
   </dl>
 </section>
-${confirmForm(lang, `${actionBase}/accept`, { checkbox: t(lang, 'page.confirmAccept'), button: t(lang, 'action.accept') })}
-${confirmForm(lang, `${actionBase}/decline`, { checkbox: t(lang, 'page.confirmFinal'), button: t(lang, 'action.declineOffer'), secondary: true })}` : ''}
+${confirmForm(lang, `${actionBase}/accept`, { checkbox: t(lang, 'page.confirmAccept'), button: t(lang, 'action.accept'), offerId: openOffer.id })}
+${confirmForm(lang, `${actionBase}/decline`, { checkbox: t(lang, 'page.confirmFinal'), button: t(lang, 'action.declineOffer'), secondary: true, offerId: openOffer.id })}` : ''}
 ${status === 'received' ? confirmForm(lang, `${actionBase}/withdraw`, { checkbox: t(lang, 'page.confirmFinal'), button: t(lang, 'action.withdraw'), secondary: true }) : ''}
 ${status === 'confirmed' ? html`<p><a class="button secondary" href="${googleCalendarUrl(enquiry, lang)}" rel="noopener noreferrer">${t(lang, 'button.calendar')}</a></p>` : ''}
 <h2>${t(lang, 'page.history')}</h2>

@@ -12,6 +12,13 @@ const {
 
 const NOW = '2027-03-01T10:00:00Z';
 const path = (link) => new URL(link).pathname;
+/** The offer id the page puts in its accept and decline forms. */
+const shownOffer = async (url) => {
+    const ids = [...(await (await fetch(url)).text()).matchAll(/name="offer" value="(\d+)"/g)].map((m) => m[1]);
+    assert.equal(ids.length, 2, 'accept and decline name the same offer');
+    assert.equal(ids[0], ids[1]);
+    return ids[0];
+};
 
 async function setup(t, overrides = {}) {
     const db = await setupDb(t);
@@ -77,16 +84,39 @@ test('accepting an offer needs the confirmation tick, runs once and is idempoten
     assert.equal(res.headers.get('location'), `${path(s.link)}?done=confirmRequired`);
     assert.equal((await getEnquiry(s.db.pool, s.id)).status, 'offered');
 
-    res = await postForm(s.app.base, `${path(s.link)}/accept`, { confirm: 'yes' });
+    const offer = await shownOffer(s.url);
+    res = await postForm(s.app.base, `${path(s.link)}/accept`, { confirm: 'yes', offer });
     assert.equal(res.headers.get('location'), `${path(s.link)}?done=accepted`);
     assert.equal((await getEnquiry(s.db.pool, s.id)).status, 'confirmed');
     const done = await (await fetch(`${s.url}?done=accepted`)).text();
     assert.match(done, /Thank you! Your stay is confirmed/);
     assert.match(done, /Add to Google Calendar/);
 
-    res = await postForm(s.app.base, `${path(s.link)}/accept`, { confirm: 'yes' });
+    res = await postForm(s.app.base, `${path(s.link)}/accept`, { confirm: 'yes', offer });
     assert.equal(res.headers.get('location'), `${path(s.link)}?done=unchanged`);
     assert.deepEqual((await eventTypes(s.db.pool, s.id)), ['received', 'offered', 'offer_accepted']);
+});
+
+test('a page opened before the owner replaced the offer cannot accept or decline the new one', async (t) => {
+    const s = await setup(t, { language: 'en' });
+    if (!s) return;
+    const opts = { validUntil: new Date('2027-03-08T22:59:59Z'), now: new Date(NOW), config: s.app.config };
+    await E.makeOffer(s.db.pool, s.id, { priceText: '£ 600', ...opts });
+    const stale = await shownOffer(s.url);
+    await E.makeOffer(s.db.pool, s.id, { priceText: '£ 800', ...opts });
+    const before = await snapshot(s.db.pool);
+    for (const [action, body] of [['accept', { confirm: 'yes', offer: stale }], ['decline', { confirm: 'yes', offer: stale }], ['accept', { confirm: 'yes' }]]) {
+        const res = await postForm(s.app.base, `${path(s.link)}/${action}`, body);
+        assert.equal(res.headers.get('location'), `${path(s.link)}?done=offerChanged`, action);
+    }
+    assert.equal(await snapshot(s.db.pool), before, 'no side effects');
+    const page = await (await fetch(`${s.url}?done=offerChanged`)).text();
+    assert.match(page, /You have received a new offer since you opened the page/);
+    assert.match(page, /£ 800/);
+    assert.ok(!page.includes('£ 600'), 'only the current offer is shown');
+
+    const res = await postForm(s.app.base, `${path(s.link)}/accept`, { confirm: 'yes', offer: await shownOffer(s.url) });
+    assert.equal(res.headers.get('location'), `${path(s.link)}?done=accepted`);
 });
 
 test('an expired offer cannot be accepted from the page', async (t) => {
@@ -94,7 +124,7 @@ test('an expired offer cannot be accepted from the page', async (t) => {
     if (!s) return;
     await E.makeOffer(s.db.pool, s.id, { priceText: '4.500 kr.', validUntil: new Date('2027-03-02T22:59:59Z'), now: new Date(NOW), config: s.app.config });
     s.now.set('2027-03-03T08:00:00Z');
-    const res = await postForm(s.app.base, `${path(s.link)}/accept`, { confirm: 'yes' });
+    const res = await postForm(s.app.base, `${path(s.link)}/accept`, { confirm: 'yes', offer: await shownOffer(s.url) });
     assert.equal(res.headers.get('location'), `${path(s.link)}?done=expired`);
     assert.equal((await getEnquiry(s.db.pool, s.id)).status, 'offered', 'the worker lapses it; the page only refuses');
     const page = await (await fetch(`${s.url}?done=expired`)).text();
@@ -117,7 +147,7 @@ test('decline an offer and withdraw an enquiry; actions that do not fit the stat
     const s2 = await createViaApi(s.app.base, { email: 'other@example.com', checkin: '2027-08-01', checkout: '2027-08-05' });
     const link2 = await linkFor(s.app.config, s.db.pool, s2.bookingId);
     await E.makeOffer(s.db.pool, s2.bookingId, { priceText: 'x', validUntil: new Date('2027-03-08T22:59:59Z'), now: new Date(NOW), config: s.app.config });
-    res = await postForm(s.app.base, `${path(link2)}/decline`, { confirm: 'yes' });
+    res = await postForm(s.app.base, `${path(link2)}/decline`, { confirm: 'yes', offer: await shownOffer(`${s.app.base}${path(link2)}`) });
     assert.equal(res.headers.get('location'), `${path(link2)}?done=declined`);
     assert.equal((await getEnquiry(s.db.pool, s2.bookingId)).status, 'withdrawn');
 

@@ -179,7 +179,8 @@ test('full flow through server.js: SMTP outage, crash/restart, e-mail login, off
     assert.equal(linkIn(offerMail), linkA, 'the same personal link in every mail');
     const guestPage = await (await fetch(linkA)).text();
     assert.match(guestPage, /Offer – awaiting your reply/);
-    const accept = await form(base, `${new URL(linkA).pathname}/accept`, { confirm: 'yes' });
+    const offer = /name="offer" value="(\d+)"/.exec(guestPage)[1];
+    const accept = await form(base, `${new URL(linkA).pathname}/accept`, { confirm: 'yes', offer });
     assert.equal(accept.status, 303);
     const confirmed = await waitFor(() => smtp.state.mails.find((m) => /^Your stay is confirmed/.test(m.subject)), { label: 'confirmation' });
     const ics = confirmed.attachments.find((x) => /calendar/.test(x.contentType));

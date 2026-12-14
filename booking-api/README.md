@@ -141,7 +141,8 @@ gør den gamle ugyldig.
 
 Linket står i hver mail til gæsten. Siden viser status, datoer, et eventuelt tilbud og historikken, og
 gæsten kan acceptere eller afslå et tilbud eller trække forespørgslen tilbage (med en bekræftelses-
-afkrydsning). Alt er server-renderet uden JavaScript og på gæstens sprog (da/en/de). Har gæsten mistet
+afkrydsning). Svaret på et tilbud er bundet til det tilbud, siden viste (feltet `offer`): har ejeren
+erstattet tilbuddet i mellemtiden, ændres intet, og siden viser det nye tilbud. Alt er server-renderet uden JavaScript og på gæstens sprog (da/en/de). Har gæsten mistet
 linket, kan det bestilles igen på sitet; svaret er det samme, uanset om adressen kendes.
 
 ## Endpoints
@@ -153,7 +154,7 @@ linket, kan det bestilles igen på sitet; svaret er det samme, uanset om adresse
 | `POST` | `/api/booking` | Ny forespørgsel (JSON). Valgfri `Idempotency-Key`-header. |
 | `POST` | `/api/booking/resend-link` | Send gæstens links igen (`{ "email": … }`). Svarer altid `202`. |
 | `GET` | `/f/:id/:sig` | Gæstens side |
-| `POST` | `/f/:id/:sig/accept`, `…/decline`, `…/withdraw` | Gæstens svar (kræver `confirm=yes`) |
+| `POST` | `/f/:id/:sig/accept`, `…/decline`, `…/withdraw` | Gæstens svar (kræver `confirm=yes`; accept og decline også `offer`) |
 | `GET`/`POST` | `/admin/…` | Ejerens indbakke (se ovenfor) |
 | `GET` | `/cal/:token.ics` | Ejerens private kalender-feed |
 

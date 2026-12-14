@@ -436,6 +436,8 @@ Fastlagt under implementeringen og en del af den accepterede beslutning:
 1. **Flere overgange.** Ejeren kan erstatte et åbent tilbud (`offered` → `offered`). Holdet bevares, det
    gamle tilbud lukkes, og en tilbudsmail, der endnu ikke er sendt, annulleres. Ejeren kan også bekræfte på
    gæstens vegne (`offered` → `confirmed`, fx efter en telefonsamtale); indbakken beder om en ekstra afkrydsning.
+   Gæstens svar er bundet til det tilbud, gæstesiden viste: er tilbuddet erstattet, siden gæsten åbnede
+   siden, ændres intet, og gæsten ser det nye tilbud, før de svarer.
 2. **Mailstatus `cancelled`.** En mail, der er blevet forældet, før den blev sendt (et erstattet tilbud, en
    påmindelse om en besvaret forespørgsel), sendes ikke, men får status `cancelled` med årsagen.
    Tilbudsmailen nævner kun, at den erstatter et tidligere tilbud, hvis det tidligere faktisk blev sendt.

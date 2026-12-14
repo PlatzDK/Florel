@@ -398,11 +398,23 @@ function resetLink(pool, id, { ownerId = null, now, config }) {
 // Guest actions (from the personal guest page)
 // ---------------------------------------------------------------------------
 
-function acceptOffer(pool, id, { now, config }) {
+/**
+ * The open offer, provided it is the one the guest answered: the guest page
+ * sends the id of the offer it showed. If the owner has replaced the offer
+ * since, the guest has not seen the price they would be saying yes or no to,
+ * so nothing happens and the page shows the new offer.
+ */
+async function answeredOffer(client, e, offerId) {
+    const offer = await openOffer(client, e.id);
+    if (!offer) throw new Refusal('invalid_state', { status: e.status });
+    if (offerId === undefined || offerId === null || String(offer.id) !== String(offerId)) throw new Refusal('offer_changed');
+    return offer;
+}
+
+function acceptOffer(pool, id, { offerId, now, config }) {
     return transition(pool, id, async (client, e) => {
         requireStatus(e, ['offered']);
-        const offer = await openOffer(client, e.id);
-        if (!offer) throw new Refusal('invalid_state', { status: e.status });
+        const offer = await answeredOffer(client, e, offerId);
         if (offer.valid_until <= now) throw new Refusal('offer_expired');
         await closeOffer(client, offer.id, 'accepted', now);
         const held = await client.query(`UPDATE occupancy SET kind = 'stay', updated_at = $2 WHERE enquiry_id = $1 AND active`, [e.id, now]);
@@ -415,11 +427,11 @@ function acceptOffer(pool, id, { now, config }) {
     });
 }
 
-function declineOffer(pool, id, { now, config }) {
+function declineOffer(pool, id, { offerId, now, config }) {
     return transition(pool, id, async (client, e) => {
         requireStatus(e, ['offered']);
-        const offer = await openOffer(client, e.id);
-        if (offer) await closeOffer(client, offer.id, 'declined', now);
+        const offer = await answeredOffer(client, e, offerId);
+        await closeOffer(client, offer.id, 'declined', now);
         await release(client, e.id, now);
         const enquiry = await setStatus(client, e, 'withdrawn', now);
         const eventId = await addEvent(client, { enquiryId: e.id, actor: 'guest', type: 'offer_declined', now });
