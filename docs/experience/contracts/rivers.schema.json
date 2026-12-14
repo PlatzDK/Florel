@@ -1,0 +1,58 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "rivers.schema.json",
+  "title": "assets/geo/rivers.json – vandløb til K1, K2 og km-tælleren",
+  "type": "object",
+  "required": ["version", "crs", "origin", "rivers", "journey"],
+  "additionalProperties": false,
+  "properties": {
+    "version": { "const": 1 },
+    "crs": { "const": "EPSG:25832", "description": "Koordinater er meter relativt til origin" },
+    "origin": {
+      "type": "object",
+      "required": ["e", "n"],
+      "properties": { "e": { "type": "number" }, "n": { "type": "number" } }
+    },
+    "rivers": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "nameKey", "points"],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "enum": ["karup-aa", "skygge-aa", "bording-aa", "bolling-so-kanal", "coast"] },
+          "nameKey": { "type": "string", "description": "i18n-nøgle, fx geo.river.karup" },
+          "points": {
+            "description": "Fladt array [x0, y0, x1, y1, …] i meter, orienteret fra udløb mod kilde",
+            "type": "array",
+            "items": { "type": "number" },
+            "minItems": 4
+          }
+        }
+      }
+    },
+    "journey": {
+      "description": "Havørredens rute fra udløb til hytten, sammensat af river-segmenter",
+      "type": "object",
+      "required": ["points", "cumulativeKm", "lengthKm", "stops"],
+      "properties": {
+        "points": { "type": "array", "items": { "type": "number" } },
+        "cumulativeKm": { "type": "array", "items": { "type": "number", "minimum": 0 } },
+        "lengthKm": { "type": "number", "exclusiveMinimum": 0 },
+        "stops": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["id", "km", "labelKey"],
+            "properties": {
+              "id": { "type": "string" },
+              "km": { "type": "number", "minimum": 0 },
+              "labelKey": { "type": "string" },
+              "factId": { "type": "string", "pattern": "^F-[0-9]{3}$" }
+            }
+          }
+        }
+      }
+    }
+  }
+}

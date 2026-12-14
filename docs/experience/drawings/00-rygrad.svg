@@ -1,0 +1,221 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1800 1420" width="1800" height="1420" role="img" aria-labelledby="t d"><title id="t">Tegning 00: Rygraden – hele siden som én å</title><desc id="d">Lodret oversigt over de 12 kapitler med scroll-længder, fastlåste kapitler, niveauer og overgange.</desc><defs><pattern id="hatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="8" stroke="#E3DDD3" stroke-opacity="0.18" stroke-width="2"/></pattern></defs><rect width="100%" height="100%" fill="#0F1612"/><polygon points="59.0,34.0 70.0,53.8 48.0,53.8" stroke="#B87D4B" stroke-width="1.5" stroke-linejoin="round" fill="none"/>
+<line x1="52.4" y1="47.5" x2="65.6" y2="47.5" stroke="#B87D4B" stroke-width="1.5"/>
+<text x="82.0" y="46.0" font-size="11" fill="#B87D4B" font-weight="700" text-anchor="start" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" letter-spacing="0.2em">SKOVKROGEN 37 · OPSTRØMS · TEGNING 00</text>
+<text x="48.0" y="92.0" font-size="30" fill="#E3DDD3" font-weight="800" text-anchor="start" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" letter-spacing="-0.01em">RYGRADEN: HELE SIDEN SOM ÉN Å</text>
+<text x="48.0" y="118.0" font-size="14" fill="#8A9694" font-weight="400" text-anchor="start" font-family="Inter, 'Helvetica Neue', Arial, sans-serif">Kapitler, scroll-længde (desktop, vh), fastlåste scener, hvad hvert niveau tilføjer, og overgange.</text>
+<text x="60.0" y="178.0" font-size="10" fill="#8A9694" font-weight="700" text-anchor="start" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" letter-spacing="0.2em">SIDEN (SCROLL)</text>
+<text x="240.0" y="178.0" font-size="10" fill="#8A9694" font-weight="700" text-anchor="start" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" letter-spacing="0.2em">ÅEN</text>
+<rect x="60.0" y="200.0" width="140.0" height="70.0" fill="#4A3B4F" fill-opacity="0.55" stroke="#E3DDD3" stroke-opacity="0.15"/>
+<text x="70.0" y="218.0" font-size="11" fill="#E3DDD3" font-weight="800" text-anchor="start" font-family="Inter, 'Helvetica Neue', Arial, sans-serif">K0</text>
+<text x="192.0" y="218.0" font-size="10" fill="#C9C3B8" font-weight="400" text-anchor="end" font-family="'JetBrains Mono', Menlo, Consolas, monospace">150 vh</text>
+<rect x="60.0" y="273.0" width="140.0" height="191.7" fill="#1B3B36" fill-opacity="0.55" stroke="#E3DDD3" stroke-opacity="0.15"/>
+<rect x="60.0" y="273.0" width="140.0" height="191.7" fill="url(#hatch)"/>
+<text x="70.0" y="291.0" font-size="11" fill="#E3DDD3" font-weight="800" text-anchor="start" font-family="Inter, 'Helvetica Neue', Arial, sans-serif">K1</text>
+<text x="192.0" y="291.0" font-size="10" fill="#C9C3B8" font-weight="400" text-anchor="end" font-family="'JetBrains Mono', Menlo, Consolas, monospace">400 vh</text>
+<rect x="60.0" y="467.8" width="140.0" height="118.7" fill="#5E6B4E" fill-opacity="0.55" stroke="#E3DDD3" stroke-opacity="0.15"/>
+<rect x="60.0" y="467.8" width="140.0" height="118.7" fill="url(#hatch)"/>
+<text x="70.0" y="485.8" font-size="11" fill="#E3DDD3" font-weight="800" text-anchor="start" font-family="Inter, 'Helvetica Neue', Arial, sans-serif">K2</text>
+<text x="192.0" y="485.8" font-size="10" fill="#C9C3B8" font-weight="400" text-anchor="end" font-family="'JetBrains Mono', Menlo, Consolas, monospace">250 vh</text>
+<rect x="60.0" y="589.5" width="140.0" height="143.1" fill="#2C3534" fill-opacity="0.55" stroke="#E3DDD3" stroke-opacity="0.15"/>
+<rect x="60.0" y="589.5" width="140.0" height="143.1" fill="url(#hatch)"/>
+<text x="70.0" y="607.5" font-size="11" fill="#E3DDD3" font-weight="800" text-anchor="start" font-family="Inter, 'Helvetica Neue', Arial, sans-serif">K3</text>
+<text x="192.0" y="607.5" font-size="10" fill="#C9C3B8" font-weight="400" text-anchor="end" font-family="'JetBrains Mono', Menlo, Consolas, monospace">300 vh</text>
+<rect x="60.0" y="735.5" width="140.0" height="55.4" fill="#1A1E1C" fill-opacity="0.55" stroke="#E3DDD3" stroke-opacity="0.15"/>
+<text x="70.0" y="753.5" font-size="11" fill="#E3DDD3" font-weight="800" text-anchor="start" font-family="Inter, 'Helvetica Neue', Arial, sans-serif">K4</text>
+<text x="192.0" y="753.5" font-size="10" fill="#C9C3B8" font-weight="400" text-anchor="end" font-family="'JetBrains Mono', Menlo, Consolas, monospace">120 vh</text>
+<rect x="60.0" y="793.9" width="140.0" height="123.6" fill="#9A5B38" fill-opacity="0.55" stroke="#E3DDD3" stroke-opacity="0.15"/>
+<rect x="60.0" y="793.9" width="140.0" height="123.6" fill="url(#hatch)"/>
+<text x="70.0" y="811.9" font-size="11" fill="#E3DDD3" font-weight="800" text-anchor="start" font-family="Inter, 'Helvetica Neue', Arial, sans-serif">K5</text>
+<text x="192.0" y="811.9" font-size="10" fill="#C9C3B8" font-weight="400" text-anchor="end" font-family="'JetBrains Mono', Menlo, Consolas, monospace">260 vh</text>
+<rect x="60.0" y="920.5" width="140.0" height="94.4" fill="#080C0A" fill-opacity="0.55" stroke="#E3DDD3" stroke-opacity="0.15"/>
+<rect x="60.0" y="920.5" width="140.0" height="94.4" fill="url(#hatch)"/>
+<text x="70.0" y="938.5" font-size="11" fill="#E3DDD3" font-weight="800" text-anchor="start" font-family="Inter, 'Helvetica Neue', Arial, sans-serif">K6</text>
+<text x="192.0" y="938.5" font-size="10" fill="#C9C3B8" font-weight="400" text-anchor="end" font-family="'JetBrains Mono', Menlo, Consolas, monospace">200 vh</text>
+<rect x="60.0" y="1017.9" width="140.0" height="70.0" fill="#2C3534" fill-opacity="0.55" stroke="#E3DDD3" stroke-opacity="0.15"/>
+<text x="70.0" y="1035.9" font-size="11" fill="#E3DDD3" font-weight="800" text-anchor="start" font-family="Inter, 'Helvetica Neue', Arial, sans-serif">K7</text>
+<text x="192.0" y="1035.9" font-size="10" fill="#C9C3B8" font-weight="400" text-anchor="end" font-family="'JetBrains Mono', Menlo, Consolas, monospace">150 vh</text>
+<rect x="60.0" y="1090.9" width="140.0" height="35.9" fill="#1A1E1C" fill-opacity="0.55" stroke="#E3DDD3" stroke-opacity="0.15"/>
+<text x="70.0" y="1108.9" font-size="11" fill="#E3DDD3" font-weight="800" text-anchor="start" font-family="Inter, 'Helvetica Neue', Arial, sans-serif">K8</text>
+<text x="192.0" y="1108.9" font-size="10" fill="#C9C3B8" font-weight="400" text-anchor="end" font-family="'JetBrains Mono', Menlo, Consolas, monospace">80 vh</text>
+<rect x="60.0" y="1129.9" width="140.0" height="70.0" fill="#5E6B4E" fill-opacity="0.55" stroke="#E3DDD3" stroke-opacity="0.15"/>
+<rect x="60.0" y="1129.9" width="140.0" height="70.0" fill="url(#hatch)"/>
+<text x="70.0" y="1147.9" font-size="11" fill="#E3DDD3" font-weight="800" text-anchor="start" font-family="Inter, 'Helvetica Neue', Arial, sans-serif">K9</text>
+<text x="192.0" y="1147.9" font-size="10" fill="#C9C3B8" font-weight="400" text-anchor="end" font-family="'JetBrains Mono', Menlo, Consolas, monospace">150 vh</text>
+<rect x="60.0" y="1202.9" width="140.0" height="55.4" fill="#B87D4B" fill-opacity="0.55" stroke="#E3DDD3" stroke-opacity="0.15"/>
+<text x="70.0" y="1220.9" font-size="11" fill="#E3DDD3" font-weight="800" text-anchor="start" font-family="Inter, 'Helvetica Neue', Arial, sans-serif">K10</text>
+<text x="192.0" y="1220.9" font-size="10" fill="#C9C3B8" font-weight="400" text-anchor="end" font-family="'JetBrains Mono', Menlo, Consolas, monospace">120 vh</text>
+<rect x="60.0" y="1261.3" width="140.0" height="45.7" fill="#1A1E1C" fill-opacity="0.55" stroke="#E3DDD3" stroke-opacity="0.15"/>
+<text x="70.0" y="1279.3" font-size="11" fill="#E3DDD3" font-weight="800" text-anchor="start" font-family="Inter, 'Helvetica Neue', Arial, sans-serif">K11</text>
+<text x="192.0" y="1279.3" font-size="10" fill="#C9C3B8" font-weight="400" text-anchor="end" font-family="'JetBrains Mono', Menlo, Consolas, monospace">100 vh</text>
+<line x1="250.0" y1="200.0" x2="250.0" y2="1310.0" stroke="#A7B6C2" stroke-opacity="0.5" stroke-width="2"/>
+<polygon points="250.0,201.5 255.0,210.5 245.0,210.5" fill="#8A9694"/>
+<polygon points="250.0,274.5 255.0,283.5 245.0,283.5" fill="#B87D4B"/>
+<polygon points="250.0,469.3 255.0,478.3 245.0,478.3" fill="#8A9694"/>
+<polygon points="250.0,591.0 255.0,600.0 245.0,600.0" fill="#8A9694"/>
+<polygon points="250.0,737.0 255.0,746.0 245.0,746.0" fill="#8A9694"/>
+<polygon points="250.0,795.4 255.0,804.4 245.0,804.4" fill="#8A9694"/>
+<polygon points="250.0,922.0 255.0,931.0 245.0,931.0" fill="#8A9694"/>
+<polygon points="250.0,1019.4 255.0,1028.4 245.0,1028.4" fill="#8A9694"/>
+<polygon points="250.0,1092.4 255.0,1101.4 245.0,1101.4" fill="#8A9694"/>
+<polygon points="250.0,1131.4 255.0,1140.4 245.0,1140.4" fill="#8A9694"/>
+<polygon points="250.0,1204.4 255.0,1213.4 245.0,1213.4" fill="#8A9694"/>
+<polygon points="250.0,1262.8 255.0,1271.8 245.0,1271.8" fill="#8A9694"/>
+<path d="M241,361 q9,-6 18,0 q-9,6 -18,0 z M241,361 l-6,-5 v10 z" fill="#A7B6C2"/>
+<text x="262.0" y="364.7" font-size="10" fill="#A7B6C2" font-weight="400" text-anchor="start" font-family="'JetBrains Mono', Menlo, Consolas, monospace">km til kilden ↓</text>
+<text x="330.0" y="178.0" font-size="10" fill="#8A9694" font-weight="700" text-anchor="start" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" letter-spacing="0.2em">KAPITEL</text>
+<text x="560.0" y="178.0" font-size="10" fill="#8A9694" font-weight="700" text-anchor="start" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" letter-spacing="0.2em">GÆSTENS SPØRGSMÅL</text>
+<text x="840.0" y="178.0" font-size="10" fill="#8A9694" font-weight="700" text-anchor="start" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" letter-spacing="0.2em">N1 · SCROLLYTELLING</text>
+<text x="1120.0" y="178.0" font-size="10" fill="#8A9694" font-weight="700" text-anchor="start" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" letter-spacing="0.2em">N2 · IMMERSIV 3D</text>
+<text x="1400.0" y="178.0" font-size="10" fill="#8A9694" font-weight="700" text-anchor="start" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" letter-spacing="0.2em">N3 · LEVENDE</text>
+<text x="1640.0" y="178.0" font-size="10" fill="#8A9694" font-weight="700" text-anchor="start" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" letter-spacing="0.2em">OVERGANG</text>
+<line x1="320.0" y1="200.0" x2="1750.0" y2="200.0" stroke="#E3DDD3" stroke-opacity="0.07" stroke-width="1"/>
+<path d="M200,236.5 C280,236.5 290,223.0 322,223.0" stroke="#E3DDD3" stroke-opacity="0.2" fill="none"/>
+<text x="330.0" y="228.0" font-size="16" fill="#E3DDD3" font-weight="700" text-anchor="start" font-family="Inter, 'Helvetica Neue', Arial, sans-serif">K0  Lige nu</text>
+<text x="330.0" y="248.0" font-size="10.5" fill="#8A9694" font-weight="400" text-anchor="start" font-family="'JetBrains Mono', Menlo, Consolas, monospace">150 vh · flyder</text>
+<text x="560.0" y="228.0" font-size="13" fill="#C9C3B8" font-weight="400" text-anchor="start" font-family="Inter, 'Helvetica Neue', Arial, sans-serif">Hvad er det, og hvor?</text>
+<circle cx="845.0" cy="224.0" r="4.0" fill="#B87D4B" stroke="#B87D4B"/>
+<text x="856.0" y="228.0" font-size="12.5" fill="#E3DDD3" font-weight="400" text-anchor="start" font-family="Inter, 'Helvetica Neue', Arial, sans-serif">Foto + Lysur-farvning, stjerner</text>
+<circle cx="1125.0" cy="224.0" r="4.0" fill="#B87D4B" stroke="#B87D4B"/>
+<text x="1136.0" y="228.0" font-size="12.5" fill="#E3DDD3" font-weight="400" text-anchor="start" font-family="Inter, 'Helvetica Neue', Arial, sans-serif">3D-himmel, A-hytte, vand</text>
+<circle cx="1405.0" cy="224.0" r="4.0" fill="#B87D4B" stroke="#B87D4B"/>
+<text x="1416.0" y="228.0" font-size="12.5" fill="#E3DDD3" font-weight="400" text-anchor="start" font-family="Inter, 'Helvetica Neue', Arial, sans-serif">Vejr og vandstand nu</text>
+<text x="1640.0" y="228.0" font-size="12" fill="#B87D4B" font-weight="400" text-anchor="start" font-family="'JetBrains Mono', Menlo, Consolas, monospace">TB</text>
+<line x1="320.0" y1="292.5" x2="1750.0" y2="292.5" stroke="#E3DDD3" stroke-opacity="0.07" stroke-width="1"/>
+<path d="M200,370.4 C280,370.4 290,315.5 322,315.5" stroke="#E3DDD3" stroke-opacity="0.2" fill="none"/>
+<text x="330.0" y="320.5" font-size="16" fill="#E3DDD3" font-weight="700" text-anchor="start" font-family="Inter, 'Helvetica Neue', Arial, sans-serif">K1  Opstrøms</text>
+<text x="330.0" y="340.5" font-size="10.5" fill="#8A9694" font-weight="400" text-anchor="start" font-family="'JetBrains Mono', Menlo, Consolas, monospace">400 vh · fastlåst</text>
+<text x="560.0" y="320.5" font-size="13" fill="#C9C3B8" font-weight="400" text-anchor="start" font-family="Inter, 'Helvetica Neue', Arial, sans-serif">Hvor ligger det i vandsystemet?</text>
+<circle cx="845.0" cy="316.5" r="4.0" fill="#B87D4B" stroke="#B87D4B"/>
+<text x="856.0" y="320.5" font-size="12.5" fill="#E3DDD3" font-weight="400" text-anchor="start" font-family="Inter, 'Helvetica Neue', Arial, sans-serif">SVG-kort, sti, fisk, km-tæller</text>
+<circle cx="1125.0" cy="316.5" r="4.0" fill="#B87D4B" stroke="#B87D4B"/>
+<text x="1136.0" y="320.5" font-size="12.5" fill="#E3DDD3" font-weight="400" text-anchor="start" font-family="Inter, 'Helvetica Neue', Arial, sans-serif">Relief, lysende vandløb, stime</text>
+<circle cx="1405.0" cy="316.5" r="4.0" fill="none" stroke="#2C3534"/>
+<text x="1416.0" y="320.5" font-size="12.5" fill="#2C3534" font-weight="400" text-anchor="start" font-family="Inter, 'Helvetica Neue', Arial, sans-serif">–</text>
+<text x="1640.0" y="320.5" font-size="12" fill="#B87D4B" font-weight="400" text-anchor="start" font-family="'JetBrains Mono', Menlo, Consolas, monospace">TA</text>
+<line x1="320.0" y1="385.0" x2="1750.0" y2="385.0" stroke="#E3DDD3" stroke-opacity="0.07" stroke-width="1"/>
+<path d="M200,528.6 C280,528.6 290,408.0 322,408.0" stroke="#E3DDD3" stroke-opacity="0.2" fill="none"/>
+<text x="330.0" y="413.0" font-size="16" fill="#E3DDD3" font-weight="700" text-anchor="start" font-family="Inter, 'Helvetica Neue', Arial, sans-serif">K2  Ankomst</text>
+<text x="330.0" y="433.0" font-size="10.5" fill="#8A9694" font-weight="400" text-anchor="start" font-family="'JetBrains Mono', Menlo, Consolas, monospace">250 vh · fastlåst</text>
+<text x="560.0" y="413.0" font-size="13" fill="#C9C3B8" font-weight="400" text-anchor="start" font-family="Inter, 'Helvetica Neue', Arial, sans-serif">Hvor isoleret er det?</text>
+<circle cx="845.0" cy="409.0" r="4.0" fill="#B87D4B" stroke="#B87D4B"/>
+<text x="856.0" y="413.0" font-size="12.5" fill="#E3DDD3" font-weight="400" text-anchor="start" font-family="Inter, 'Helvetica Neue', Arial, sans-serif">Ortofoto + CSS-perspektiv, signal</text>
+<circle cx="1125.0" cy="409.0" r="4.0" fill="#B87D4B" stroke="#B87D4B"/>
+<text x="1136.0" y="413.0" font-size="12.5" fill="#E3DDD3" font-weight="400" text-anchor="start" font-family="Inter, 'Helvetica Neue', Arial, sans-serif">Terræn fra højdemodellen, træer</text>
+<circle cx="1405.0" cy="409.0" r="4.0" fill="none" stroke="#2C3534"/>
+<text x="1416.0" y="413.0" font-size="12.5" fill="#2C3534" font-weight="400" text-anchor="start" font-family="Inter, 'Helvetica Neue', Arial, sans-serif">–</text>
+<text x="1640.0" y="413.0" font-size="12" fill="#B87D4B" font-weight="400" text-anchor="start" font-family="'JetBrains Mono', Menlo, Consolas, monospace">TD</text>
+<line x1="320.0" y1="477.5" x2="1750.0" y2="477.5" stroke="#E3DDD3" stroke-opacity="0.07" stroke-width="1"/>
+<path d="M200,662.5 C280,662.5 290,500.5 322,500.5" stroke="#E3DDD3" stroke-opacity="0.2" fill="none"/>
+<text x="330.0" y="505.5" font-size="16" fill="#E3DDD3" font-weight="700" text-anchor="start" font-family="Inter, 'Helvetica Neue', Arial, sans-serif">K3  Hytten</text>
+<text x="330.0" y="525.5" font-size="10.5" fill="#8A9694" font-weight="400" text-anchor="start" font-family="'JetBrains Mono', Menlo, Consolas, monospace">300 vh · fastlåst</text>
+<text x="560.0" y="505.5" font-size="13" fill="#C9C3B8" font-weight="400" text-anchor="start" font-family="Inter, 'Helvetica Neue', Arial, sans-serif">Hvordan sover vi?</text>
+<circle cx="845.0" cy="501.5" r="4.0" fill="#B87D4B" stroke="#B87D4B"/>
+<text x="856.0" y="505.5" font-size="12.5" fill="#E3DDD3" font-weight="400" text-anchor="start" font-family="Inter, 'Helvetica Neue', Arial, sans-serif">Isometrisk tegning, plan, hotspots</text>
+<circle cx="1125.0" cy="501.5" r="4.0" fill="#B87D4B" stroke="#B87D4B"/>
+<text x="1136.0" y="505.5" font-size="12.5" fill="#E3DDD3" font-weight="400" text-anchor="start" font-family="Inter, 'Helvetica Neue', Arial, sans-serif">Procedural 3D-hytte skilt ad</text>
+<circle cx="1405.0" cy="501.5" r="4.0" fill="#B87D4B" stroke="#B87D4B"/>
+<text x="1416.0" y="505.5" font-size="12.5" fill="#E3DDD3" font-weight="400" text-anchor="start" font-family="Inter, 'Helvetica Neue', Arial, sans-serif">Splat af stuen (opt-in)</text>
+<text x="1640.0" y="505.5" font-size="12" fill="#2C3534" font-weight="400" text-anchor="start" font-family="'JetBrains Mono', Menlo, Consolas, monospace">–</text>
+<line x1="320.0" y1="570.0" x2="1750.0" y2="570.0" stroke="#E3DDD3" stroke-opacity="0.07" stroke-width="1"/>
+<path d="M200,764.7 C280,764.7 290,593.0 322,593.0" stroke="#E3DDD3" stroke-opacity="0.2" fill="none"/>
+<text x="330.0" y="598.0" font-size="16" fill="#E3DDD3" font-weight="700" text-anchor="start" font-family="Inter, 'Helvetica Neue', Arial, sans-serif">K4  Værkstedet</text>
+<text x="330.0" y="618.0" font-size="10.5" fill="#8A9694" font-weight="400" text-anchor="start" font-family="'JetBrains Mono', Menlo, Consolas, monospace">120 vh · flyder</text>
+<text x="560.0" y="598.0" font-size="13" fill="#C9C3B8" font-weight="400" text-anchor="start" font-family="Inter, 'Helvetica Neue', Arial, sans-serif">Rense, fryse, tørre?</text>
+<circle cx="845.0" cy="594.0" r="4.0" fill="#B87D4B" stroke="#B87D4B"/>
+<text x="856.0" y="598.0" font-size="12.5" fill="#E3DDD3" font-weight="400" text-anchor="start" font-family="Inter, 'Helvetica Neue', Arial, sans-serif">Tre animerede vignetter</text>
+<circle cx="1125.0" cy="594.0" r="4.0" fill="none" stroke="#2C3534"/>
+<text x="1136.0" y="598.0" font-size="12.5" fill="#2C3534" font-weight="400" text-anchor="start" font-family="Inter, 'Helvetica Neue', Arial, sans-serif">–</text>
+<circle cx="1405.0" cy="594.0" r="4.0" fill="none" stroke="#2C3534"/>
+<text x="1416.0" y="598.0" font-size="12.5" fill="#2C3534" font-weight="400" text-anchor="start" font-family="Inter, 'Helvetica Neue', Arial, sans-serif">–</text>
+<text x="1640.0" y="598.0" font-size="12" fill="#2C3534" font-weight="400" text-anchor="start" font-family="'JetBrains Mono', Menlo, Consolas, monospace">–</text>
+<line x1="320.0" y1="662.5" x2="1750.0" y2="662.5" stroke="#E3DDD3" stroke-opacity="0.07" stroke-width="1"/>
+<path d="M200,857.2 C280,857.2 290,685.5 322,685.5" stroke="#E3DDD3" stroke-opacity="0.2" fill="none"/>
+<text x="330.0" y="690.5" font-size="16" fill="#E3DDD3" font-weight="700" text-anchor="start" font-family="Inter, 'Helvetica Neue', Arial, sans-serif">K5  Året</text>
+<text x="330.0" y="710.5" font-size="10.5" fill="#8A9694" font-weight="400" text-anchor="start" font-family="'JetBrains Mono', Menlo, Consolas, monospace">260 vh · fastlåst</text>
+<text x="560.0" y="690.5" font-size="13" fill="#C9C3B8" font-weight="400" text-anchor="start" font-family="Inter, 'Helvetica Neue', Arial, sans-serif">Hvornår skal vi komme?</text>
+<circle cx="845.0" cy="686.5" r="4.0" fill="#B87D4B" stroke="#B87D4B"/>
+<text x="856.0" y="690.5" font-size="12.5" fill="#E3DDD3" font-weight="400" text-anchor="start" font-family="Inter, 'Helvetica Neue', Arial, sans-serif">Årshjul: lys, fredning, noter</text>
+<circle cx="1125.0" cy="686.5" r="4.0" fill="none" stroke="#2C3534"/>
+<text x="1136.0" y="690.5" font-size="12.5" fill="#2C3534" font-weight="400" text-anchor="start" font-family="Inter, 'Helvetica Neue', Arial, sans-serif">–</text>
+<circle cx="1405.0" cy="686.5" r="4.0" fill="#B87D4B" stroke="#B87D4B"/>
+<text x="1416.0" y="690.5" font-size="12.5" fill="#E3DDD3" font-weight="400" text-anchor="start" font-family="Inter, 'Helvetica Neue', Arial, sans-serif">Vandføring over året</text>
+<text x="1640.0" y="690.5" font-size="12" fill="#B87D4B" font-weight="400" text-anchor="start" font-family="'JetBrains Mono', Menlo, Consolas, monospace">TB</text>
+<line x1="320.0" y1="755.0" x2="1750.0" y2="755.0" stroke="#E3DDD3" stroke-opacity="0.07" stroke-width="1"/>
+<path d="M200,969.2 C280,969.2 290,778.0 322,778.0" stroke="#E3DDD3" stroke-opacity="0.2" fill="none"/>
+<text x="330.0" y="783.0" font-size="16" fill="#E3DDD3" font-weight="700" text-anchor="start" font-family="Inter, 'Helvetica Neue', Arial, sans-serif">K6  Døgnet</text>
+<text x="330.0" y="803.0" font-size="10.5" fill="#8A9694" font-weight="400" text-anchor="start" font-family="'JetBrains Mono', Menlo, Consolas, monospace">200 vh · fastlåst</text>
+<text x="560.0" y="783.0" font-size="13" fill="#C9C3B8" font-weight="400" text-anchor="start" font-family="Inter, 'Helvetica Neue', Arial, sans-serif">Hvornår er der lyst og mørkt?</text>
+<circle cx="845.0" cy="779.0" r="4.0" fill="#B87D4B" stroke="#B87D4B"/>
+<text x="856.0" y="783.0" font-size="12.5" fill="#E3DDD3" font-weight="400" text-anchor="start" font-family="Inter, 'Helvetica Neue', Arial, sans-serif">Døgnskive, stjerner, Lysur</text>
+<circle cx="1125.0" cy="779.0" r="4.0" fill="#B87D4B" stroke="#B87D4B"/>
+<text x="1136.0" y="783.0" font-size="12.5" fill="#E3DDD3" font-weight="400" text-anchor="start" font-family="Inter, 'Helvetica Neue', Arial, sans-serif">Delt 3D-himmel</text>
+<circle cx="1405.0" cy="779.0" r="4.0" fill="none" stroke="#2C3534"/>
+<text x="1416.0" y="783.0" font-size="12.5" fill="#2C3534" font-weight="400" text-anchor="start" font-family="Inter, 'Helvetica Neue', Arial, sans-serif">–</text>
+<text x="1640.0" y="783.0" font-size="12" fill="#B87D4B" font-weight="400" text-anchor="start" font-family="'JetBrains Mono', Menlo, Consolas, monospace">TA</text>
+<line x1="320.0" y1="847.5" x2="1750.0" y2="847.5" stroke="#E3DDD3" stroke-opacity="0.07" stroke-width="1"/>
+<path d="M200,1054.4 C280,1054.4 290,870.5 322,870.5" stroke="#E3DDD3" stroke-opacity="0.2" fill="none"/>
+<text x="330.0" y="875.5" font-size="16" fill="#E3DDD3" font-weight="700" text-anchor="start" font-family="Inter, 'Helvetica Neue', Arial, sans-serif">K7  Rum for rum</text>
+<text x="330.0" y="895.5" font-size="10.5" fill="#8A9694" font-weight="400" text-anchor="start" font-family="'JetBrains Mono', Menlo, Consolas, monospace">150 vh · flyder</text>
+<text x="560.0" y="875.5" font-size="13" fill="#C9C3B8" font-weight="400" text-anchor="start" font-family="Inter, 'Helvetica Neue', Arial, sans-serif">Hvordan ser der ud?</text>
+<circle cx="845.0" cy="871.5" r="4.0" fill="#B87D4B" stroke="#B87D4B"/>
+<text x="856.0" y="875.5" font-size="12.5" fill="#E3DDD3" font-weight="400" text-anchor="start" font-family="Inter, 'Helvetica Neue', Arial, sans-serif">A-vinduesmaske, filter, lysboks</text>
+<circle cx="1125.0" cy="871.5" r="4.0" fill="none" stroke="#2C3534"/>
+<text x="1136.0" y="875.5" font-size="12.5" fill="#2C3534" font-weight="400" text-anchor="start" font-family="Inter, 'Helvetica Neue', Arial, sans-serif">–</text>
+<circle cx="1405.0" cy="871.5" r="4.0" fill="none" stroke="#2C3534"/>
+<text x="1416.0" y="875.5" font-size="12.5" fill="#2C3534" font-weight="400" text-anchor="start" font-family="Inter, 'Helvetica Neue', Arial, sans-serif">–</text>
+<text x="1640.0" y="875.5" font-size="12" fill="#2C3534" font-weight="400" text-anchor="start" font-family="'JetBrains Mono', Menlo, Consolas, monospace">–</text>
+<line x1="320.0" y1="940.0" x2="1750.0" y2="940.0" stroke="#E3DDD3" stroke-opacity="0.07" stroke-width="1"/>
+<path d="M200,1110.4 C280,1110.4 290,963.0 322,963.0" stroke="#E3DDD3" stroke-opacity="0.2" fill="none"/>
+<text x="330.0" y="968.0" font-size="16" fill="#E3DDD3" font-weight="700" text-anchor="start" font-family="Inter, 'Helvetica Neue', Arial, sans-serif">K8  Før du skriver</text>
+<text x="330.0" y="988.0" font-size="10.5" fill="#8A9694" font-weight="400" text-anchor="start" font-family="'JetBrains Mono', Menlo, Consolas, monospace">80 vh · flyder</text>
+<text x="560.0" y="968.0" font-size="13" fill="#C9C3B8" font-weight="400" text-anchor="start" font-family="Inter, 'Helvetica Neue', Arial, sans-serif">Fisketegn, regler, udstyr?</text>
+<circle cx="845.0" cy="964.0" r="4.0" fill="#B87D4B" stroke="#B87D4B"/>
+<text x="856.0" y="968.0" font-size="12.5" fill="#E3DDD3" font-weight="400" text-anchor="start" font-family="Inter, 'Helvetica Neue', Arial, sans-serif">Harmonika med kilder</text>
+<circle cx="1125.0" cy="964.0" r="4.0" fill="none" stroke="#2C3534"/>
+<text x="1136.0" y="968.0" font-size="12.5" fill="#2C3534" font-weight="400" text-anchor="start" font-family="Inter, 'Helvetica Neue', Arial, sans-serif">–</text>
+<circle cx="1405.0" cy="964.0" r="4.0" fill="none" stroke="#2C3534"/>
+<text x="1416.0" y="968.0" font-size="12.5" fill="#2C3534" font-weight="400" text-anchor="start" font-family="Inter, 'Helvetica Neue', Arial, sans-serif">–</text>
+<text x="1640.0" y="968.0" font-size="12" fill="#2C3534" font-weight="400" text-anchor="start" font-family="'JetBrains Mono', Menlo, Consolas, monospace">–</text>
+<line x1="320.0" y1="1032.5" x2="1750.0" y2="1032.5" stroke="#E3DDD3" stroke-opacity="0.07" stroke-width="1"/>
+<path d="M200,1166.4 C280,1166.4 290,1055.5 322,1055.5" stroke="#E3DDD3" stroke-opacity="0.2" fill="none"/>
+<text x="330.0" y="1060.5" font-size="16" fill="#E3DDD3" font-weight="700" text-anchor="start" font-family="Inter, 'Helvetica Neue', Arial, sans-serif">K9  Vejen hertil</text>
+<text x="330.0" y="1080.5" font-size="10.5" fill="#8A9694" font-weight="400" text-anchor="start" font-family="'JetBrains Mono', Menlo, Consolas, monospace">150 vh · fastlåst</text>
+<text x="560.0" y="1060.5" font-size="13" fill="#C9C3B8" font-weight="400" text-anchor="start" font-family="Inter, 'Helvetica Neue', Arial, sans-serif">Hvordan finder jeg det?</text>
+<circle cx="845.0" cy="1056.5" r="4.0" fill="#B87D4B" stroke="#B87D4B"/>
+<text x="856.0" y="1060.5" font-size="12.5" fill="#E3DDD3" font-weight="400" text-anchor="start" font-family="Inter, 'Helvetica Neue', Arial, sans-serif">Eget vektorkort, rute tegnes</text>
+<circle cx="1125.0" cy="1056.5" r="4.0" fill="none" stroke="#2C3534"/>
+<text x="1136.0" y="1060.5" font-size="12.5" fill="#2C3534" font-weight="400" text-anchor="start" font-family="Inter, 'Helvetica Neue', Arial, sans-serif">–</text>
+<circle cx="1405.0" cy="1056.5" r="4.0" fill="none" stroke="#2C3534"/>
+<text x="1416.0" y="1060.5" font-size="12.5" fill="#2C3534" font-weight="400" text-anchor="start" font-family="Inter, 'Helvetica Neue', Arial, sans-serif">–</text>
+<text x="1640.0" y="1060.5" font-size="12" fill="#B87D4B" font-weight="400" text-anchor="start" font-family="'JetBrains Mono', Menlo, Consolas, monospace">TD</text>
+<line x1="320.0" y1="1125.0" x2="1750.0" y2="1125.0" stroke="#E3DDD3" stroke-opacity="0.07" stroke-width="1"/>
+<path d="M200,1232.1 C280,1232.1 290,1148.0 322,1148.0" stroke="#E3DDD3" stroke-opacity="0.2" fill="none"/>
+<text x="330.0" y="1153.0" font-size="16" fill="#E3DDD3" font-weight="700" text-anchor="start" font-family="Inter, 'Helvetica Neue', Arial, sans-serif">K10  Skriv til os</text>
+<text x="330.0" y="1173.0" font-size="10.5" fill="#8A9694" font-weight="400" text-anchor="start" font-family="'JetBrains Mono', Menlo, Consolas, monospace">120 vh · flyder</text>
+<text x="560.0" y="1153.0" font-size="13" fill="#C9C3B8" font-weight="400" text-anchor="start" font-family="Inter, 'Helvetica Neue', Arial, sans-serif">Hvordan forespørger jeg?</text>
+<circle cx="845.0" cy="1149.0" r="4.0" fill="#B87D4B" stroke="#B87D4B"/>
+<text x="856.0" y="1153.0" font-size="12.5" fill="#E3DDD3" font-weight="400" text-anchor="start" font-family="Inter, 'Helvetica Neue', Arial, sans-serif">Procesflod, Dit ophold</text>
+<circle cx="1125.0" cy="1149.0" r="4.0" fill="none" stroke="#2C3534"/>
+<text x="1136.0" y="1153.0" font-size="12.5" fill="#2C3534" font-weight="400" text-anchor="start" font-family="Inter, 'Helvetica Neue', Arial, sans-serif">–</text>
+<circle cx="1405.0" cy="1149.0" r="4.0" fill="none" stroke="#2C3534"/>
+<text x="1416.0" y="1153.0" font-size="12.5" fill="#2C3534" font-weight="400" text-anchor="start" font-family="Inter, 'Helvetica Neue', Arial, sans-serif">–</text>
+<text x="1640.0" y="1153.0" font-size="12" fill="#2C3534" font-weight="400" text-anchor="start" font-family="'JetBrains Mono', Menlo, Consolas, monospace">–</text>
+<line x1="320.0" y1="1217.5" x2="1750.0" y2="1217.5" stroke="#E3DDD3" stroke-opacity="0.07" stroke-width="1"/>
+<path d="M200,1285.7 C280,1285.7 290,1240.5 322,1240.5" stroke="#E3DDD3" stroke-opacity="0.2" fill="none"/>
+<text x="330.0" y="1245.5" font-size="16" fill="#E3DDD3" font-weight="700" text-anchor="start" font-family="Inter, 'Helvetica Neue', Arial, sans-serif">K11  Privatliv</text>
+<text x="330.0" y="1265.5" font-size="10.5" fill="#8A9694" font-weight="400" text-anchor="start" font-family="'JetBrains Mono', Menlo, Consolas, monospace">100 vh · flyder</text>
+<text x="560.0" y="1245.5" font-size="13" fill="#C9C3B8" font-weight="400" text-anchor="start" font-family="Inter, 'Helvetica Neue', Arial, sans-serif">Hvad sker der med mine data?</text>
+<circle cx="845.0" cy="1241.5" r="4.0" fill="#B87D4B" stroke="#B87D4B"/>
+<text x="856.0" y="1245.5" font-size="12.5" fill="#E3DDD3" font-weight="400" text-anchor="start" font-family="Inter, 'Helvetica Neue', Arial, sans-serif">Dataflow, tredjepartstæller, kilder</text>
+<circle cx="1125.0" cy="1241.5" r="4.0" fill="none" stroke="#2C3534"/>
+<text x="1136.0" y="1245.5" font-size="12.5" fill="#2C3534" font-weight="400" text-anchor="start" font-family="Inter, 'Helvetica Neue', Arial, sans-serif">–</text>
+<circle cx="1405.0" cy="1241.5" r="4.0" fill="none" stroke="#2C3534"/>
+<text x="1416.0" y="1245.5" font-size="12.5" fill="#2C3534" font-weight="400" text-anchor="start" font-family="Inter, 'Helvetica Neue', Arial, sans-serif">–</text>
+<text x="1640.0" y="1245.5" font-size="12" fill="#2C3534" font-weight="400" text-anchor="start" font-family="'JetBrains Mono', Menlo, Consolas, monospace">–</text>
+<rect x="60.0" y="1338.0" width="18.0" height="14.0" fill="url(#hatch)" stroke="#E3DDD3" stroke-opacity="0.3"/>
+<text x="86.0" y="1350.0" font-size="12" fill="#8A9694" font-weight="400" text-anchor="start" font-family="Inter, 'Helvetica Neue', Arial, sans-serif">Fastlåst kapitel: sticky scene, tekst scroller over. &quot;Spring kapitlet over&quot;-link øverst.</text>
+<text x="760.0" y="1350.0" font-size="12" fill="#8A9694" font-weight="400" text-anchor="start" font-family="'JetBrains Mono', Menlo, Consolas, monospace">TA A-vinduet · TB Strøm · TC Lysskift (alle) · TD Kontur</text>
+<text x="1250.0" y="1350.0" font-size="12" fill="#8A9694" font-weight="400" text-anchor="start" font-family="Inter, 'Helvetica Neue', Arial, sans-serif">Mobil: fastlåste kapitler er 0,65 × desktop-højden.</text>
+<line x1="48.0" y1="1380.0" x2="1752.0" y2="1380.0" stroke="#E3DDD3" stroke-opacity="0.1" stroke-width="1"/>
+<text x="48.0" y="1402.0" font-size="11" fill="#8A9694" font-weight="400" text-anchor="start" font-family="'JetBrains Mono', Menlo, Consolas, monospace">Scroll-længder er udgangspunkter; WP-08 justerer efter test. N0 (fundament) ligger under alle kapitler.</text>
+<text x="1752.0" y="1402.0" font-size="11" fill="#8A9694" font-weight="400" text-anchor="end" font-family="'JetBrains Mono', Menlo, Consolas, monospace">docs/experience · plan, ikke kode · 2026-12-14</text></svg>

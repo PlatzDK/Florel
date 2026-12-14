@@ -1,0 +1,72 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "year.schema.json",
+  "title": "data/year.json – året ved åen (K5, K10)",
+  "type": "object",
+  "required": ["version", "generatedAt", "site", "days", "periods"],
+  "additionalProperties": false,
+  "properties": {
+    "version": { "const": 1 },
+    "generatedAt": { "type": "string", "format": "date-time" },
+    "site": {
+      "type": "object",
+      "required": ["lat", "lon", "timeZone"],
+      "properties": {
+        "lat": { "type": "number" },
+        "lon": { "type": "number" },
+        "timeZone": { "const": "Europe/Copenhagen" }
+      }
+    },
+    "days": {
+      "description": "366 elementer, indeks 0 = 1. januar (skudårsdag med).",
+      "type": "array",
+      "minItems": 366,
+      "maxItems": 366,
+      "items": {
+        "type": "object",
+        "required": ["doy", "daylightH"],
+        "additionalProperties": false,
+        "properties": {
+          "doy": { "type": "integer", "minimum": 1, "maximum": 366 },
+          "daylightH": { "type": "number", "minimum": 0, "maximum": 24 },
+          "sunrise": { "type": "string", "pattern": "^[0-2][0-9]:[0-5][0-9]$" },
+          "sunset": { "type": "string", "pattern": "^[0-2][0-9]:[0-5][0-9]$" },
+          "minSunAltitudeDeg": { "type": "number" },
+          "discharge": {
+            "type": "object",
+            "required": ["p10", "median", "p90"],
+            "properties": {
+              "p10": { "type": "number", "minimum": 0 },
+              "median": { "type": "number", "minimum": 0 },
+              "p90": { "type": "number", "minimum": 0 }
+            }
+          }
+        }
+      }
+    },
+    "periods": {
+      "description": "Perioder fra faktaregistret (kun status source/owner).",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["factId", "kind", "from", "to"],
+        "additionalProperties": false,
+        "properties": {
+          "factId": { "type": "string", "pattern": "^F-[0-9]{3}$" },
+          "kind": { "enum": ["closed-season", "season", "note"] },
+          "species": { "type": "string" },
+          "from": { "type": "string", "pattern": "^[0-1][0-9]-[0-3][0-9]$", "description": "MM-DD" },
+          "to": { "type": "string", "pattern": "^[0-1][0-9]-[0-3][0-9]$", "description": "MM-DD, inklusive; kan krydse nytår" }
+        }
+      }
+    },
+    "dischargeSource": {
+      "type": "object",
+      "properties": {
+        "stationId": { "type": "string" },
+        "years": { "type": "string", "description": "fx 2016–2025" },
+        "attribution": { "type": "string" }
+      }
+    }
+  }
+}
