@@ -89,15 +89,18 @@ test('browser journey: languages, dates, errors, retry, success, keyboard, map, 
     const apiServer = await new Promise((resolve) => { const s = app.listen(0, '127.0.0.1', () => resolve(s)); });
     const apiBase = `http://127.0.0.1:${apiServer.address().port}`;
 
-    const browser = await playwright.chromium.launch();
+    // Register cleanup before launching, so a failed launch fails the test instead of
+    // leaving servers and pools open (which would hang the test runner).
+    let browser = null;
     t.after(async () => {
-        await browser.close();
+        if (browser) await browser.close();
         await new Promise((r) => apiServer.close(r));
         await new Promise((r) => staticServer.close(r));
         await pool.end();
         await admin.query(`DROP SCHEMA ${schema} CASCADE`);
         await admin.end();
     });
+    browser = await playwright.chromium.launch();
 
     // Network behaviour for the API can be switched per step
     let mode = 'real';

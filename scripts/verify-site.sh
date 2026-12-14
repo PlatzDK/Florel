@@ -57,7 +57,7 @@ elif api:
 
 # Gallery classes generated in JS must exist in the built CSS
 css = (site / "assets/css/tailwind.css").read_text(encoding="utf-8")
-for cls in [r"md\:col-span-8", r"md\:col-span-4", r"md\:col-span-12", r"aspect-\[16\/9\]", r"aspect-\[3\/4\]", r"aspect-\[21\/9\]", r"bg-rust", r"group:hover .group-hover\:scale-105", r"text-smoke", r"text-sand"]:
+for cls in [r"md\:col-span-8", r"md\:col-span-4", r"md\:col-span-12", r"aspect-video", r"aspect-3\/4", r"aspect-21\/9", r"bg-rust", r":where(.group):hover .group-hover\:scale-105", r"text-smoke", r"text-sand"]:
     if cls not in css:
         errors.append(f"Built CSS is missing class {cls}")
 
