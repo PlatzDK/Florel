@@ -16,7 +16,8 @@ from geopipe import config as cfgmod
 from geopipe import fetch
 from tests import fixtures
 
-SECRET = "hemmelig-test-noegle-123"
+# Falsk nøgle med lav entropi: genkendelig i asserts, men ligner ikke en rigtig nøgle (gitleaks).
+SECRET = "testnoegle-testnoegle"
 TIFF = b"II*\x00" + b"\x00" * 64
 PNG = b"\x89PNG\r\n\x1a\n" + b"\x00" * 64
 
