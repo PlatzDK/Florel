@@ -3,6 +3,7 @@
 /**
  * Handle a data-subject request for one e-mail address.
  * Verify the requester's identity outside this tool before using it.
+ * The same can be done in the inbox under "Persondata".
  *
  *   node scripts/data-request.js export --email <address>            # print stored data as JSON
  *   node scripts/data-request.js delete --email <address>            # dry run
@@ -26,9 +27,9 @@ run(async () => {
             console.log(JSON.stringify(data, null, 2));
             return;
         }
-        const upcoming = data.filter((b) => b.status === 'approved' && b.checkout >= new Date().toISOString().slice(0, 10));
-        console.log(`${data.length} booking(er) fundet for adressen.`);
-        if (upcoming.length) console.log(`Bemærk: ${upcoming.length} godkendt(e) ophold er ikke afsluttet (${upcoming.map((b) => b.reference).join(', ')}).`);
+        const upcoming = data.filter((e) => ['received', 'offered', 'confirmed'].includes(e.status) && e.checkout >= new Date().toISOString().slice(0, 10));
+        console.log(`${data.length} forespørgsel(er) fundet for adressen.`);
+        if (upcoming.length) console.log(`Bemærk: ${upcoming.length} er stadig åben(e) eller kommende (${upcoming.map((e) => e.reference).join(', ')}).`);
         if (!args.execute) {
             console.log('Tørkørsel: intet er slettet. Tilføj --execute for at slette.');
             return;

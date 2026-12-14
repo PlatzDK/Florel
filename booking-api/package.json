@@ -1,13 +1,14 @@
 {
   "name": "skovkrogen-booking-api",
-  "version": "2.0.0",
-  "description": "Booking approval API for Skovkrogen 37",
+  "version": "3.0.0",
+  "description": "Booking enquiries, offers and owner inbox for Skovkrogen 37",
   "main": "server.js",
   "scripts": {
     "start": "node server.js",
     "dev": "node --watch server.js",
     "worker": "node worker.js",
     "migrate": "node scripts/migrate.js",
+    "owner": "node scripts/owner.js",
     "import:json": "node scripts/import-json.js",
     "outbox": "node scripts/outbox.js",
     "retention": "node scripts/retention.js",

@@ -11,7 +11,8 @@ GitHub Pages does:
 ```bash
 cd Florel
 npm ci
-npm run build                      # Tailwind CSS + gallery manifest + _site/
+npm run build                      # Tailwind CSS + gallery manifest + _site/ (form closed)
+BOOKING_API_URL=http://localhost:3000 npm run build   # … with the form talking to a local API
 mkdir -p /tmp/pages && ln -sfn "$PWD/_site" /tmp/pages/Florel
 python3 -m http.server 8000 --directory /tmp/pages
 ```
@@ -23,7 +24,9 @@ Then open `http://localhost:8000/Florel/`. While editing, `npm run build:css` re
 
 ```bash
 npm test                                         # translations, assets, policy checks
-TEST_DATABASE_URL=postgres://… npm test          # also the browser journey (needs `npm run build` and Playwright Chromium)
+TEST_DATABASE_URL=postgres://… npm test          # also the browser journey (needs
+                                                 # `BOOKING_API_URL=https://booking-api.florel.test npm run build`
+                                                 # and Playwright Chromium)
 ```
 
 ## Gallery data generation
@@ -64,8 +67,9 @@ On every push to `main` (and on manual dispatch) the workflow:
    containing only `index.html`, `gallery_data.json`, `.nojekyll` and `assets/` — `booking-api/`, `scripts/`,
    `node_modules/`, docs and `.github/` are never published.
 2. Runs `scripts/verify-site.sh`: gallery images and every local asset exist, no root-absolute paths
-   (the site is served under `/Florel/`), no runtime CDN/Google Fonts/remote images, the CSP allows the
-   booking API, dynamically used CSS classes are in the built CSS, and no non-public files are in the output.
+   (the site is served under `/Florel/`), no runtime CDN/Google Fonts/remote images, the CSP's `connect-src`
+   allows exactly the booking API and nothing else, dynamically used CSS classes are in the built CSS, and no
+   non-public files are in the output.
 3. Runs the site tests and deploys `_site/` to GitHub Pages.
 
 Pull requests run the build and verification steps without deploying. API tests (against PostgreSQL, including an
@@ -76,8 +80,13 @@ end-to-end run with a local SMTP server), the browser journey, `npm audit` and a
 Content-Security-Policy `<meta>` tag (scripts, styles, fonts and images only from the site; `connect-src`
 limited to the booking API; frames only from Google Maps after a click). Header-only protections — e.g.
 `frame-ancestors`, `X-Frame-Options`, HSTS, `Permissions-Policy` — cannot be set via `<meta>` and are **not**
-in effect on GitHub Pages. When the booking API URL changes, update both `data-api-url` on `#booking-form`
-and `connect-src` in the CSP.
+in effect on GitHub Pages.
+
+**Booking API URL:** the API's origin is not in the source. It is the repository variable `BOOKING_API_URL`
+(**Settings → Secrets and variables → Actions → Variables**, e.g. `https://booking.example.dk`), which
+`scripts/build-site.sh` writes into `data-api-url` on `#booking-form` and the CSP's `connect-src` in `_site/`.
+Without it the site is still published, and the form says it is temporarily closed. After changing the
+variable, run the Pages workflow again.
 
 **Map and privacy:** the Google Maps embed is only loaded after the visitor clicks "Vis kort"; until then
 the page makes no requests to Google. The plain "Åbn i Google Maps" link is always available.
@@ -91,8 +100,11 @@ SITE_URL=https://platzdk.github.io/Florel/
 ALLOWED_ORIGINS=https://platzdk.github.io
 ```
 
-`ALLOWED_ORIGINS` must be the origin only (no `/Florel` path). The frontend's API URL is set via `data-api-url` on `#booking-form` in `index.html` (and `connect-src` in its CSP) and must point to the deployed API.
+`ALLOWED_ORIGINS` must be the origin only (no `/Florel` path). The site finds the API through the
+repository variable `BOOKING_API_URL` (see above).
 
-The API needs PostgreSQL, `TRUST_PROXY` and `CSRF_SECRET` in addition to the SMTP settings. See
-`booking-api/README.md` and [`docs/launch-checklist.md`](docs/launch-checklist.md) for what the owner must
-set up and decide before launch.
+The API needs PostgreSQL, `TRUST_PROXY` and `LINK_SECRET` in addition to the SMTP settings, and an owner
+created with `npm run owner -- add <e-mail>`. Guests follow and answer their enquiry on a personal page
+linked from every mail; the owner answers in an inbox at `<API>/admin` (login with a code sent by e-mail).
+See `booking-api/README.md`, [ADR 0001](docs/adr/0001-bookingflow.md) and
+[`docs/launch-checklist.md`](docs/launch-checklist.md) for what the owner must set up and decide before launch.

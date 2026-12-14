@@ -8,9 +8,10 @@
     <title>SKOVKROGEN 37 | NATURE REIMAGINED</title>
     <!-- GitHub Pages cannot send HTTP security headers; this meta CSP is the
          strongest policy available there. frame-ancestors, HSTS and similar
-         header-only protections cannot be set from HTML. Keep connect-src in
-         sync with data-api-url on #booking-form. -->
-    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self' https://florel.onrender.com; frame-src https://maps.google.com https://www.google.com; form-action 'self'; base-uri 'self'; object-src 'none'">
+         header-only protections cannot be set from HTML. The booking API's
+         origin is added to connect-src at build time, together with
+         data-api-url on #booking-form (scripts/build-site.sh, BOOKING_API_URL). -->
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self'; frame-src https://maps.google.com https://www.google.com; form-action 'self'; base-uri 'self'; object-src 'none'">
     <meta name="referrer" content="strict-origin-when-cross-origin">
     <link rel="preload" href="assets/fonts/inter/inter-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="assets/css/tailwind.css">
@@ -342,8 +343,9 @@
                 <h3 class="text-[10px] uppercase tracking-[0.2em] text-copper font-bold mb-4" data-i18n="booking.process.title">Sådan foregår en forespørgsel</h3>
                 <ol class="list-decimal pl-5 space-y-3 text-sm leading-relaxed text-sand marker:text-copper">
                     <li data-i18n="booking.process.step1">Send formularen med ønskede datoer og antal gæster. Det er en forespørgsel – ikke en bekræftet booking.</li>
-                    <li data-i18n="booking.process.step2">Ejeren vurderer hver forespørgsel manuelt og svarer pr. e-mail med en godkendelse eller et afslag. Ledige datoer vises ikke offentligt.</li>
-                    <li data-i18n="booking.process.step3">Pris, betaling og vilkår – fx minimumsophold, ankomst- og afrejsetider, afbestilling, depositum og kæledyr – er endnu ikke offentliggjort her. Spørg gerne i beskeden.</li>
+                    <li data-i18n="booking.process.step2">Du får en kvittering pr. e-mail med et personligt link. Her kan du følge forespørgslen, svare på et tilbud eller trække forespørgslen tilbage.</li>
+                    <li data-i18n="booking.process.step3">Ejeren vurderer hver forespørgsel personligt og svarer pr. e-mail – med et tilbud, en bekræftelse eller et afslag. Ledige datoer vises ikke offentligt.</li>
+                    <li data-i18n="booking.process.step4">Pris, betaling og vilkår – fx minimumsophold, ankomst- og afrejsetider, afbestilling, depositum og kæledyr – er endnu ikke offentliggjort her. Spørg gerne i beskeden; ejeren skriver dem i et eventuelt tilbud.</li>
                 </ol>
             </div>
 
@@ -352,11 +354,10 @@
                 <div class="flex items-start gap-4">
                     <span class="text-copper text-2xl leading-none" aria-hidden="true">✓</span>
                     <div class="space-y-3">
-                        <h3 class="text-sand font-semibold text-lg" data-i18n="booking.success.title">Forespørgsel gemt</h3>
-                        <p class="text-smoke text-sm leading-relaxed" data-i18n="booking.success.text">Din forespørgsel er gemt. Det er endnu ikke en bekræftet booking: ejeren vurderer den manuelt og svarer dig pr. e-mail med en godkendelse eller et afslag.</p>
+                        <h3 class="text-sand font-semibold text-lg" data-i18n="booking.success.title">Forespørgsel modtaget</h3>
+                        <p class="text-smoke text-sm leading-relaxed" data-i18n="booking.success.text">Tak – din forespørgsel er gemt. Det er endnu ikke en bekræftet booking: ejeren svarer dig personligt pr. e-mail.</p>
                         <p class="text-sand text-sm"><span data-i18n="booking.success.reference">Reference</span>: <strong id="booking-success-reference" class="font-bold tracking-widest text-copper"></strong></p>
-                        <p class="text-smoke text-xs leading-relaxed" data-i18n="booking.success.keep">Notér referencen, hvis du senere vil spørge til forespørgslen.</p>
-                        <p id="booking-success-status" class="text-smoke text-xs leading-relaxed" aria-live="polite"></p>
+                        <p class="text-smoke text-xs leading-relaxed" data-i18n="booking.success.mail">Du får om lidt en kvittering pr. e-mail med et personligt link, hvor du kan følge forespørgslen og svare på et eventuelt tilbud. Kan du ikke finde den, så tjek spamfilteret eller bed om linket igen nedenfor.</p>
                     </div>
                 </div>
             </div>
@@ -367,8 +368,12 @@
                 <ul id="booking-error-list" class="hidden mt-3 list-disc pl-5 space-y-1 text-sand text-sm"></ul>
             </div>
 
+            <!-- Shown when the site was built without BOOKING_API_URL -->
+            <p id="booking-unavailable" class="hidden w-full text-left bg-forest/80 p-6 border border-copper/30 rounded-xs mb-6 text-sand text-sm" role="status" data-i18n="booking.unavailable">Forespørgselsformularen er midlertidigt lukket. Prøv igen senere.</p>
+
+            <!-- data-api-url is set at build time from BOOKING_API_URL (scripts/build-site.sh) -->
             <form id="booking-form"
-                data-api-url="https://florel.onrender.com"
+                data-api-url=""
                 class="w-full text-left space-y-6 bg-forest/80 backdrop-blur-md p-8 md:p-12 border border-white/5 rounded-xs">
 
                 <!-- Honeypot field – filled only by bots -->
@@ -446,6 +451,23 @@
                     </button>
                 </div>
             </form>
+
+            <!-- Lost link: the API mails the personal links again; the answer never reveals whether the address is known -->
+            <details id="booking-resend" class="w-full text-left mt-6 border border-white/10 bg-forest/40 p-6">
+                <summary class="cursor-pointer text-sand text-sm" data-i18n="booking.resend.summary">Mistet linket til din forespørgsel?</summary>
+                <form id="booking-resend-form" class="mt-4 space-y-4" novalidate>
+                    <p class="text-smoke text-xs leading-relaxed" data-i18n="booking.resend.text">Skriv den e-mailadresse, du brugte, så sender vi linket til dine forespørgsler igen.</p>
+                    <input type="text" name="website" class="hidden" aria-hidden="true" tabindex="-1" autocomplete="off">
+                    <div class="space-y-2">
+                        <label for="bf-resend-email" class="block leading-6 text-[10px] uppercase tracking-widest text-smoke font-bold" data-i18n="booking.resend.email">E-mail</label>
+                        <input id="bf-resend-email" type="email" name="email" required autocomplete="email" maxlength="200"
+                            class="w-full bg-peat border border-white/10 p-3 text-sand focus:outline-hidden focus:border-copper focus:ring-2 focus:ring-copper transition-colors text-sm">
+                    </div>
+                    <p id="booking-resend-status" class="hidden text-sand text-sm leading-relaxed" role="status" aria-live="polite"></p>
+                    <button id="booking-resend-submit" type="submit"
+                        class="border border-copper px-6 py-2 rounded-full text-xs font-bold tracking-[0.2em] uppercase text-copper hover:bg-copper hover:text-forest transition duration-300 disabled:opacity-50 disabled:cursor-not-allowed" data-i18n="booking.resend.submit">Send linket igen</button>
+                </form>
+            </details>
         </div>
     </section>
 

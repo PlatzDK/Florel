@@ -1,8 +1,11 @@
 'use strict';
 
 /**
- * Delete bookings older than an owner-approved retention period.
+ * Delete enquiries older than an owner-approved retention period.
  * Dry run by default; nothing is deleted without --execute.
+ *
+ * The owner can instead set the period in the inbox (Indstillinger); the
+ * worker then applies it once a day. This script is for a one-off run.
  *
  *   node scripts/retention.js --days <N>            # list what would be deleted
  *   node scripts/retention.js --days <N> --execute  # delete
@@ -22,11 +25,11 @@ run(async () => {
         const candidates = await retentionCandidates(pool, { days });
         for (const c of candidates) console.log(`${c.reference}  ${c.status}  ${c.checkin} – ${c.checkout}`);
         if (!args.execute) {
-            console.log(`Tørkørsel: ${candidates.length} booking(er) ville blive slettet. Tilføj --execute for at slette.`);
+            console.log(`Tørkørsel: ${candidates.length} forespørgsel(er) ville blive slettet. Tilføj --execute for at slette.`);
             return;
         }
         const deleted = await applyRetention(pool, { days });
-        console.log(`${deleted} booking(er) og tilhørende mailjobs er slettet.`);
+        console.log(`${deleted} forespørgsel(er) med tilbud, historik og mailjobs er slettet.`);
     } finally {
         await pool.end();
     }

@@ -36,4 +36,25 @@ function addDays(isoDate, days) {
     return date.toISOString().slice(0, 10);
 }
 
-module.exports = { TIME_ZONE, todayInCopenhagen, isIsoDate, addDays };
+const clock = new Intl.DateTimeFormat('en-GB', {
+    timeZone: TIME_ZONE,
+    year: 'numeric', month: '2-digit', day: '2-digit',
+    hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23',
+});
+
+/** Offset of Europe/Copenhagen from UTC at instant t (milliseconds). */
+function offsetAt(t) {
+    const p = Object.fromEntries(clock.formatToParts(new Date(t)).map((x) => [x.type, Number(x.value)]));
+    return Date.UTC(p.year, p.month - 1, p.day, p.hour, p.minute, p.second) - Math.floor(t / 1000) * 1000;
+}
+
+/** The instant 23:59:59 on a calendar day in Europe/Copenhagen (handles summer time). */
+function endOfDayInCopenhagen(isoDate) {
+    const [y, m, d] = isoDate.split('-').map(Number);
+    const local = Date.UTC(y, m - 1, d, 23, 59, 59);
+    let t = local - offsetAt(local);
+    t = local - offsetAt(t);
+    return new Date(t);
+}
+
+module.exports = { TIME_ZONE, todayInCopenhagen, isIsoDate, addDays, endOfDayInCopenhagen };

@@ -44,6 +44,7 @@ const MESSAGES = Object.freeze({
     guests_invalid: 'Antal gæster skal være et helt tal mellem 1 og 6.',
     message_invalid_type: 'Besked skal være tekst.',
     message_too_long: 'Besked må ikke overstige 1000 tegn.',
+    language_invalid: 'Ukendt sprog (brug da, en eller de).',
 });
 
 class ApiError extends Error {

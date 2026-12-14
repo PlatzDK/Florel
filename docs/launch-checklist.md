@@ -5,7 +5,9 @@ produktionen er verificeret, eller at løsningen er juridisk compliant. Punktern
 credentials eller beslutninger, som kun ejeren har. Bookingformularen bør ikke annonceres, før alle
 punkter under **A** og **B** er løst.
 
-Status pr. ændringen i PR #50: intet af nedenstående er udført eller verificeret i produktion.
+Status pr. PR #64 (bookingflow 3.0, [ADR 0001](adr/0001-bookingflow.md)): intet af nedenstående er udført
+eller verificeret i produktion. Den tidligere API-host er nedlagt, så sitet viser formularen som
+midlertidigt lukket, indtil punkt A er gennemført.
 
 ## A. Drift af booking-API'et (teknisk blokerende)
 
@@ -15,32 +17,41 @@ Status pr. ændringen i PR #50: intet af nedenstående er udført eller verifice
 2. **Sæt miljøvariabler på API-hosten** (fuld liste og forklaring i `booking-api/README.md`):
    - `NODE_ENV=production`, `DATABASE_URL`, `API_BASE_URL` (API'ets offentlige https-URL)
    - `SITE_URL=https://platzdk.github.io/Florel/`, `ALLOWED_ORIGINS=https://platzdk.github.io`
-   - `CSRF_SECRET`: mindst 32 tilfældige tegn, fx `node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"`.
-     Gem den kun hos hosten, aldrig i repoet. Samme værdi skal bruges af en evt. separat worker. Den
-     krypterer også handlingslinks i mailkøen: rotér den kun, når der ikke står mails i kø.
-   - `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, `SMTP_USER`, `SMTP_PASS`, `ADMIN_EMAIL`, evt. `MAIL_FROM`
+   - `LINK_SECRET`: mindst 32 tilfældige tegn, fx `node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"`.
+     Gem den kun hos hosten, aldrig i repoet. Samme værdi skal bruges af en evt. separat worker. Den er
+     nøglen til gæsternes personlige links: roteres den, virker de udsendte links ikke længere (gæster
+     kan bestille nye på sitet). Erstatter `CSRF_SECRET` fra version 2; `ADMIN_EMAIL` bruges ikke længere.
+   - `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, `SMTP_USER`, `SMTP_PASS`, evt. `MAIL_FROM`. Gæster svarer
+     på mails til afsenderadressen, så den skal være en postkasse, ejeren læser.
    - `TRUST_PROXY`: se punkt 3.
 3. **Verificér reverse proxy.** `TRUST_PROXY` skal svare til det faktiske antal proxyer foran Node
    (typisk `1` bag én load balancer). Kontrollér efter deploy, at rate limiting rammer klientens IP og ikke proxyens:
    send 11 forespørgsler på 15 minutter fra én maskine og bekræft, at den 11. får 429, mens en anden
    maskine stadig kan sende. `true` afvises bevidst i produktion.
 4. **Kør migreringen**: `npm run migrate` i `booking-api/` mod produktions-DB'en (sker ikke automatisk).
+   Kommer databasen fra version 2, flyttes bookingerne med (se *Opgradering fra 2.x* i README); tag et
+   dump først.
+4a. **Opret ejeren**: `npm run owner -- add <e-mail>`. Ejeren får nye forespørgsler og logger ind på
+   `<API_BASE_URL>/admin` med en kode, der sendes til adressen. Flere ejere er mulige.
 5. **Eksisterende `bookings.json`**: Hvis den gamle API-version har gemt forespørgsler på hosten, så tag
    en kopi *før* deploy af den nye version, og importér: først tørkørsel med `npm run import:json -- <fil> --dry-run`, derefter
    `npm run import:json -- <fil>`. Den nye version læser ikke længere JSON-filen. Fremgangsmåde og rollback står i
    `booking-api/README.md`.
-6. **Start mail-workeren.** Som standard kører outbox-workeren i API-processen. Sover hosten ved
-   inaktivitet (fx gratis planer hos mange PaaS-udbydere), sendes mails først, når API'et vågner. Overvej en plan uden
-   dvale, eller kør `npm run worker` som separat proces.
+6. **Start workeren.** Som standard kører workeren (mailkø og vedligehold) i API-processen. Sover hosten
+   ved inaktivitet (fx gratis planer hos mange PaaS-udbydere), sendes mails først, og udløbne tilbud
+   frigives først, når API'et vågner. Vælg en plan uden dvale, eller kør `npm run worker` som separat proces.
 7. **Røgtest efter deploy** med egne testdata: `/ready` svarer `ready`; send en forespørgsel fra sitet;
-   bekræft admin-mail; åbn linket (siden må ikke ændre noget), godkend via knappen; bekræft gæste-mail;
-   tjek `npm run outbox -- list` for fejlede jobs. Slet testbookingen bagefter med
-   `npm run data-request -- delete --email <adresse> --execute`.
+   bekræft mailen "Ny forespørgsel" og gæstens kvittering med personligt link; log ind på `/admin` med
+   koden fra mailen; send et tilbud; åbn linket fra tilbudsmailen og acceptér; bekræft mailen med
+   kalenderfil; tjek *Mails* i indbakken for fejlede mails. Slet testforespørgslen bagefter under
+   *Persondata* i indbakken.
 8. **Backup**: Slå udbyderens automatiske backup til eller planlæg `pg_dump` (se README). Lav en
    test-gendannelse mindst én gang.
-9. **GitHub Pages**: Under *Settings → Pages* skal kilden være *GitHub Actions*, da sitet nu bygges
-   (Tailwind kompileres lokalt). Gør gerne CI-jobbene i `.github/workflows/ci.yml` til påkrævede checks
-   for `main` under *Settings → Branches*.
+9. **GitHub Pages**: Under *Settings → Pages* skal kilden være *GitHub Actions*, da sitet bygges
+   (Tailwind kompileres lokalt). Sæt repository-variablen `BOOKING_API_URL` til API'ets origin (samme
+   værdi som `API_BASE_URL`) under *Settings → Secrets and variables → Actions → Variables*, og kør
+   Pages-workflowet. Gør gerne CI-jobbene i `.github/workflows/ci.yml` til påkrævede checks for `main`
+   under *Settings → Branches*.
 
 ## B. Privatliv og ansvar (lanceringsblokerende)
 
@@ -50,8 +61,9 @@ Sitet viser bevidst, at disse oplysninger mangler, i stedet for at opfinde dem.
 2. **Offentlig kontakt** til henvendelser om indsigt og sletning (e-mailadresse).
 3. **Databehandleraftaler** med alle, der behandler gæsternes data på ejerens vegne: API-hosting,
    databaseudbyder og mailudbyder (SMTP). Vurdér også, om data overføres uden for EU/EØS.
-4. **Opbevaringsperiode**: beslut hvor længe godkendte, afviste og ubesvarede forespørgsler gemmes, og
-   kør `npm run retention -- --days <N>` (tørkørsel) og derefter med `--execute` periodisk.
+4. **Opbevaringsperiode**: beslut hvor længe afsluttede forespørgsler og afviklede ophold gemmes, og sæt
+   den under *Indstillinger* i indbakken; workeren sletter derefter én gang i døgnet. Indtil da slettes
+   intet automatisk.
 5. Når 1–4 er besluttet: opdatér `privacy.*`-teksterne i `assets/js/i18n.js` (DA/EN/DE) og den danske
    fallback i `index.html`.
 
@@ -60,11 +72,12 @@ requests før klik på kortet) er ikke en GDPR-certificering. Få evt. juridisk 
 
 ## C. Indhold og vilkår (bør afklares før markedsføring)
 
-Der er ikke opfundet priser eller vilkår. Ejeren bør beslutte og selv indsætte:
+Der er ikke opfundet priser eller vilkår. Ejeren skriver pris og vilkår i hvert tilbud; systemet tilføjer
+intet. Ejeren bør beslutte og selv indsætte på sitet:
 
 - pris, depositum/forudbetaling og betalingsmåde
 - minimumsophold, ankomst- og afrejsetider
-- afbestillingsvilkår, husdyr, maks. antal gæster ud over formularens tekniske grænse (1–20)
+- afbestillingsvilkår, husdyr, maks. antal gæster (formularen tillader 1–6)
 - forventet svartid på forespørgsler
 
 Kontrollér også eksisterende faktuelle udsagn på sitet (fisketegn, faciliteter, transport), da de
@@ -83,8 +96,9 @@ ikke er ændret eller verificeret i denne opgave.
 
 | Område | Verificeret | Bevis |
 | --- | --- | --- |
-| API mod PostgreSQL (validering, idempotens, CSRF, konflikter, outbox, import, sletning) | Ja, lokalt + CI | `booking-api/test/*.test.js` med `REQUIRE_TEST_DATABASE=1` |
-| Hele flowet via `server.js` med lokal SMTP, SMTP-nedbrud og hård genstart | Ja, lokalt + CI | `booking-api/test/e2e.test.js` |
-| Sitebuild, public output, browserrejse (375/1280 px, DA/EN/DE, tastatur, kontrast) | Ja, lokalt + CI | `tests/*.test.js`, `scripts/verify-site.sh` |
+| API mod PostgreSQL (validering, idempotens, statusovergange, tilbud og holds, konflikter, ejer-login og CSRF, gæstelinks, outbox, vedligehold, migration fra 2.x, import, sletning) | Ja, lokalt + CI | `booking-api/test/*.test.js` med `REQUIRE_TEST_DATABASE=1` |
+| Hele flowet via `server.js` med lokal SMTP, SMTP-nedbrud, hård genstart, login, tilbud, accept og aflysning | Ja, lokalt + CI | `booking-api/test/e2e.test.js` |
+| Sitebuild med/uden `BOOKING_API_URL`, public output, browserrejse (375/1280 px, DA/EN/DE, mistet link, lukket formular, tastatur, kontrast) | Ja, lokalt + CI | `tests/*.test.js`, `scripts/verify-site.sh` |
+| Indbakke og gæsteside set i en browser (desktop og 375 px) | Ja, lokalt | Skærmbilleder under udviklingen; ikke en automatisk test |
 | Produktions-API, -database, -SMTP, reverse proxy | **Nej** | Kræver ejerens adgang (afsnit A) |
 | Juridisk compliance | **Nej** | Kræver ejerens oplysninger og evt. rådgivning (afsnit B) |

@@ -1,13 +1,15 @@
 'use strict';
 
 /**
- * Stand-alone outbox worker (for hosts that run the API with OUTBOX_WORKER=false
- * and the worker as a separate process). Several workers may run at once.
+ * Stand-alone worker (for hosts that run the API with OUTBOX_WORKER=false and
+ * the worker as a separate process): the mail outbox and maintenance (lapsing
+ * offers, reminders, retention). Several workers may run at once.
  */
 
 const { loadConfig, ConfigError } = require('./src/config');
 const { createPool, checkReady } = require('./src/db');
 const { startWorker } = require('./src/outbox');
+const { startMaintenance } = require('./src/maintenance');
 const { createTransport } = require('./server');
 
 async function main() {
@@ -27,9 +29,11 @@ async function main() {
         process.exit(1);
     }
     const worker = startWorker({ pool, transport: createTransport(config), config });
-    console.log(`Outbox-worker startet (${worker.workerId})`);
+    const maintenance = startMaintenance({ pool, config });
+    console.log(`Worker startet (${worker.workerId})`);
     const stop = async () => {
         await worker.stop();
+        await maintenance.stop();
         await pool.end();
         process.exit(0);
     };

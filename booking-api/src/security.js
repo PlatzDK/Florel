@@ -1,9 +1,6 @@
 'use strict';
 
-const crypto = require('crypto');
 const { errorBody } = require('./errors');
-
-const CSRF_TTL_MS = 60 * 60 * 1000; // 1 hour to confirm after opening the page
 
 /** Security headers for every API response. Responses are never cacheable. */
 function securityHeaders({ hsts }) {
@@ -24,8 +21,14 @@ function securityHeaders({ hsts }) {
     };
 }
 
-/** CSP for the server-rendered approve/reject pages (inline CSS only, no scripts). */
-const PAGE_CSP = "default-src 'none'; style-src 'unsafe-inline'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'";
+/**
+ * Headers for the server-rendered pages (guest page, inbox): one stylesheet
+ * from this origin, no scripts, forms only to this origin. Referrer-Policy
+ * same-origin keeps the capability URL out of other sites' logs while letting
+ * the browser send Origin on the page's own form posts.
+ */
+const PAGE_CSP = "default-src 'none'; style-src 'self'; img-src 'self'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'";
+const PAGE_HEADERS = Object.freeze({ 'Content-Security-Policy': PAGE_CSP, 'Referrer-Policy': 'same-origin', 'X-Robots-Tag': 'noindex, nofollow' });
 
 /**
  * CORS for the public JSON endpoints. Requests without an Origin header
@@ -70,58 +73,32 @@ function parseCookies(header) {
 }
 
 /**
- * Double-submit CSRF protection for the approve/reject confirmation form.
- *
- * GET issues a signed value that is both set as a SameSite=Strict cookie and
- * embedded in the form. POST must present both, identical, unexpired and
- * signed for the same action + token, under a cookie name scoped to that
- * link. A cross-site page cannot read the value
- * and its POST would not carry the SameSite=Strict cookie.
+ * POSTs to the server-rendered pages must come from those pages. Browsers
+ * send Origin on form POSTs (the pages use Referrer-Policy: same-origin, so it
+ * is never "null"), and modern browsers also send Sec-Fetch-Site. A request
+ * that states another origin or a cross-site fetch is refused; a request that
+ * states neither (old browser, curl) is left to the other checks: the
+ * capability URL on the guest page and the session's CSRF token in the inbox.
  */
-function createCsrf({ secret, secureCookie }) {
-    const digestOf = (token) => crypto.createHash('sha256').update(token).digest('base64url');
-    // One cookie per action AND link, so several open confirmation pages (one per
-    // booking) never overwrite or clear each other's value.
-    const cookieName = (action, token) => `${secureCookie ? '__Host-' : ''}florel_csrf_${action}_${digestOf(token).slice(0, 16)}`;
-
-    function sign(payload) {
-        return crypto.createHmac('sha256', secret).update(payload).digest('base64url');
-    }
-
-    function issue(res, { action, token, now }) {
-        const nonce = crypto.randomBytes(18).toString('base64url');
-        const expires = now.getTime() + CSRF_TTL_MS;
-        const tokenDigest = digestOf(token);
-        const value = `${nonce}.${expires}.${sign(`${nonce}.${expires}.${action}.${tokenDigest}`)}`;
-        const attrs = [`${cookieName(action, token)}=${value}`, 'Path=/', 'HttpOnly', 'SameSite=Strict', `Max-Age=${CSRF_TTL_MS / 1000}`];
-        if (secureCookie) attrs.push('Secure');
-        res.append('Set-Cookie', attrs.join('; '));
-        return value;
-    }
-
-    function verify(req, { action, token, now }) {
-        const submitted = req.body && typeof req.body.csrf === 'string' ? req.body.csrf : '';
-        const cookie = parseCookies(req.get('Cookie'))[cookieName(action, token)] || '';
-        if (!submitted || !cookie) return false;
-        const a = Buffer.from(submitted);
-        const b = Buffer.from(cookie);
-        if (a.length !== b.length || !crypto.timingSafeEqual(a, b)) return false;
-        const [nonce, expires, signature] = submitted.split('.');
-        if (!nonce || !expires || !signature || !/^\d+$/.test(expires)) return false;
-        if (Number(expires) <= now.getTime()) return false;
-        const tokenDigest = digestOf(token);
-        const expected = Buffer.from(sign(`${nonce}.${expires}.${action}.${tokenDigest}`));
-        const actual = Buffer.from(signature);
-        return expected.length === actual.length && crypto.timingSafeEqual(expected, actual);
-    }
-
-    function clear(res, { action, token }) {
-        const attrs = [`${cookieName(action, token)}=`, 'Path=/', 'HttpOnly', 'SameSite=Strict', 'Max-Age=0'];
-        if (secureCookie) attrs.push('Secure');
-        res.append('Set-Cookie', attrs.join('; '));
-    }
-
-    return { issue, verify, clear, cookieName };
+function sameOriginPost({ apiOrigin, onRefused }) {
+    return (req, res, next) => {
+        const origin = req.get('Origin');
+        const site = req.get('Sec-Fetch-Site');
+        if ((origin !== undefined && origin !== apiOrigin) || (site !== undefined && site !== 'same-origin' && site !== 'none')) {
+            return onRefused(req, res);
+        }
+        return next();
+    };
 }
 
-module.exports = { securityHeaders, corsGuard, createCsrf, parseCookies, PAGE_CSP, CSRF_TTL_MS };
+function setCookie(res, name, value, { maxAgeSeconds, secure, sameSite = 'Strict' }) {
+    const attrs = [`${name}=${value}`, 'Path=/', 'HttpOnly', `SameSite=${sameSite}`, `Max-Age=${maxAgeSeconds}`];
+    if (secure) attrs.push('Secure');
+    res.append('Set-Cookie', attrs.join('; '));
+}
+
+function clearCookie(res, name, { secure, sameSite = 'Strict' }) {
+    setCookie(res, name, '', { maxAgeSeconds: 0, secure, sameSite });
+}
+
+module.exports = { securityHeaders, corsGuard, parseCookies, sameOriginPost, setCookie, clearCookie, PAGE_CSP, PAGE_HEADERS };

@@ -130,13 +130,18 @@ function loadConfig(env = process.env, options = {}) {
         }
     }
 
-    // --- CSRF ---------------------------------------------------------------
-    let csrfSecret = get('CSRF_SECRET');
-    if (!csrfSecret) {
-        if (production) problems.push('CSRF_SECRET mangler (mindst 32 tegn, tilfældig værdi).');
-        csrfSecret = require('crypto').randomBytes(32).toString('hex');
-    } else if (csrfSecret.length < 32) {
-        problems.push('CSRF_SECRET skal være mindst 32 tegn.');
+    // --- Guest links ----------------------------------------------------------
+    // Signs the personal guest links (src/links.js). One purpose only.
+    let linkSecret = get('LINK_SECRET');
+    if (!linkSecret) {
+        if (get('CSRF_SECRET')) {
+            problems.push('CSRF_SECRET er erstattet af LINK_SECRET (mindst 32 tegn). Omdøb variablen; se booking-api/README.md.');
+        } else if (production) {
+            problems.push('LINK_SECRET mangler (mindst 32 tegn, tilfældig værdi).');
+        }
+        linkSecret = require('crypto').randomBytes(32).toString('hex');
+    } else if (linkSecret.length < 32) {
+        problems.push('LINK_SECRET skal være mindst 32 tegn.');
     }
 
     // --- Mail ---------------------------------------------------------------
@@ -147,10 +152,9 @@ function loadConfig(env = process.env, options = {}) {
         user: get('SMTP_USER'),
         pass: env.SMTP_PASS || '',
     };
-    const adminEmail = get('ADMIN_EMAIL');
     const mailFrom = get('MAIL_FROM') || smtp.user;
     if (requireMail) {
-        for (const key of ['SMTP_HOST', 'SMTP_USER', 'SMTP_PASS', 'ADMIN_EMAIL']) {
+        for (const key of ['SMTP_HOST', 'SMTP_USER', 'SMTP_PASS']) {
             if (!get(key)) problems.push(`${key} mangler.`);
         }
         if (!Number.isInteger(smtp.port) || smtp.port < 1 || smtp.port > 65535) problems.push('SMTP_PORT er ugyldig.');
@@ -182,9 +186,9 @@ function loadConfig(env = process.env, options = {}) {
         siteUrl,
         allowedOrigins: Object.freeze(allowedOrigins),
         trustProxy,
-        csrfSecret,
+        secureCookies: apiBaseUrl.startsWith('https://'),
+        linkSecret,
         smtp: Object.freeze(smtp),
-        adminEmail,
         mailFrom,
         calendarOrganizerName: get('CALENDAR_ORGANIZER_NAME') || 'Skovkrogen 37',
         outbox: Object.freeze(outbox),

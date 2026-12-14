@@ -2,11 +2,13 @@
 
 /**
  * Entry point: validates configuration, checks the database schema, starts
- * the HTTP server and (unless OUTBOX_WORKER=false) the mail outbox worker.
+ * the HTTP server and (unless OUTBOX_WORKER=false) the worker: the mail
+ * outbox plus maintenance (lapsing offers, reminders, retention).
  *
- *   npm start           – API + in-process outbox worker
- *   npm run worker      – outbox worker only (see worker.js)
+ *   npm start           – API + in-process worker
+ *   npm run worker      – worker only (see worker.js)
  *   npm run migrate     – apply database migrations
+ *   npm run owner       – add, remove or list owners
  */
 
 const nodemailer = require('nodemailer');
@@ -14,6 +16,7 @@ const { loadConfig, ConfigError } = require('./src/config');
 const { createPool, checkReady } = require('./src/db');
 const { createApp } = require('./src/app');
 const { startWorker } = require('./src/outbox');
+const { startMaintenance } = require('./src/maintenance');
 
 function createTransport(config) {
     return nodemailer.createTransport({
@@ -51,13 +54,24 @@ async function main() {
         process.exit(1);
     }
 
-    const app = createApp({ config, pool });
+    // Owners are people in the database, not configuration (npm run owner).
+    const { rows: [{ owners }] } = await pool.query('SELECT count(*)::int AS owners FROM owners');
+    if (owners === 0) {
+        console.warn('Ingen ejere er oprettet: nye forespørgsler venter i mailkøen, og ingen kan logge ind. Kør: npm run owner -- add <e-mail>');
+    }
+    if (process.env.ADMIN_EMAIL) {
+        console.warn('ADMIN_EMAIL bruges ikke længere og kan fjernes. Ejere oprettes med: npm run owner -- add <e-mail>');
+    }
+
+    const transport = createTransport(config);
+    const app = createApp({ config, pool, transport });
     const server = app.listen(config.port, () => {
         console.log(`Booking API kører på port ${config.port}`);
     });
 
-    const worker = config.outbox.enabled ? startWorker({ pool, transport: createTransport(config), config }) : null;
-    if (worker) console.log(`Outbox-worker startet (${worker.workerId})`);
+    const worker = config.outbox.enabled ? startWorker({ pool, transport, config }) : null;
+    const maintenance = config.outbox.enabled ? startMaintenance({ pool, config }) : null;
+    if (worker) console.log(`Worker startet (${worker.workerId})`);
 
     let shuttingDown = false;
     const shutdown = async (signal) => {
@@ -66,6 +80,7 @@ async function main() {
         console.log(`${signal} modtaget – lukker ned`);
         server.close();
         if (worker) await worker.stop();
+        if (maintenance) await maintenance.stop();
         await pool.end();
         process.exit(0);
     };

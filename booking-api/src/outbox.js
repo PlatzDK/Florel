@@ -15,9 +15,10 @@
  */
 
 const crypto = require('crypto');
-const { generateICS, googleCalendarUrl } = require('./mail/calendar');
-const templates = require('./mail/templates');
-const { open, adminPayloadAad } = require('./sealed');
+const { COLUMNS, reference } = require('./enquiries');
+const { guestLink } = require('./links');
+const { guestMail } = require('./mail/guest');
+const { ownerNewEnquiry, ownerUpdate, ownerReminder } = require('./mail/owner');
 
 const BACKOFF_BASE_MS = 30 * 1000;
 const BACKOFF_MAX_MS = 6 * 60 * 60 * 1000;
@@ -38,51 +39,62 @@ function describeError(err) {
     return parts.join(' ').slice(0, 200);
 }
 
-/** Build the nodemailer message for an outbox job and its booking. */
-function buildMessage(job, booking, config, now) {
-    const from = `"Skovkrogen 37" <${config.mailFrom}>`;
-    const organizer = { organizerName: config.calendarOrganizerName, organizerEmail: config.mailFrom, now };
-    const calendarUrl = googleCalendarUrl(booking);
-    const common = { from, messageId: job.message_id, headers: { 'X-Florel-Booking-Reference': booking.id.slice(0, 8).toUpperCase() } };
+/** Everything a job's message is built from, read at send time. */
+async function loadContext(pool, job) {
+    const { rows: [enquiry] } = await pool.query(`SELECT ${COLUMNS} FROM enquiries WHERE id = $1`, [job.enquiry_id]);
+    if (!enquiry) return null;
+    const { rows: [event] } = job.event_id
+        ? await pool.query('SELECT id, type, actor, at, data FROM events WHERE id = $1', [job.event_id])
+        : { rows: [] };
+    const offerId = event && event.data && event.data.offer_id;
+    const { rows: [offer] } = offerId
+        ? await pool.query('SELECT id, price_text, terms_text, valid_until, status FROM offers WHERE id = $1', [offerId])
+        : { rows: [] };
+    const owners = job.kind.startsWith('owner_')
+        ? (await pool.query('SELECT email FROM owners ORDER BY id')).rows.map((r) => r.email)
+        : [];
+    // "This offer replaces the previous one" only if the guest actually got one.
+    const replacesSentOffer = job.kind === 'guest_offer' && (await pool.query(
+        `SELECT 1 FROM mail_outbox WHERE enquiry_id = $1 AND kind = 'guest_offer' AND status = 'sent' AND id < $2 LIMIT 1`,
+        [job.enquiry_id, job.id],
+    )).rowCount > 0;
+    return { enquiry, event: event || null, offer: offer || null, owners, replacesSentOffer };
+}
 
-    if (job.kind === 'admin_notification') {
-        let payload;
-        try {
-            payload = open(job.payload, config.csrfSecret, adminPayloadAad(job.booking_id));
-        } catch {
-            payload = null;
+/**
+ * Why a queued job should no longer be sent, or null. A superseded offer or a
+ * reminder about an enquiry that has been answered would only confuse.
+ */
+function staleReason(job, { enquiry, offer }) {
+    if (job.kind === 'guest_offer' && (!offer || offer.status !== 'open')) return 'offer no longer open';
+    if (job.kind === 'owner_reminder' && enquiry.status !== 'received') return 'enquiry already answered';
+    return null;
+}
+
+/** Build the nodemailer message for an outbox job. */
+function buildMessage(job, ctx, config, now) {
+    const { enquiry, event, offer, owners, replacesSentOffer } = ctx;
+    const common = {
+        from: `"Skovkrogen 37" <${config.mailFrom}>`,
+        messageId: job.message_id,
+        headers: { 'X-Florel-Reference': reference(enquiry.id) },
+    };
+
+    if (job.kind.startsWith('owner_')) {
+        if (owners.length === 0) {
+            // Retryable: the job is sent once an owner has been added.
+            throw Object.assign(new Error('No owner to notify'), { code: 'ENOOWNER' });
         }
-        if (!payload || !payload.approveToken || !payload.rejectToken) {
-            // Missing, tampered with, or sealed under a different CSRF_SECRET.
-            throw Object.assign(new Error('Admin notification has no readable action tokens'), { code: 'EPAYLOAD', permanent: true });
-        }
-        const approveUrl = `${config.apiBaseUrl}/api/booking/approve/${payload.approveToken}`;
-        const rejectUrl = `${config.apiBaseUrl}/api/booking/reject/${payload.rejectToken}`;
-        const mail = templates.adminNotification(booking, { approveUrl, rejectUrl, calendarUrl });
-        return {
-            ...common,
-            to: config.adminEmail,
-            replyTo: booking.email,
-            subject: mail.subject,
-            html: mail.html,
-            attachments: [{ filename: 'booking.ics', content: generateICS(booking, { audience: 'admin', ...organizer }), contentType: 'text/calendar; charset=utf-8; method=PUBLISH' }],
-        };
+        let mail;
+        if (job.kind === 'owner_new_enquiry') mail = ownerNewEnquiry(enquiry, { config });
+        else if (job.kind === 'owner_update') mail = ownerUpdate(enquiry, event, { config });
+        else if (job.kind === 'owner_reminder') mail = ownerReminder(enquiry, { config });
+        else throw Object.assign(new Error(`Unknown job kind ${job.kind}`), { code: 'EKIND', permanent: true });
+        return { ...common, to: owners, ...mail };
     }
-    if (job.kind === 'guest_approved') {
-        const mail = templates.guestApproved(booking, { calendarUrl });
-        return {
-            ...common,
-            to: booking.email,
-            subject: mail.subject,
-            html: mail.html,
-            attachments: [{ filename: 'booking.ics', content: generateICS(booking, { audience: 'guest', ...organizer }), contentType: 'text/calendar; charset=utf-8; method=PUBLISH' }],
-        };
-    }
-    if (job.kind === 'guest_rejected') {
-        const mail = templates.guestRejected(booking);
-        return { ...common, to: booking.email, subject: mail.subject, html: mail.html };
-    }
-    throw Object.assign(new Error(`Unknown job kind ${job.kind}`), { code: 'EKIND', permanent: true });
+
+    const mail = guestMail(job.kind, { enquiry, event, offer, replacesSentOffer, link: guestLink(config, enquiry), config, now });
+    return { ...common, ...mail };
 }
 
 /**
@@ -114,15 +126,6 @@ async function claimJobs(pool, { workerId, limit, leaseMs, now }) {
     return rows;
 }
 
-async function loadBooking(pool, bookingId) {
-    const { rows } = await pool.query(
-        `SELECT id, name, email, phone, checkin, checkout, guests, message, status, submitted_at
-         FROM bookings WHERE id = $1`,
-        [bookingId],
-    );
-    return rows[0] || null;
-}
-
 /**
  * Extend this worker's lease on a job. Returns false if the job is no longer
  * ours (lease expired and reclaimed, or the job was finished elsewhere).
@@ -147,7 +150,7 @@ async function renewLease(pool, { jobId, workerId, leaseMs, now }) {
  */
 async function runOnce({ pool, transport, config, workerId = defaultWorkerId(), now = () => new Date(), random = Math.random, limit = 10 }) {
     const { leaseMs } = config.outbox;
-    const result = { claimed: 0, sent: 0, retried: 0, failed: 0, lost: 0 };
+    const result = { claimed: 0, sent: 0, retried: 0, failed: 0, cancelled: 0, lost: 0 };
 
     for (let i = 0; i < limit; i++) {
         const [job] = await claimJobs(pool, { workerId, limit: 1, leaseMs, now: now() });
@@ -155,6 +158,7 @@ async function runOnce({ pool, transport, config, workerId = defaultWorkerId(), 
         result.claimed += 1;
 
         let error = null;
+        let stale = null;
         let lost = false;
         let delivered = false;
         const heartbeat = setInterval(() => {
@@ -163,15 +167,18 @@ async function runOnce({ pool, transport, config, workerId = defaultWorkerId(), 
                 .catch(() => { /* next beat or the final UPDATE decides */ });
         }, Math.max(1000, Math.floor(leaseMs / 3)));
         try {
-            const booking = await loadBooking(pool, job.booking_id);
-            if (!booking) throw Object.assign(new Error('Booking missing'), { code: 'ENOBOOKING', permanent: true });
-            const message = buildMessage(job, booking, config, now());
-            // Last ownership check before anything leaves the building.
-            if (!(await renewLease(pool, { jobId: job.id, workerId, leaseMs, now: now() }))) {
-                lost = true;
-            } else {
-                await transport.sendMail(message);
-                delivered = true;
+            const ctx = await loadContext(pool, job);
+            if (!ctx) throw Object.assign(new Error('Enquiry missing'), { code: 'ENOENQUIRY', permanent: true });
+            stale = staleReason(job, ctx);
+            if (!stale) {
+                const message = buildMessage(job, ctx, config, now());
+                // Last ownership check before anything leaves the building.
+                if (!(await renewLease(pool, { jobId: job.id, workerId, leaseMs, now: now() }))) {
+                    lost = true;
+                } else {
+                    await transport.sendMail(message);
+                    delivered = true;
+                }
             }
         } catch (err) {
             error = err;
@@ -186,11 +193,20 @@ async function runOnce({ pool, transport, config, workerId = defaultWorkerId(), 
         }
 
         const at = now();
+        if (!error && stale) {
+            const done = await pool.query(
+                `UPDATE mail_outbox
+                 SET status = 'cancelled', last_error = $3, updated_at = $4, locked_by = NULL, locked_until = NULL
+                 WHERE id = $1 AND locked_by = $2 AND status = 'sending'`,
+                [job.id, workerId, stale, at],
+            );
+            if (done.rowCount === 1) result.cancelled += 1;
+            continue;
+        }
         if (!error) {
             const done = await pool.query(
                 `UPDATE mail_outbox
-                 SET status = 'sent', sent_at = $3, updated_at = $3, locked_by = NULL, locked_until = NULL,
-                     last_error = NULL, payload = NULL
+                 SET status = 'sent', sent_at = $3, updated_at = $3, locked_by = NULL, locked_until = NULL, last_error = NULL
                  WHERE id = $1 AND locked_by = $2 AND status = 'sending'`,
                 [job.id, workerId, at],
             );
@@ -263,7 +279,7 @@ function startWorker({ pool, transport, config, workerId = defaultWorkerId(), lo
 async function listJobs(pool, { status } = {}) {
     const { rows } = await pool.query(
         `SELECT o.id, o.kind, o.status, o.attempts, o.max_attempts, o.next_attempt_at, o.last_error,
-                o.created_at, o.sent_at, upper(substr(replace(o.booking_id::text, '-', ''), 1, 8)) AS reference
+                o.created_at, o.sent_at, upper(substr(replace(o.enquiry_id::text, '-', ''), 1, 8)) AS reference
          FROM mail_outbox o
          WHERE ($1::text IS NULL OR o.status = $1)
          ORDER BY o.id`,
@@ -284,4 +300,4 @@ async function retryFailed(pool, { id = null, now = new Date() } = {}) {
     return rowCount;
 }
 
-module.exports = { renewLease, runOnce, startWorker, claimJobs, buildMessage, backoffMs, describeError, listJobs, retryFailed };
+module.exports = { renewLease, runOnce, startWorker, claimJobs, loadContext, staleReason, buildMessage, backoffMs, describeError, listJobs, retryFailed };
