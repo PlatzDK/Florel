@@ -1,0 +1,56 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "terrain.schema.json",
+  "title": "assets/geo/terrain/meta.json – terræn, ortofoto og steder (K2)",
+  "type": "object",
+  "required": ["version", "crs", "origin", "sizeM", "height", "ortho", "pois", "attribution"],
+  "additionalProperties": false,
+  "properties": {
+    "version": { "const": 1 },
+    "crs": { "const": "EPSG:25832" },
+    "origin": {
+      "description": "Sydvestligt hjørne i EPSG:25832",
+      "type": "object",
+      "required": ["e", "n"],
+      "properties": { "e": { "type": "number" }, "n": { "type": "number" } }
+    },
+    "sizeM": { "type": "number", "exclusiveMinimum": 0 },
+    "height": {
+      "type": "object",
+      "required": ["file", "px", "encoding", "minM", "maxM"],
+      "properties": {
+        "file": { "const": "height.png" },
+        "px": { "type": "integer", "enum": [128, 256, 512, 1024] },
+        "encoding": { "const": "rg16", "description": "h = minM + (R*256 + G) / 65535 * (maxM - minM)" },
+        "minM": { "type": "number" },
+        "maxM": { "type": "number" }
+      }
+    },
+    "ortho": {
+      "type": "object",
+      "required": ["file", "px"],
+      "properties": { "file": { "const": "ortho.webp" }, "px": { "type": "integer" }, "year": { "type": "integer" } }
+    },
+    "canopy": {
+      "type": "object",
+      "properties": { "file": { "const": "canopy.bin" }, "count": { "type": "integer", "maximum": 4000 } }
+    },
+    "pois": {
+      "description": "Kun ejerens egen grund. Naboejendomme må aldrig markeres.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "x", "y", "labelKey"],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "enum": ["cabin", "lake", "river-access", "parking", "terrace", "cleaning-station"] },
+          "x": { "type": "number", "description": "meter fra origin" },
+          "y": { "type": "number" },
+          "labelKey": { "type": "string" },
+          "factId": { "type": "string", "pattern": "^F-[0-9]{3}$" }
+        }
+      }
+    },
+    "attribution": { "type": "array", "items": { "type": "string" }, "minItems": 1 }
+  }
+}

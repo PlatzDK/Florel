@@ -1,0 +1,235 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1800 1100" width="1800" height="1100" role="img" aria-labelledby="t d"><title id="t">Tegning 06: K6 Døgnet ved åen</title><desc id="d">To døgnskiver (sommer- og vintersolhverv) med tusmørkebånd, Lysur-fase, solhøjdekurver og månefase. Alle tider er beregnet.</desc><rect width="100%" height="100%" fill="#0F1612"/><polygon points="59.0,34.0 70.0,53.8 48.0,53.8" stroke="#B87D4B" stroke-width="1.5" stroke-linejoin="round" fill="none"/>
+<line x1="52.4" y1="47.5" x2="65.6" y2="47.5" stroke="#B87D4B" stroke-width="1.5"/>
+<text x="82.0" y="46.0" font-size="11" fill="#B87D4B" font-weight="700" text-anchor="start" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" letter-spacing="0.2em">SKOVKROGEN 37 · OPSTRØMS · TEGNING 06</text>
+<text x="48.0" y="92.0" font-size="30" fill="#E3DDD3" font-weight="800" text-anchor="start" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" letter-spacing="-0.01em">K6 · DØGNET VED ÅEN</text>
+<text x="48.0" y="118.0" font-size="14" fill="#8A9694" font-weight="400" text-anchor="start" font-family="Inter, 'Helvetica Neue', Arial, sans-serif">Døgnskiven viser lys og mørke for en valgt dato. Alle tider er beregnet for ca. 56,18° N, 9,38° Ø (sommertid/normaltid).</text>
+<path d="M330.0,694.0 A214,214 0 0 1 159.8,609.7 L196.4,581.8 A168,168 0 0 0 330.0,648.0 Z" fill="#6A5574" fill-opacity="0.95"/>
+<path d="M160.2,610.3 A214,214 0 0 1 130.6,557.7 L173.5,541.0 A168,168 0 0 0 196.7,582.3 Z" fill="#B87D4B" fill-opacity="0.95"/>
+<path d="M130.9,558.4 A214,214 0 1 1 424.8,671.8 L404.4,630.6 A168,168 0 1 0 173.7,541.6 Z" fill="#E2A66B" fill-opacity="1.0"/>
+<path d="M425.5,671.5 A214,214 0 0 1 368.3,690.6 L360.0,645.3 A168,168 0 0 0 405.0,630.3 Z" fill="#B87D4B" fill-opacity="0.95"/>
+<path d="M369.0,690.4 A214,214 0 0 1 329.3,694.0 L329.4,648.0 A168,168 0 0 0 360.6,645.2 Z" fill="#6A5574" fill-opacity="0.95"/>
+<path d="M330.0,640.0 A160,160 0 0 1 191.9,560.7 L198.8,556.7 A152,152 0 0 0 330.0,632.0 Z" fill="#4A3B4F"/>
+<path d="M192.1,561.2 A160,160 0 0 1 170.6,493.4 L178.5,492.7 A152,152 0 0 0 199.0,557.1 Z" fill="#B87D4B"/>
+<path d="M170.6,493.9 A160,160 0 1 1 437.7,598.3 L432.3,592.4 A152,152 0 1 0 178.6,493.2 Z" fill="#C9C3B8"/>
+<path d="M438.1,598.0 A160,160 0 0 1 377.6,632.8 L375.2,625.1 A152,152 0 0 0 432.7,592.1 Z" fill="#B87D4B"/>
+<path d="M378.1,632.6 A160,160 0 0 1 329.4,640.0 L329.5,632.0 A152,152 0 0 0 375.7,625.0 Z" fill="#4A3B4F"/>
+<line x1="330.0" y1="696.0" x2="330.0" y2="706.0" stroke="#E3DDD3" stroke-opacity="0.5" stroke-width="1"/>
+<text x="330.0" y="724.0" font-size="11" fill="#E3DDD3" font-weight="400" text-anchor="middle" font-family="'JetBrains Mono', Menlo, Consolas, monospace">00</text>
+<line x1="274.1" y1="688.6" x2="273.1" y2="692.5" stroke="#E3DDD3" stroke-opacity="0.25" stroke-width="1"/>
+<line x1="222.0" y1="667.1" x2="220.0" y2="670.5" stroke="#E3DDD3" stroke-opacity="0.25" stroke-width="1"/>
+<line x1="177.3" y1="632.7" x2="174.4" y2="635.6" stroke="#E3DDD3" stroke-opacity="0.25" stroke-width="1"/>
+<line x1="142.9" y1="588.0" x2="139.5" y2="590.0" stroke="#E3DDD3" stroke-opacity="0.25" stroke-width="1"/>
+<line x1="121.4" y1="535.9" x2="117.5" y2="536.9" stroke="#E3DDD3" stroke-opacity="0.25" stroke-width="1"/>
+<line x1="114.0" y1="480.0" x2="104.0" y2="480.0" stroke="#E3DDD3" stroke-opacity="0.5" stroke-width="1"/>
+<text x="90.0" y="484.0" font-size="11" fill="#E3DDD3" font-weight="400" text-anchor="middle" font-family="'JetBrains Mono', Menlo, Consolas, monospace">06</text>
+<line x1="121.4" y1="424.1" x2="117.5" y2="423.1" stroke="#E3DDD3" stroke-opacity="0.25" stroke-width="1"/>
+<line x1="142.9" y1="372.0" x2="139.5" y2="370.0" stroke="#E3DDD3" stroke-opacity="0.25" stroke-width="1"/>
+<line x1="177.3" y1="327.3" x2="174.4" y2="324.4" stroke="#E3DDD3" stroke-opacity="0.25" stroke-width="1"/>
+<line x1="222.0" y1="292.9" x2="220.0" y2="289.5" stroke="#E3DDD3" stroke-opacity="0.25" stroke-width="1"/>
+<line x1="274.1" y1="271.4" x2="273.1" y2="267.5" stroke="#E3DDD3" stroke-opacity="0.25" stroke-width="1"/>
+<line x1="330.0" y1="264.0" x2="330.0" y2="254.0" stroke="#E3DDD3" stroke-opacity="0.5" stroke-width="1"/>
+<text x="330.0" y="244.0" font-size="11" fill="#E3DDD3" font-weight="400" text-anchor="middle" font-family="'JetBrains Mono', Menlo, Consolas, monospace">12</text>
+<line x1="385.9" y1="271.4" x2="386.9" y2="267.5" stroke="#E3DDD3" stroke-opacity="0.25" stroke-width="1"/>
+<line x1="438.0" y1="292.9" x2="440.0" y2="289.5" stroke="#E3DDD3" stroke-opacity="0.25" stroke-width="1"/>
+<line x1="482.7" y1="327.3" x2="485.6" y2="324.4" stroke="#E3DDD3" stroke-opacity="0.25" stroke-width="1"/>
+<line x1="517.1" y1="372.0" x2="520.5" y2="370.0" stroke="#E3DDD3" stroke-opacity="0.25" stroke-width="1"/>
+<line x1="538.6" y1="424.1" x2="542.5" y2="423.1" stroke="#E3DDD3" stroke-opacity="0.25" stroke-width="1"/>
+<line x1="546.0" y1="480.0" x2="556.0" y2="480.0" stroke="#E3DDD3" stroke-opacity="0.5" stroke-width="1"/>
+<text x="570.0" y="484.0" font-size="11" fill="#E3DDD3" font-weight="400" text-anchor="middle" font-family="'JetBrains Mono', Menlo, Consolas, monospace">18</text>
+<line x1="538.6" y1="535.9" x2="542.5" y2="536.9" stroke="#E3DDD3" stroke-opacity="0.25" stroke-width="1"/>
+<line x1="517.1" y1="588.0" x2="520.5" y2="590.0" stroke="#E3DDD3" stroke-opacity="0.25" stroke-width="1"/>
+<line x1="482.7" y1="632.7" x2="485.6" y2="635.6" stroke="#E3DDD3" stroke-opacity="0.25" stroke-width="1"/>
+<line x1="438.0" y1="667.1" x2="440.0" y2="670.5" stroke="#E3DDD3" stroke-opacity="0.25" stroke-width="1"/>
+<line x1="385.9" y1="688.6" x2="386.9" y2="692.5" stroke="#E3DDD3" stroke-opacity="0.25" stroke-width="1"/>
+<line x1="177.3" y1="539.9" x2="127.1" y2="559.7" stroke="#E3DDD3" stroke-width="2"/>
+<text x="89.8" y="578.3" font-size="11.5" fill="#E2A66B" font-weight="400" text-anchor="middle" font-family="'JetBrains Mono', Menlo, Consolas, monospace">op 04:34</text>
+<line x1="403.0" y1="626.9" x2="427.0" y2="675.2" stroke="#E3DDD3" stroke-width="2"/>
+<text x="444.8" y="715.1" font-size="11.5" fill="#E2A66B" font-weight="400" text-anchor="middle" font-family="'JetBrains Mono', Menlo, Consolas, monospace">ned 22:14</text>
+<line x1="330.0" y1="480.0" x2="405.1" y2="686.8" stroke="#B87D4B" stroke-width="2"/>
+<circle cx="330.0" cy="480.0" r="4.0" fill="#B87D4B"/>
+<text x="417.2" y="693.7" font-size="10.5" fill="#B87D4B" font-weight="400" text-anchor="start" font-family="'JetBrains Mono', Menlo, Consolas, monospace">scroll = klokken (22:40)</text>
+<circle cx="330.0" cy="480.0" r="140.0" fill="#0F1612" stroke="#E3DDD3" stroke-opacity="0.08"/>
+<text x="330.0" y="406.0" font-size="10" fill="#B87D4B" font-weight="700" text-anchor="middle" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" letter-spacing="0.2em">21. JUNI 2026</text>
+<text x="330.0" y="444.0" font-size="34" fill="#E3DDD3" font-weight="800" text-anchor="middle" font-family="Inter, 'Helvetica Neue', Arial, sans-serif">17,7 t</text>
+<text x="330.0" y="468.0" font-size="10" fill="#8A9694" font-weight="400" text-anchor="middle" font-family="'JetBrains Mono', Menlo, Consolas, monospace">DAGSLYS</text>
+<text x="330.0" y="494.0" font-size="11.5" fill="#E3DDD3" font-weight="400" text-anchor="middle" font-family="'JetBrains Mono', Menlo, Consolas, monospace">sol 57° → −10°</text>
+<circle cx="296.0" cy="530.0" r="14.0" fill="#18202A" stroke="#A7B6C2" stroke-opacity="0.5"/>
+<path d="M296,516 A14,14 0 0 1 296,544 A3.38,14 0 0 0 296,516 Z" fill="#A7B6C2"/>
+<text x="318.0" y="527.0" font-size="11" fill="#A7B6C2" font-weight="400" text-anchor="start" font-family="'JetBrains Mono', Menlo, Consolas, monospace">måne 38 %</text>
+<text x="318.0" y="543.0" font-size="10" fill="#8A9694" font-weight="400" text-anchor="start" font-family="'JetBrains Mono', Menlo, Consolas, monospace">tiltagende</text>
+<path d="M860.0,694.0 A214,214 0 0 1 647.9,451.3 L693.5,457.5 A168,168 0 0 0 860.0,648.0 Z" fill="#18202A" fill-opacity="1.0"/>
+<path d="M647.8,452.1 A214,214 0 0 1 657.9,409.6 L701.3,424.8 A168,168 0 0 0 693.4,458.1 Z" fill="#33405A" fill-opacity="1.0"/>
+<path d="M657.7,410.3 A214,214 0 0 1 677.9,367.5 L717.1,391.7 A168,168 0 0 0 701.2,425.3 Z" fill="#6A5574" fill-opacity="0.95"/>
+<path d="M677.5,368.2 A214,214 0 0 1 705.3,332.2 L738.5,363.9 A168,168 0 0 0 716.8,392.2 Z" fill="#B87D4B" fill-opacity="0.95"/>
+<path d="M704.8,332.7 A214,214 0 0 1 1039.9,364.1 L1001.2,389.0 A168,168 0 0 0 738.1,364.4 Z" fill="#E2A66B" fill-opacity="1.0"/>
+<path d="M1039.5,363.4 A214,214 0 0 1 1060.1,404.0 L1017.1,420.3 A168,168 0 0 0 1000.9,388.5 Z" fill="#B87D4B" fill-opacity="0.95"/>
+<path d="M1059.8,403.3 A214,214 0 0 1 1071.8,449.1 L1026.2,455.7 A168,168 0 0 0 1016.8,419.8 Z" fill="#6A5574" fill-opacity="0.95"/>
+<path d="M1071.6,448.4 A214,214 0 0 1 1073.7,491.9 L1027.7,489.4 A168,168 0 0 0 1026.2,455.2 Z" fill="#33405A" fill-opacity="1.0"/>
+<path d="M1073.7,491.2 A214,214 0 0 1 859.3,694.0 L859.4,648.0 A168,168 0 0 0 1027.8,488.8 Z" fill="#18202A" fill-opacity="1.0"/>
+<path d="M860.0,640.0 A160,160 0 0 1 708.9,427.4 L716.5,430.0 A152,152 0 0 0 860.0,632.0 Z" fill="#142420"/>
+<path d="M708.7,427.9 A160,160 0 0 1 730.9,385.5 L737.3,390.2 A152,152 0 0 0 716.3,430.5 Z" fill="#4A3B4F"/>
+<path d="M730.6,386.0 A160,160 0 0 1 789.1,336.6 L792.7,343.7 A152,152 0 0 0 737.0,390.7 Z" fill="#B87D4B"/>
+<path d="M788.6,336.8 A160,160 0 0 1 955.6,351.7 L950.8,358.1 A152,152 0 0 0 792.2,344.0 Z" fill="#C9C3B8"/>
+<path d="M955.2,351.4 A160,160 0 0 1 1004.7,411.6 L997.4,415.0 A152,152 0 0 0 950.4,357.8 Z" fill="#B87D4B"/>
+<path d="M1004.4,411.1 A160,160 0 0 1 1018.3,456.9 L1010.4,458.1 A152,152 0 0 0 997.2,414.6 Z" fill="#4A3B4F"/>
+<path d="M1018.2,456.4 A160,160 0 0 1 859.4,640.0 L859.5,632.0 A152,152 0 0 0 1010.3,457.5 Z" fill="#142420"/>
+<line x1="860.0" y1="696.0" x2="860.0" y2="706.0" stroke="#E3DDD3" stroke-opacity="0.5" stroke-width="1"/>
+<text x="860.0" y="724.0" font-size="11" fill="#E3DDD3" font-weight="400" text-anchor="middle" font-family="'JetBrains Mono', Menlo, Consolas, monospace">00</text>
+<line x1="804.1" y1="688.6" x2="803.1" y2="692.5" stroke="#E3DDD3" stroke-opacity="0.25" stroke-width="1"/>
+<line x1="752.0" y1="667.1" x2="750.0" y2="670.5" stroke="#E3DDD3" stroke-opacity="0.25" stroke-width="1"/>
+<line x1="707.3" y1="632.7" x2="704.4" y2="635.6" stroke="#E3DDD3" stroke-opacity="0.25" stroke-width="1"/>
+<line x1="672.9" y1="588.0" x2="669.5" y2="590.0" stroke="#E3DDD3" stroke-opacity="0.25" stroke-width="1"/>
+<line x1="651.4" y1="535.9" x2="647.5" y2="536.9" stroke="#E3DDD3" stroke-opacity="0.25" stroke-width="1"/>
+<line x1="644.0" y1="480.0" x2="634.0" y2="480.0" stroke="#E3DDD3" stroke-opacity="0.5" stroke-width="1"/>
+<text x="620.0" y="484.0" font-size="11" fill="#E3DDD3" font-weight="400" text-anchor="middle" font-family="'JetBrains Mono', Menlo, Consolas, monospace">06</text>
+<line x1="651.4" y1="424.1" x2="647.5" y2="423.1" stroke="#E3DDD3" stroke-opacity="0.25" stroke-width="1"/>
+<line x1="672.9" y1="372.0" x2="669.5" y2="370.0" stroke="#E3DDD3" stroke-opacity="0.25" stroke-width="1"/>
+<line x1="707.3" y1="327.3" x2="704.4" y2="324.4" stroke="#E3DDD3" stroke-opacity="0.25" stroke-width="1"/>
+<line x1="752.0" y1="292.9" x2="750.0" y2="289.5" stroke="#E3DDD3" stroke-opacity="0.25" stroke-width="1"/>
+<line x1="804.1" y1="271.4" x2="803.1" y2="267.5" stroke="#E3DDD3" stroke-opacity="0.25" stroke-width="1"/>
+<line x1="860.0" y1="264.0" x2="860.0" y2="254.0" stroke="#E3DDD3" stroke-opacity="0.5" stroke-width="1"/>
+<text x="860.0" y="244.0" font-size="11" fill="#E3DDD3" font-weight="400" text-anchor="middle" font-family="'JetBrains Mono', Menlo, Consolas, monospace">12</text>
+<line x1="915.9" y1="271.4" x2="916.9" y2="267.5" stroke="#E3DDD3" stroke-opacity="0.25" stroke-width="1"/>
+<line x1="968.0" y1="292.9" x2="970.0" y2="289.5" stroke="#E3DDD3" stroke-opacity="0.25" stroke-width="1"/>
+<line x1="1012.7" y1="327.3" x2="1015.6" y2="324.4" stroke="#E3DDD3" stroke-opacity="0.25" stroke-width="1"/>
+<line x1="1047.1" y1="372.0" x2="1050.5" y2="370.0" stroke="#E3DDD3" stroke-opacity="0.25" stroke-width="1"/>
+<line x1="1068.6" y1="424.1" x2="1072.5" y2="423.1" stroke="#E3DDD3" stroke-opacity="0.25" stroke-width="1"/>
+<line x1="1076.0" y1="480.0" x2="1086.0" y2="480.0" stroke="#E3DDD3" stroke-opacity="0.5" stroke-width="1"/>
+<text x="1100.0" y="484.0" font-size="11" fill="#E3DDD3" font-weight="400" text-anchor="middle" font-family="'JetBrains Mono', Menlo, Consolas, monospace">18</text>
+<line x1="1068.6" y1="535.9" x2="1072.5" y2="536.9" stroke="#E3DDD3" stroke-opacity="0.25" stroke-width="1"/>
+<line x1="1047.1" y1="588.0" x2="1050.5" y2="590.0" stroke="#E3DDD3" stroke-opacity="0.25" stroke-width="1"/>
+<line x1="1012.7" y1="632.7" x2="1015.6" y2="635.6" stroke="#E3DDD3" stroke-opacity="0.25" stroke-width="1"/>
+<line x1="968.0" y1="667.1" x2="970.0" y2="670.5" stroke="#E3DDD3" stroke-opacity="0.25" stroke-width="1"/>
+<line x1="915.9" y1="688.6" x2="916.9" y2="692.5" stroke="#E3DDD3" stroke-opacity="0.25" stroke-width="1"/>
+<line x1="740.7" y1="367.5" x2="701.4" y2="330.4" stroke="#E3DDD3" stroke-width="2"/>
+<text x="672.3" y="307.0" font-size="11.5" fill="#E2A66B" font-weight="400" text-anchor="middle" font-family="'JetBrains Mono', Menlo, Consolas, monospace">op 08:53</text>
+<line x1="997.4" y1="390.5" x2="1042.7" y2="361.1" stroke="#E3DDD3" stroke-width="2"/>
+<text x="1076.2" y="343.3" font-size="11.5" fill="#E2A66B" font-weight="400" text-anchor="middle" font-family="'JetBrains Mono', Menlo, Consolas, monospace">ned 15:48</text>
+<circle cx="860.0" cy="480.0" r="140.0" fill="#0F1612" stroke="#E3DDD3" stroke-opacity="0.08"/>
+<text x="860.0" y="406.0" font-size="10" fill="#B87D4B" font-weight="700" text-anchor="middle" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" letter-spacing="0.2em">21. DECEMBER 2026</text>
+<text x="860.0" y="444.0" font-size="34" fill="#E3DDD3" font-weight="800" text-anchor="middle" font-family="Inter, 'Helvetica Neue', Arial, sans-serif">6,9 t</text>
+<text x="860.0" y="468.0" font-size="10" fill="#8A9694" font-weight="400" text-anchor="middle" font-family="'JetBrains Mono', Menlo, Consolas, monospace">DAGSLYS</text>
+<text x="860.0" y="494.0" font-size="11.5" fill="#E3DDD3" font-weight="400" text-anchor="middle" font-family="'JetBrains Mono', Menlo, Consolas, monospace">sol 10° → −57°</text>
+<circle cx="826.0" cy="530.0" r="14.0" fill="#18202A" stroke="#A7B6C2" stroke-opacity="0.5"/>
+<path d="M826,516 A14,14 0 0 1 826,544 A11.73,14 0 0 1 826,516 Z" fill="#A7B6C2"/>
+<text x="848.0" y="527.0" font-size="11" fill="#A7B6C2" font-weight="400" text-anchor="start" font-family="'JetBrains Mono', Menlo, Consolas, monospace">måne 92 %</text>
+<text x="848.0" y="543.0" font-size="10" fill="#8A9694" font-weight="400" text-anchor="start" font-family="'JetBrains Mono', Menlo, Consolas, monospace">tiltagende</text>
+<text x="70.0" y="760.0" font-size="10" fill="#8A9694" font-weight="700" text-anchor="start" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" letter-spacing="0.2em">TIDER (&lt;DL&gt;, OGSÅ UDEN JS)</text>
+<text x="70.0" y="790.0" font-size="13" fill="#E3DDD3" font-weight="700" text-anchor="start" font-family="Inter, 'Helvetica Neue', Arial, sans-serif">Sommersolhverv</text>
+<text x="70.0" y="816.0" font-size="12.5" fill="#8A9694" font-weight="400" text-anchor="start" font-family="Inter, 'Helvetica Neue', Arial, sans-serif">Sol</text>
+<text x="190.0" y="816.0" font-size="12" fill="#E3DDD3" font-weight="400" text-anchor="start" font-family="'JetBrains Mono', Menlo, Consolas, monospace">04:34 / 22:14</text>
+<text x="70.0" y="838.0" font-size="12.5" fill="#8A9694" font-weight="400" text-anchor="start" font-family="Inter, 'Helvetica Neue', Arial, sans-serif">Borgerligt</text>
+<text x="190.0" y="838.0" font-size="12" fill="#E3DDD3" font-weight="400" text-anchor="start" font-family="'JetBrains Mono', Menlo, Consolas, monospace">03:31 / 23:18</text>
+<text x="70.0" y="860.0" font-size="12.5" fill="#8A9694" font-weight="400" text-anchor="start" font-family="Inter, 'Helvetica Neue', Arial, sans-serif">Nautisk</text>
+<text x="190.0" y="860.0" font-size="12" fill="#B87D4B" font-weight="400" text-anchor="start" font-family="'JetBrains Mono', Menlo, Consolas, monospace">nås ikke</text>
+<text x="70.0" y="882.0" font-size="12.5" fill="#8A9694" font-weight="400" text-anchor="start" font-family="Inter, 'Helvetica Neue', Arial, sans-serif">Astronomisk</text>
+<text x="190.0" y="882.0" font-size="12" fill="#B87D4B" font-weight="400" text-anchor="start" font-family="'JetBrains Mono', Menlo, Consolas, monospace">nås ikke</text>
+<text x="600.0" y="790.0" font-size="13" fill="#E3DDD3" font-weight="700" text-anchor="start" font-family="Inter, 'Helvetica Neue', Arial, sans-serif">Vintersolhverv</text>
+<text x="600.0" y="816.0" font-size="12.5" fill="#8A9694" font-weight="400" text-anchor="start" font-family="Inter, 'Helvetica Neue', Arial, sans-serif">Sol</text>
+<text x="720.0" y="816.0" font-size="12" fill="#E3DDD3" font-weight="400" text-anchor="start" font-family="'JetBrains Mono', Menlo, Consolas, monospace">08:53 / 15:48</text>
+<text x="600.0" y="838.0" font-size="12.5" fill="#8A9694" font-weight="400" text-anchor="start" font-family="Inter, 'Helvetica Neue', Arial, sans-serif">Borgerligt</text>
+<text x="720.0" y="838.0" font-size="12" fill="#E3DDD3" font-weight="400" text-anchor="start" font-family="'JetBrains Mono', Menlo, Consolas, monospace">08:05 / 16:36</text>
+<text x="600.0" y="860.0" font-size="12.5" fill="#8A9694" font-weight="400" text-anchor="start" font-family="Inter, 'Helvetica Neue', Arial, sans-serif">Nautisk</text>
+<text x="720.0" y="860.0" font-size="12" fill="#E3DDD3" font-weight="400" text-anchor="start" font-family="'JetBrains Mono', Menlo, Consolas, monospace">07:16 / 17:25</text>
+<text x="600.0" y="882.0" font-size="12.5" fill="#8A9694" font-weight="400" text-anchor="start" font-family="Inter, 'Helvetica Neue', Arial, sans-serif">Astronomisk</text>
+<text x="720.0" y="882.0" font-size="12" fill="#E3DDD3" font-weight="400" text-anchor="start" font-family="'JetBrains Mono', Menlo, Consolas, monospace">06:30 / 18:11</text>
+<text x="70.0" y="930.0" font-size="10" fill="#8A9694" font-weight="700" text-anchor="start" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" letter-spacing="0.2em">YDRE RING: TUSMØRKE</text>
+<rect x="70.0" y="944.0" width="22.0" height="12.0" fill="#E2A66B" fill-opacity="1.0"/>
+<text x="100.0" y="955.0" font-size="12" fill="#E3DDD3" font-weight="400" text-anchor="start" font-family="Inter, 'Helvetica Neue', Arial, sans-serif">Dag</text>
+<rect x="260.0" y="944.0" width="22.0" height="12.0" fill="#B87D4B" fill-opacity="0.95"/>
+<text x="290.0" y="955.0" font-size="12" fill="#E3DDD3" font-weight="400" text-anchor="start" font-family="Inter, 'Helvetica Neue', Arial, sans-serif">Borgerligt tusmørke</text>
+<rect x="450.0" y="944.0" width="22.0" height="12.0" fill="#6A5574" fill-opacity="0.95"/>
+<text x="480.0" y="955.0" font-size="12" fill="#E3DDD3" font-weight="400" text-anchor="start" font-family="Inter, 'Helvetica Neue', Arial, sans-serif">Nautisk tusmørke</text>
+<rect x="640.0" y="944.0" width="22.0" height="12.0" fill="#33405A" fill-opacity="1.0"/>
+<text x="670.0" y="955.0" font-size="12" fill="#E3DDD3" font-weight="400" text-anchor="start" font-family="Inter, 'Helvetica Neue', Arial, sans-serif">Astronomisk tusmørke</text>
+<rect x="830.0" y="944.0" width="22.0" height="12.0" fill="#18202A" fill-opacity="1.0"/>
+<text x="860.0" y="955.0" font-size="12" fill="#E3DDD3" font-weight="400" text-anchor="start" font-family="Inter, 'Helvetica Neue', Arial, sans-serif">Nat</text>
+<text x="70.0" y="990.0" font-size="10" fill="#8A9694" font-weight="700" text-anchor="start" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" letter-spacing="0.2em">INDRE TYND RING: LYSUR-FASE (SIDENS ATMOSFÆRE)</text>
+<rect x="70.0" y="1004.0" width="22.0" height="12.0" fill="#142420"/>
+<text x="100.0" y="1015.0" font-size="12" fill="#E3DDD3" font-weight="400" text-anchor="start" font-family="Inter, 'Helvetica Neue', Arial, sans-serif">Nat</text>
+<rect x="260.0" y="1004.0" width="22.0" height="12.0" fill="#4A3B4F"/>
+<text x="290.0" y="1015.0" font-size="12" fill="#E3DDD3" font-weight="400" text-anchor="start" font-family="Inter, 'Helvetica Neue', Arial, sans-serif">Blå time</text>
+<rect x="450.0" y="1004.0" width="22.0" height="12.0" fill="#B87D4B"/>
+<text x="480.0" y="1015.0" font-size="12" fill="#E3DDD3" font-weight="400" text-anchor="start" font-family="Inter, 'Helvetica Neue', Arial, sans-serif">Gylden time</text>
+<rect x="640.0" y="1004.0" width="22.0" height="12.0" fill="#C9C3B8"/>
+<text x="670.0" y="1015.0" font-size="12" fill="#E3DDD3" font-weight="400" text-anchor="start" font-family="Inter, 'Helvetica Neue', Arial, sans-serif">Dag</text>
+<text x="1180.0" y="174.0" font-size="10" fill="#8A9694" font-weight="700" text-anchor="start" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" letter-spacing="0.2em">SOLHØJDE GENNEM DØGNET</text>
+<rect x="1180.0" y="190.0" width="480.0" height="238.3" fill="#E2A66B" fill-opacity="0.06"/>
+<rect x="1180.0" y="428.3" width="480.0" height="20.2" fill="#B87D4B" fill-opacity="0.12"/>
+<rect x="1180.0" y="448.5" width="480.0" height="23.5" fill="#6A5574" fill-opacity="0.16"/>
+<rect x="1180.0" y="472.0" width="480.0" height="23.5" fill="#33405A" fill-opacity="0.22"/>
+<rect x="1180.0" y="495.5" width="480.0" height="164.5" fill="#18202A" fill-opacity="0.5"/>
+<line x1="1180.0" y1="425.0" x2="1660.0" y2="425.0" stroke="#E3DDD3" stroke-opacity="0.35" stroke-width="1"/>
+<text x="1668.0" y="429.0" font-size="10" fill="#8A9694" font-weight="400" text-anchor="start" font-family="'JetBrains Mono', Menlo, Consolas, monospace">horisont 0°</text>
+<line x1="1180.0" y1="448.5" x2="1660.0" y2="448.5" stroke="#E3DDD3" stroke-opacity="0.18" stroke-dasharray="3 4" stroke-width="1"/>
+<text x="1668.0" y="452.5" font-size="10" fill="#8A9694" font-weight="400" text-anchor="start" font-family="'JetBrains Mono', Menlo, Consolas, monospace">−6° borgerligt</text>
+<line x1="1180.0" y1="472.0" x2="1660.0" y2="472.0" stroke="#E3DDD3" stroke-opacity="0.18" stroke-dasharray="3 4" stroke-width="1"/>
+<text x="1668.0" y="476.0" font-size="10" fill="#8A9694" font-weight="400" text-anchor="start" font-family="'JetBrains Mono', Menlo, Consolas, monospace">−12° nautisk</text>
+<line x1="1180.0" y1="495.5" x2="1660.0" y2="495.5" stroke="#E3DDD3" stroke-opacity="0.18" stroke-dasharray="3 4" stroke-width="1"/>
+<text x="1668.0" y="499.5" font-size="10" fill="#8A9694" font-weight="400" text-anchor="start" font-family="'JetBrains Mono', Menlo, Consolas, monospace">−18° astronomisk</text>
+<text x="1172.0" y="194.0" font-size="10" fill="#8A9694" font-weight="400" text-anchor="end" font-family="'JetBrains Mono', Menlo, Consolas, monospace">60°</text>
+<text x="1172.0" y="311.5" font-size="10" fill="#8A9694" font-weight="400" text-anchor="end" font-family="'JetBrains Mono', Menlo, Consolas, monospace">30°</text>
+<text x="1172.0" y="546.5" font-size="10" fill="#8A9694" font-weight="400" text-anchor="end" font-family="'JetBrains Mono', Menlo, Consolas, monospace">−30°</text>
+<text x="1172.0" y="664.0" font-size="10" fill="#8A9694" font-weight="400" text-anchor="end" font-family="'JetBrains Mono', Menlo, Consolas, monospace">−60°</text>
+<line x1="1180.0" y1="660.0" x2="1180.0" y2="665.0" stroke="#E3DDD3" stroke-opacity="0.3" stroke-width="1"/>
+<text x="1180.0" y="680.0" font-size="10" fill="#8A9694" font-weight="400" text-anchor="middle" font-family="'JetBrains Mono', Menlo, Consolas, monospace">00</text>
+<line x1="1240.0" y1="660.0" x2="1240.0" y2="665.0" stroke="#E3DDD3" stroke-opacity="0.3" stroke-width="1"/>
+<text x="1240.0" y="680.0" font-size="10" fill="#8A9694" font-weight="400" text-anchor="middle" font-family="'JetBrains Mono', Menlo, Consolas, monospace">03</text>
+<line x1="1300.0" y1="660.0" x2="1300.0" y2="665.0" stroke="#E3DDD3" stroke-opacity="0.3" stroke-width="1"/>
+<text x="1300.0" y="680.0" font-size="10" fill="#8A9694" font-weight="400" text-anchor="middle" font-family="'JetBrains Mono', Menlo, Consolas, monospace">06</text>
+<line x1="1360.0" y1="660.0" x2="1360.0" y2="665.0" stroke="#E3DDD3" stroke-opacity="0.3" stroke-width="1"/>
+<text x="1360.0" y="680.0" font-size="10" fill="#8A9694" font-weight="400" text-anchor="middle" font-family="'JetBrains Mono', Menlo, Consolas, monospace">09</text>
+<line x1="1420.0" y1="660.0" x2="1420.0" y2="665.0" stroke="#E3DDD3" stroke-opacity="0.3" stroke-width="1"/>
+<text x="1420.0" y="680.0" font-size="10" fill="#8A9694" font-weight="400" text-anchor="middle" font-family="'JetBrains Mono', Menlo, Consolas, monospace">12</text>
+<line x1="1480.0" y1="660.0" x2="1480.0" y2="665.0" stroke="#E3DDD3" stroke-opacity="0.3" stroke-width="1"/>
+<text x="1480.0" y="680.0" font-size="10" fill="#8A9694" font-weight="400" text-anchor="middle" font-family="'JetBrains Mono', Menlo, Consolas, monospace">15</text>
+<line x1="1540.0" y1="660.0" x2="1540.0" y2="665.0" stroke="#E3DDD3" stroke-opacity="0.3" stroke-width="1"/>
+<text x="1540.0" y="680.0" font-size="10" fill="#8A9694" font-weight="400" text-anchor="middle" font-family="'JetBrains Mono', Menlo, Consolas, monospace">18</text>
+<line x1="1600.0" y1="660.0" x2="1600.0" y2="665.0" stroke="#E3DDD3" stroke-opacity="0.3" stroke-width="1"/>
+<text x="1600.0" y="680.0" font-size="10" fill="#8A9694" font-weight="400" text-anchor="middle" font-family="'JetBrains Mono', Menlo, Consolas, monospace">21</text>
+<line x1="1660.0" y1="660.0" x2="1660.0" y2="665.0" stroke="#E3DDD3" stroke-opacity="0.3" stroke-width="1"/>
+<text x="1660.0" y="680.0" font-size="10" fill="#8A9694" font-weight="400" text-anchor="middle" font-family="'JetBrains Mono', Menlo, Consolas, monospace">24</text>
+<rect x="1180.0" y="190.0" width="480.0" height="470.0" fill="none" stroke="#E3DDD3" stroke-opacity="0.15"/>
+<path d="M1180.0,457.9 L1183.3,459.6 L1186.7,461.1 L1190.0,462.4 L1193.3,463.5 L1196.7,464.4 L1200.0,465.0 L1203.3,465.5 L1206.7,465.7 L1210.0,465.6 L1213.3,465.4 L1216.7,464.9 L1220.0,464.3 L1223.3,463.4 L1226.7,462.2 L1230.0,460.9 L1233.3,459.4 L1236.7,457.6 L1240.0,455.7 L1243.3,453.5 L1246.7,451.2 L1250.0,448.7 L1253.3,446.0 L1256.7,443.1 L1260.0,440.0 L1263.3,436.8 L1266.7,433.4 L1270.0,429.8 L1273.3,426.1 L1276.7,422.3 L1280.0,418.3 L1283.3,414.2 L1286.7,410.0 L1290.0,405.6 L1293.3,401.1 L1296.7,396.6 L1300.0,391.9 L1303.3,387.1 L1306.7,382.3 L1310.0,377.4 L1313.3,372.4 L1316.7,367.3 L1320.0,362.1 L1323.3,356.9 L1326.7,351.7 L1330.0,346.4 L1333.3,341.0 L1336.7,335.7 L1340.0,330.3 L1343.3,324.8 L1346.7,319.4 L1350.0,314.0 L1353.3,308.5 L1356.7,303.1 L1360.0,297.6 L1363.3,292.2 L1366.7,286.8 L1370.0,281.5 L1373.3,276.2 L1376.7,271.0 L1380.0,265.8 L1383.3,260.7 L1386.7,255.7 L1390.0,250.9 L1393.3,246.1 L1396.7,241.5 L1400.0,237.0 L1403.3,232.7 L1406.7,228.5 L1410.0,224.6 L1413.3,220.9 L1416.7,217.5 L1420.0,214.3 L1423.3,211.4 L1426.7,208.8 L1430.0,206.6 L1433.3,204.6 L1436.7,203.1 L1440.0,201.9 L1443.3,201.2 L1446.7,200.8 L1450.0,200.8 L1453.3,201.2 L1456.7,202.1 L1460.0,203.3 L1463.3,204.9 L1466.7,206.8 L1470.0,209.2 L1473.3,211.8 L1476.7,214.7 L1480.0,217.9 L1483.3,221.4 L1486.7,225.2 L1490.0,229.1 L1493.3,233.3 L1496.7,237.6 L1500.0,242.1 L1503.3,246.8 L1506.7,251.5 L1510.0,256.4 L1513.3,261.4 L1516.7,266.5 L1520.0,271.7 L1523.3,277.0 L1526.7,282.3 L1530.0,287.6 L1533.3,293.0 L1536.7,298.4 L1540.0,303.8 L1543.3,309.3 L1546.7,314.7 L1550.0,320.2 L1553.3,325.6 L1556.7,331.0 L1560.0,336.4 L1563.3,341.8 L1566.7,347.1 L1570.0,352.4 L1573.3,357.7 L1576.7,362.9 L1580.0,368.0 L1583.3,373.1 L1586.7,378.1 L1590.0,383.0 L1593.3,387.8 L1596.7,392.6 L1600.0,397.2 L1603.3,401.8 L1606.7,406.2 L1610.0,410.6 L1613.3,414.8 L1616.7,418.9 L1620.0,422.8 L1623.3,426.6 L1626.7,430.3 L1630.0,433.9 L1633.3,437.2 L1636.7,440.4 L1640.0,443.5 L1643.3,446.3 L1646.7,449.0 L1650.0,451.5 L1653.3,453.9 L1656.7,456.0 L1660.0,457.9" stroke="#E2A66B" stroke-width="2.2" fill="none"/>
+<text x="1446.7" y="190.8" font-size="11" fill="#E2A66B" font-weight="400" text-anchor="middle" font-family="'JetBrains Mono', Menlo, Consolas, monospace">21/6 · 57°</text>
+<path d="M1180.0,557.2 L1183.3,557.9 L1186.7,558.3 L1190.0,558.4 L1193.3,558.3 L1196.7,557.8 L1200.0,557.1 L1203.3,556.1 L1206.7,554.8 L1210.0,553.3 L1213.3,551.5 L1216.7,549.4 L1220.0,547.1 L1223.3,544.5 L1226.7,541.7 L1230.0,538.7 L1233.3,535.5 L1236.7,532.0 L1240.0,528.4 L1243.3,524.6 L1246.7,520.6 L1250.0,516.5 L1253.3,512.2 L1256.7,507.8 L1260.0,503.3 L1263.3,498.6 L1266.7,493.8 L1270.0,488.9 L1273.3,484.0 L1276.7,478.9 L1280.0,473.8 L1283.3,468.6 L1286.7,463.3 L1290.0,458.0 L1293.3,452.7 L1296.7,447.3 L1300.0,441.9 L1303.3,436.4 L1306.7,431.0 L1310.0,425.5 L1313.3,420.0 L1316.7,414.6 L1320.0,409.2 L1323.3,403.7 L1326.7,398.4 L1330.0,393.0 L1333.3,387.7 L1336.7,382.4 L1340.0,377.3 L1343.3,372.1 L1346.7,367.1 L1350.0,362.1 L1353.3,357.2 L1356.7,352.5 L1360.0,347.8 L1363.3,343.3 L1366.7,338.8 L1370.0,334.6 L1373.3,330.5 L1376.7,326.5 L1380.0,322.7 L1383.3,319.1 L1386.7,315.7 L1390.0,312.4 L1393.3,309.4 L1396.7,306.6 L1400.0,304.1 L1403.3,301.8 L1406.7,299.7 L1410.0,297.9 L1413.3,296.3 L1416.7,295.1 L1420.0,294.1 L1423.3,293.3 L1426.7,292.9 L1430.0,292.7 L1433.3,292.9 L1436.7,293.3 L1440.0,294.0 L1443.3,295.0 L1446.7,296.2 L1450.0,297.8 L1453.3,299.6 L1456.7,301.6 L1460.0,303.9 L1463.3,306.5 L1466.7,309.2 L1470.0,312.2 L1473.3,315.4 L1476.7,318.8 L1480.0,322.4 L1483.3,326.2 L1486.7,330.2 L1490.0,334.3 L1493.3,338.5 L1496.7,342.9 L1500.0,347.5 L1503.3,352.1 L1506.7,356.9 L1510.0,361.7 L1513.3,366.7 L1516.7,371.7 L1520.0,376.8 L1523.3,382.0 L1526.7,387.2 L1530.0,392.5 L1533.3,397.9 L1536.7,403.2 L1540.0,408.6 L1543.3,414.0 L1546.7,419.5 L1550.0,424.9 L1553.3,430.4 L1556.7,435.8 L1560.0,441.2 L1563.3,446.6 L1566.7,452.0 L1570.0,457.3 L1573.3,462.6 L1576.7,467.8 L1580.0,473.0 L1583.3,478.1 L1586.7,483.1 L1590.0,488.1 L1593.3,492.9 L1596.7,497.7 L1600.0,502.3 L1603.3,506.9 L1606.7,511.2 L1610.0,515.5 L1613.3,519.6 L1616.7,523.5 L1620.0,527.3 L1623.3,530.9 L1626.7,534.3 L1630.0,537.5 L1633.3,540.5 L1636.7,543.3 L1640.0,545.8 L1643.3,548.1 L1646.7,550.1 L1650.0,551.9 L1653.3,553.4 L1656.7,554.7 L1660.0,555.7" stroke="#C9C3B8" stroke-width="2.2" stroke-dasharray="4 4" fill="none"/>
+<text x="1430.0" y="282.7" font-size="11" fill="#C9C3B8" font-weight="400" text-anchor="middle" font-family="'JetBrains Mono', Menlo, Consolas, monospace">20/3 · 34°</text>
+<path d="M1180.0,648.4 L1183.3,649.0 L1186.7,649.2 L1190.0,649.0 L1193.3,648.5 L1196.7,647.5 L1200.0,646.1 L1203.3,644.4 L1206.7,642.3 L1210.0,639.8 L1213.3,637.1 L1216.7,634.0 L1220.0,630.7 L1223.3,627.1 L1226.7,623.3 L1230.0,619.2 L1233.3,615.0 L1236.7,610.6 L1240.0,606.0 L1243.3,601.3 L1246.7,596.5 L1250.0,591.6 L1253.3,586.5 L1256.7,581.4 L1260.0,576.2 L1263.3,570.9 L1266.7,565.6 L1270.0,560.3 L1273.3,554.9 L1276.7,549.5 L1280.0,544.0 L1283.3,538.6 L1286.7,533.1 L1290.0,527.7 L1293.3,522.2 L1296.7,516.8 L1300.0,511.5 L1303.3,506.1 L1306.7,500.8 L1310.0,495.5 L1313.3,490.3 L1316.7,485.1 L1320.0,480.0 L1323.3,475.0 L1326.7,470.0 L1330.0,465.1 L1333.3,460.3 L1336.7,455.6 L1340.0,451.0 L1343.3,446.5 L1346.7,442.1 L1350.0,437.8 L1353.3,433.6 L1356.7,429.6 L1360.0,425.7 L1363.3,421.9 L1366.7,418.3 L1370.0,414.8 L1373.3,411.5 L1376.7,408.4 L1380.0,405.4 L1383.3,402.6 L1386.7,400.0 L1390.0,397.5 L1393.3,395.3 L1396.7,393.3 L1400.0,391.4 L1403.3,389.8 L1406.7,388.4 L1410.0,387.1 L1413.3,386.1 L1416.7,385.4 L1420.0,384.8 L1423.3,384.4 L1426.7,384.3 L1430.0,384.4 L1433.3,384.7 L1436.7,385.3 L1440.0,386.0 L1443.3,387.0 L1446.7,388.2 L1450.0,389.6 L1453.3,391.2 L1456.7,393.1 L1460.0,395.1 L1463.3,397.3 L1466.7,399.7 L1470.0,402.3 L1473.3,405.1 L1476.7,408.0 L1480.0,411.2 L1483.3,414.5 L1486.7,417.9 L1490.0,421.5 L1493.3,425.3 L1496.7,429.1 L1500.0,433.2 L1503.3,437.3 L1506.7,441.6 L1510.0,446.0 L1513.3,450.5 L1516.7,455.1 L1520.0,459.8 L1523.3,464.6 L1526.7,469.5 L1530.0,474.4 L1533.3,479.5 L1536.7,484.6 L1540.0,489.7 L1543.3,495.0 L1546.7,500.2 L1550.0,505.5 L1553.3,510.9 L1556.7,516.3 L1560.0,521.7 L1563.3,527.1 L1566.7,532.6 L1570.0,538.0 L1573.3,543.4 L1576.7,548.9 L1580.0,554.3 L1583.3,559.7 L1586.7,565.1 L1590.0,570.4 L1593.3,575.7 L1596.7,580.9 L1600.0,586.0 L1603.3,591.1 L1606.7,596.0 L1610.0,600.8 L1613.3,605.6 L1616.7,610.1 L1620.0,614.6 L1623.3,618.8 L1626.7,622.9 L1630.0,626.7 L1633.3,630.3 L1636.7,633.7 L1640.0,636.8 L1643.3,639.6 L1646.7,642.0 L1650.0,644.2 L1653.3,645.9 L1656.7,647.4 L1660.0,648.4" stroke="#A7B6C2" stroke-width="2.2" fill="none"/>
+<text x="1426.7" y="374.3" font-size="11" fill="#A7B6C2" font-weight="400" text-anchor="middle" font-family="'JetBrains Mono', Menlo, Consolas, monospace">21/12 · 10°</text>
+<line x1="1206.7" y1="465.7" x2="1276.7" y2="525.7" stroke="#B87D4B" stroke-width="1" stroke-dasharray="2 3"/>
+<circle cx="1206.7" cy="465.7" r="2.5" fill="#B87D4B"/>
+<circle cx="1276.7" cy="525.7" r="11.0" fill="#B87D4B"/>
+<text x="1276.7" y="529.7" font-size="12" fill="#0F1612" font-weight="800" text-anchor="middle" font-family="Inter, 'Helvetica Neue', Arial, sans-serif">1</text>
+<line x1="1512.0" y1="448.5" x2="1552.0" y2="408.5" stroke="#B87D4B" stroke-width="1" stroke-dasharray="2 3"/>
+<circle cx="1512.0" cy="448.5" r="2.5" fill="#B87D4B"/>
+<circle cx="1552.0" cy="408.5" r="11.0" fill="#B87D4B"/>
+<text x="1552.0" y="412.5" font-size="12" fill="#0F1612" font-weight="800" text-anchor="middle" font-family="Inter, 'Helvetica Neue', Arial, sans-serif">2</text>
+<line x1="1633.4" y1="190.0" x2="1633.4" y2="170.0" stroke="#B87D4B" stroke-width="1" stroke-dasharray="2 3"/>
+<circle cx="1633.4" cy="190.0" r="2.5" fill="#B87D4B"/>
+<circle cx="1633.4" cy="170.0" r="11.0" fill="#B87D4B"/>
+<text x="1633.4" y="174.0" font-size="12" fill="#0F1612" font-weight="800" text-anchor="middle" font-family="Inter, 'Helvetica Neue', Arial, sans-serif">3</text>
+<line x1="1633.4" y1="190.0" x2="1633.4" y2="660.0" stroke="#B87D4B" stroke-width="1.5"/>
+<circle cx="1190.0" cy="726.0" r="10.0" fill="#B87D4B"/>
+<text x="1190.0" y="730.0" font-size="11" fill="#0F1612" font-weight="800" text-anchor="middle" font-family="Inter, 'Helvetica Neue', Arial, sans-serif">1</text>
+<text x="1208.0" y="730.0" font-size="12.5" fill="#E3DDD3" font-weight="700" text-anchor="start" font-family="Inter, 'Helvetica Neue', Arial, sans-serif">Aldrig helt mørkt i juni</text>
+<text x="1208.0" y="748.8" font-size="12.0" fill="#8A9694" font-weight="400" text-anchor="start" font-family="Inter, 'Helvetica Neue', Arial, sans-serif">Laveste solhøjde 21. juni er ca. −10°: solen når ikke −12°, så der er</text>
+<text x="1208.0" y="766.1" font-size="12.0" fill="#8A9694" font-weight="400" text-anchor="start" font-family="Inter, 'Helvetica Neue', Arial, sans-serif">hverken nautisk eller astronomisk nat. Teksttrinet siger det med</text>
+<text x="1208.0" y="783.5" font-size="12.0" fill="#8A9694" font-weight="400" text-anchor="start" font-family="Inter, 'Helvetica Neue', Arial, sans-serif">beregnede tal.</text>
+<circle cx="1190.0" cy="805.0" r="10.0" fill="#B87D4B"/>
+<text x="1190.0" y="809.0" font-size="11" fill="#0F1612" font-weight="800" text-anchor="middle" font-family="Inter, 'Helvetica Neue', Arial, sans-serif">2</text>
+<text x="1208.0" y="809.0" font-size="12.5" fill="#E3DDD3" font-weight="700" text-anchor="start" font-family="Inter, 'Helvetica Neue', Arial, sans-serif">Skumring er en tid, ikke et punkt</text>
+<text x="1208.0" y="827.7" font-size="12.0" fill="#8A9694" font-weight="400" text-anchor="start" font-family="Inter, 'Helvetica Neue', Arial, sans-serif">Båndene viser, hvor længe lyset varer efter solnedgang. I december:</text>
+<text x="1208.0" y="845.1" font-size="12.0" fill="#8A9694" font-weight="400" text-anchor="start" font-family="Inter, 'Helvetica Neue', Arial, sans-serif">borgerligt tusmørke slutter 16:36.</text>
+<circle cx="1190.0" cy="866.5" r="10.0" fill="#B87D4B"/>
+<text x="1190.0" y="870.5" font-size="11" fill="#0F1612" font-weight="800" text-anchor="middle" font-family="Inter, 'Helvetica Neue', Arial, sans-serif">3</text>
+<text x="1208.0" y="870.5" font-size="12.5" fill="#E3DDD3" font-weight="700" text-anchor="start" font-family="Inter, 'Helvetica Neue', Arial, sans-serif">Scroll er klokken</text>
+<text x="1208.0" y="889.2" font-size="12.0" fill="#8A9694" font-weight="400" text-anchor="start" font-family="Inter, 'Helvetica Neue', Arial, sans-serif">Fastlåst 200 vh: 0 % = 00:00, 100 % = 24:00. Hele sidens Lysur følger</text>
+<text x="1208.0" y="906.6" font-size="12.0" fill="#8A9694" font-weight="400" text-anchor="start" font-family="Inter, 'Helvetica Neue', Arial, sans-serif">med (indre ring). Datovælger: I dag, jævndøgn, solhverv, Vælg dato.</text>
+<circle cx="1190.0" cy="928.0" r="10.0" fill="#B87D4B"/>
+<text x="1190.0" y="932.0" font-size="11" fill="#0F1612" font-weight="800" text-anchor="middle" font-family="Inter, 'Helvetica Neue', Arial, sans-serif">4</text>
+<text x="1208.0" y="932.0" font-size="12.5" fill="#E3DDD3" font-weight="700" text-anchor="start" font-family="Inter, 'Helvetica Neue', Arial, sans-serif">Reduceret bevægelse</text>
+<text x="1208.0" y="950.8" font-size="12.0" fill="#8A9694" font-weight="400" text-anchor="start" font-family="Inter, 'Helvetica Neue', Arial, sans-serif">Skiven vises med alle tider, og siden skifter ikke lys. Tiderne er en</text>
+<text x="1208.0" y="968.2" font-size="12.0" fill="#8A9694" font-weight="400" text-anchor="start" font-family="Inter, 'Helvetica Neue', Arial, sans-serif">&lt;dl&gt; i dokumentet, og kurven har &quot;Vis som tabel&quot;.</text>
+<line x1="48.0" y1="1060.0" x2="1752.0" y2="1060.0" stroke="#E3DDD3" stroke-opacity="0.1" stroke-width="1"/>
+<text x="48.0" y="1082.0" font-size="11" fill="#8A9694" font-weight="400" text-anchor="start" font-family="'JetBrains Mono', Menlo, Consolas, monospace">Sol: beregnet (NOAA-lignende, ±2 min). Måne: fase ved middag. Måneop/-nedgang beregnes i koden (WP-15) og er ikke tegnet her.</text>
+<text x="1752.0" y="1082.0" font-size="11" fill="#8A9694" font-weight="400" text-anchor="end" font-family="'JetBrains Mono', Menlo, Consolas, monospace">docs/experience · plan, ikke kode · 2026-12-14</text></svg>

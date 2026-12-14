@@ -1,0 +1,167 @@
+# Udkast til content/facts.yaml (WP-06). Skema: facts.schema.json.
+# Intet her er verificeret, undtagen status: computed. Ejeren og WP-00 ændrer status til owner/source
+# med kilde og dato (datoer i anførselstegn, så YAML ikke laver dem om). Produktionsbuild fejler, hvis en side bruger et faktum med status: unverified.
+version: 1
+facts:
+  - id: F-001
+    category: sted
+    status: unverified
+    text:
+      da: Karup Å dannes, hvor Skygge Å og Bording Å løber sammen ved Skygge Bro nordvest for Engesvang.
+      en: The Karup Å begins where the Skygge Å and the Bording Å meet at Skygge Bridge, north-west of Engesvang.
+      de: Die Karup Å entsteht dort, wo Skygge Å und Bording Å an der Skygge-Brücke nordwestlich von Engesvang zusammenfließen.
+    source:
+      url: https://lex.dk/Karup_%C3%85
+      note: Fundet i planlægningen (lex.dk, Wikipedia). Ejeren bekræfter, at hytten ligger ved Skygge Å opstrøms for sammenløbet.
+  - id: F-002
+    category: sted
+    status: unverified
+    text:
+      da: Direkte adgang til Skygge Å med fiskeret på grunden.
+      en: Direct access to the Skygge Å with fishing rights on the property.
+      de: Direkter Zugang zur Skygge Å mit Fischereirecht auf dem Grundstück.
+    source:
+      note: Står på det nuværende site (about.water.*). Ejeren bekræfter.
+  - id: F-003
+    category: rejse
+    status: unverified
+    text:
+      da: Ca. 20 minutter i bil fra Silkeborg centrum.
+      en: About 20 minutes by car from central Silkeborg.
+      de: Etwa 20 Minuten mit dem Auto vom Zentrum Silkeborgs.
+    source:
+      note: Står på sitet (location.car.value; hero siger 20 km). Ejeren bekræfter; kontrolleres mod ruten fra geopipelinen.
+  - id: F-004
+    category: sted
+    status: unverified
+    text:
+      da: Egen sø på grunden.
+      en: A private lake on the property.
+      de: Ein eigener See auf dem Grundstück.
+  - id: F-005
+    category: rejse
+    status: unverified
+    text:
+      da: Parkering ved hytten med plads til 2–3 biler.
+      en: Parking at the cabin for 2–3 cars.
+      de: Parkplatz an der Hütte für 2–3 Autos.
+  - id: F-006
+    category: hytte
+    status: unverified
+    text:
+      da: 3 værelser med 2 senge i hvert. Ideelt til 4–6 voksne.
+      en: 3 bedrooms with 2 beds each. Ideal for 4–6 adults.
+      de: 3 Schlafzimmer mit je 2 Betten. Ideal für 4–6 Erwachsene.
+  - id: F-007
+    category: hytte
+    status: unverified
+    text:
+      da: Badeværelse med bruser, vaskemaskine og tørretumbler. Stue med brændeovn. Terrasse med grill.
+      en: Bathroom with shower, washing machine and tumble dryer. Living room with wood stove. Terrace with grill.
+      de: Bad mit Dusche, Waschmaschine und Trockner. Wohnzimmer mit Holzofen. Terrasse mit Grill.
+    source:
+      note: Udledt af galleriets fotos. Ejeren bekræfter.
+  - id: F-008
+    category: hytte
+    status: unverified
+    text:
+      da: Ingen WiFi og begrænset 4G.
+      en: No WiFi and limited 4G.
+      de: Kein WLAN und eingeschränktes 4G.
+  - id: F-009
+    category: facilitet
+    status: unverified
+    text:
+      da: Renseplads med rindende vand, fryser og tørring til waders og stænger.
+      en: Cleaning station with running water, freezer and drying space for waders and rods.
+      de: Reinigungsplatz mit fließendem Wasser, Gefriertruhe und Trockenraum für Wathosen und Ruten.
+    source:
+      note: Nuværende tekster bruger superlativer ("industrial grade"), som ikke kan dokumenteres. Ejeren bekræfter den nøgterne version.
+  - id: F-010
+    category: natur
+    status: unverified
+    text:
+      da: Havørreden vokser op i havet og vandrer op i vandløbene for at gyde.
+      en: Sea trout grow up at sea and migrate up rivers to spawn.
+      de: Meerforellen wachsen im Meer auf und wandern zum Laichen die Flüsse hinauf.
+    source:
+      note: Primærkilde skal findes (fx DTU Aqua eller Fiskepleje).
+  - id: F-011
+    category: natur
+    status: unverified
+    text:
+      da: Karup Å er kendt som havørredvand, og bestanden er genopbygget gennem en årrække.
+      en: The Karup Å is known for its sea trout, and the stock has been rebuilt over the years.
+      de: Die Karup Å ist für ihre Meerforellen bekannt, deren Bestand über Jahre wieder aufgebaut wurde.
+    source:
+      url: https://lex.dk/Karup_%C3%85
+  - id: F-012
+    category: natur
+    status: unverified
+    text:
+      da: I 2016 blev 660 m af Bølling Sø Kanal ændret til 980 m slynget vandløb med gydebanker.
+      en: In 2016, 660 m of the Bølling Sø canal were turned into 980 m of meandering stream with spawning beds.
+      de: 2016 wurden 660 m des Bølling-Sø-Kanals in 980 m mäandrierenden Bach mit Laichbänken umgewandelt.
+    source:
+      url: https://wikiwand.com/da/articles/Skygge_%C3%85
+      note: Sekundærkilde. Primærkilde (kommune/projektrapport) skal findes.
+  - id: F-020
+    category: regel
+    status: unverified
+    review_by: "2027-01-31"
+    text:
+      da: Laks og havørred er fredet i hele Skive-Karup Å-systemet fra 1. november til udgangen af februar.
+      en: Salmon and sea trout are protected throughout the Skive-Karup Å system from 1 November to the end of February.
+      de: Lachs und Meerforelle sind im gesamten Skive-Karup-Å-System vom 1. November bis Ende Februar geschont.
+    data:
+      from: "11-01"
+      to: "02-29"
+      species: havørred, laks
+    source:
+      url: https://www.retsinformation.dk/
+      note: Fundet i en bekendtgørelse under planlægningen; den gældende version og eventuelle lokale strækregler skal tjekkes.
+  - id: F-021
+    category: regel
+    status: unverified
+    review_by: "2027-01-31"
+    text:
+      da: Regler for bækørred (fredningstid og mindstemål) ved Skygge Å.
+      en: Rules for brown trout (closed season and minimum size) at the Skygge Å.
+      de: Regeln für Bachforellen (Schonzeit und Mindestmaß) an der Skygge Å.
+    source:
+      note: Pladsholder. Ejeren eller Fiskeristyrelsen udfylder.
+  - id: F-023
+    category: regel
+    status: unverified
+    review_by: "2027-01-31"
+    text:
+      da: Gyldigt dansk fisketegn kræves for alle mellem 18 og 65 år.
+      en: A valid Danish fishing licence is required for everyone aged 18–65.
+      de: Ein gültiger dänischer Angelschein ist für alle zwischen 18 und 65 Jahren erforderlich.
+    source:
+      note: Står på sitet (prebook.license.value). Tjekkes hos Fiskeristyrelsen.
+  - id: F-030
+    category: natur
+    status: unverified
+    text:
+      da: Havørred fiskes ofte i skumringen og om natten.
+      en: Sea trout are often fished at dusk and at night.
+      de: Meerforellen werden oft in der Dämmerung und nachts befischt.
+  - id: F-031
+    category: beregnet
+    status: computed
+    text:
+      da: I juni når solen kun omkring 10° under horisonten. Det bliver aldrig helt mørkt.
+      en: In June the sun only dips about 10° below the horizon. It never gets fully dark.
+      de: Im Juni sinkt die Sonne nur etwa 10° unter den Horizont. Es wird nie ganz dunkel.
+    source:
+      note: Beregnes af core/lysur.js; testes mod orakel i 02-designsystem.md afsnit 2.2.
+  - id: F-032
+    category: beregnet
+    status: computed
+    text:
+      da: Fra cirka 6,9 timers dagslys ved vintersolhverv til 17,7 timer ved sommersolhverv.
+      en: From about 6.9 hours of daylight at the winter solstice to 17.7 hours at the summer solstice.
+      de: Von etwa 6,9 Stunden Tageslicht zur Wintersonnenwende bis 17,7 Stunden zur Sommersonnenwende.
+    source:
+      note: Beregnes af pipeline/year.

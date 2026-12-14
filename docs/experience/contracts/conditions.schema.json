@@ -1,0 +1,58 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "conditions.schema.json",
+  "title": "data/conditions.json – forhold ved hytten (N3)",
+  "type": "object",
+  "required": ["version", "generatedAt", "status", "sources"],
+  "additionalProperties": false,
+  "properties": {
+    "version": { "const": 1 },
+    "generatedAt": { "type": "string", "format": "date-time" },
+    "status": { "enum": ["ok", "partial", "unavailable"] },
+    "weather": {
+      "type": "object",
+      "required": ["status"],
+      "additionalProperties": false,
+      "properties": {
+        "status": { "enum": ["ok", "unavailable"] },
+        "observedAt": { "type": "string", "format": "date-time" },
+        "stationId": { "type": "string" },
+        "distanceKm": { "type": "number", "minimum": 0 },
+        "temperatureC": { "type": "number", "minimum": -40, "maximum": 45 },
+        "windSpeedMs": { "type": "number", "minimum": 0, "maximum": 60 },
+        "windFromDeg": { "type": "number", "minimum": 0, "maximum": 360 },
+        "precipitationMm1h": { "type": "number", "minimum": 0 },
+        "cloudCoverPct": { "type": "number", "minimum": 0, "maximum": 100 },
+        "condition": { "enum": ["clear", "partly", "overcast", "fog", "rain", "snow", "unknown"] }
+      }
+    },
+    "water": {
+      "type": "object",
+      "required": ["status"],
+      "additionalProperties": false,
+      "properties": {
+        "status": { "enum": ["ok", "unavailable"] },
+        "observedAt": { "type": "string", "format": "date-time" },
+        "stationId": { "type": "string" },
+        "stationName": { "type": "string" },
+        "levelCm": { "type": "number" },
+        "levelRelativeToMedianCm": { "type": "number" },
+        "dischargeM3s": { "type": "number", "minimum": 0 },
+        "trend24h": { "enum": ["rising", "falling", "stable", "unknown"] }
+      }
+    },
+    "sources": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "attribution"],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "enum": ["dmi-metobs", "dmi-forecast", "vanda"] },
+          "attribution": { "type": "string" },
+          "url": { "type": "string", "format": "uri" }
+        }
+      }
+    }
+  }
+}

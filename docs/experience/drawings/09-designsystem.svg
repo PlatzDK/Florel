@@ -1,0 +1,280 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1800 1420" width="1800" height="1420" role="img" aria-labelledby="t d"><title id="t">Tegning 09: Designsystem</title><desc id="d">Palet med kontrast, Lysur over et døgn, typografi, A-motivet, bevægelseskurver, afstandsskala og ikoner.</desc><rect width="100%" height="100%" fill="#0F1612"/><polygon points="59.0,34.0 70.0,53.8 48.0,53.8" stroke="#B87D4B" stroke-width="1.5" stroke-linejoin="round" fill="none"/>
+<line x1="52.4" y1="47.5" x2="65.6" y2="47.5" stroke="#B87D4B" stroke-width="1.5"/>
+<text x="82.0" y="46.0" font-size="11" fill="#B87D4B" font-weight="700" text-anchor="start" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" letter-spacing="0.2em">SKOVKROGEN 37 · OPSTRØMS · TEGNING 09</text>
+<text x="48.0" y="92.0" font-size="30" fill="#E3DDD3" font-weight="800" text-anchor="start" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" letter-spacing="-0.01em">DESIGNSYSTEM</text>
+<text x="48.0" y="118.0" font-size="14" fill="#8A9694" font-weight="400" text-anchor="start" font-family="Inter, 'Helvetica Neue', Arial, sans-serif">Udvider de eksisterende Tailwind-tokens. Kontrasten er beregnet mod forest (#0F1612). Lysur farver kun atmosfæren, aldrig tekst.</text>
+<text x="48.0" y="170.0" font-size="10" fill="#8A9694" font-weight="700" text-anchor="start" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" letter-spacing="0.2em">PALET</text>
+<rect x="48.0" y="186.0" width="196.0" height="84.0" rx="4" fill="#0F1612" stroke="#E3DDD3" stroke-opacity="0.15"/>
+<text x="48.0" y="290.0" font-size="13" fill="#E3DDD3" font-weight="700" text-anchor="start" font-family="Inter, 'Helvetica Neue', Arial, sans-serif">forest</text>
+<text x="48.0" y="308.0" font-size="10.5" fill="#8A9694" font-weight="400" text-anchor="start" font-family="'JetBrains Mono', Menlo, Consolas, monospace">#0F1612 · Jord</text>
+<rect x="260.0" y="186.0" width="196.0" height="84.0" rx="4" fill="#1A1E1C" stroke="#E3DDD3" stroke-opacity="0.15"/>
+<text x="272.0" y="256.0" font-size="13" fill="#E3DDD3" font-weight="700" text-anchor="start" font-family="'JetBrains Mono', Menlo, Consolas, monospace">1,09:1</text>
+<text x="444.0" y="256.0" font-size="11" fill="#E3DDD3" font-weight="400" text-anchor="end" font-family="Inter, 'Helvetica Neue', Arial, sans-serif">kun flader</text>
+<text x="260.0" y="290.0" font-size="13" fill="#E3DDD3" font-weight="700" text-anchor="start" font-family="Inter, 'Helvetica Neue', Arial, sans-serif">peat</text>
+<text x="260.0" y="308.0" font-size="10.5" fill="#8A9694" font-weight="400" text-anchor="start" font-family="'JetBrains Mono', Menlo, Consolas, monospace">#1A1E1C · Jord</text>
+<rect x="472.0" y="186.0" width="196.0" height="84.0" rx="4" fill="#E3DDD3" stroke="#E3DDD3" stroke-opacity="0.15"/>
+<text x="484.0" y="256.0" font-size="13" fill="#0F1612" font-weight="700" text-anchor="start" font-family="'JetBrains Mono', Menlo, Consolas, monospace">13,59:1</text>
+<text x="656.0" y="256.0" font-size="11" fill="#0F1612" font-weight="400" text-anchor="end" font-family="Inter, 'Helvetica Neue', Arial, sans-serif">tekst</text>
+<text x="472.0" y="290.0" font-size="13" fill="#E3DDD3" font-weight="700" text-anchor="start" font-family="Inter, 'Helvetica Neue', Arial, sans-serif">sand</text>
+<text x="472.0" y="308.0" font-size="10.5" fill="#8A9694" font-weight="400" text-anchor="start" font-family="'JetBrains Mono', Menlo, Consolas, monospace">#E3DDD3 · Jord</text>
+<rect x="684.0" y="186.0" width="196.0" height="84.0" rx="4" fill="#2C3534" stroke="#E3DDD3" stroke-opacity="0.15"/>
+<text x="696.0" y="256.0" font-size="13" fill="#E3DDD3" font-weight="700" text-anchor="start" font-family="'JetBrains Mono', Menlo, Consolas, monospace">1,46:1</text>
+<text x="868.0" y="256.0" font-size="11" fill="#E3DDD3" font-weight="400" text-anchor="end" font-family="Inter, 'Helvetica Neue', Arial, sans-serif">kun flader</text>
+<text x="684.0" y="290.0" font-size="13" fill="#E3DDD3" font-weight="700" text-anchor="start" font-family="Inter, 'Helvetica Neue', Arial, sans-serif">slate</text>
+<text x="684.0" y="308.0" font-size="10.5" fill="#8A9694" font-weight="400" text-anchor="start" font-family="'JetBrains Mono', Menlo, Consolas, monospace">#2C3534 · Vand</text>
+<rect x="896.0" y="186.0" width="196.0" height="84.0" rx="4" fill="#1B3B36" stroke="#E3DDD3" stroke-opacity="0.15"/>
+<text x="908.0" y="256.0" font-size="13" fill="#E3DDD3" font-weight="700" text-anchor="start" font-family="'JetBrains Mono', Menlo, Consolas, monospace">1,51:1</text>
+<text x="1080.0" y="256.0" font-size="11" fill="#E3DDD3" font-weight="400" text-anchor="end" font-family="Inter, 'Helvetica Neue', Arial, sans-serif">kun flader</text>
+<text x="896.0" y="290.0" font-size="13" fill="#E3DDD3" font-weight="700" text-anchor="start" font-family="Inter, 'Helvetica Neue', Arial, sans-serif">teal</text>
+<text x="896.0" y="308.0" font-size="10.5" fill="#8A9694" font-weight="400" text-anchor="start" font-family="'JetBrains Mono', Menlo, Consolas, monospace">#1B3B36 · Vand</text>
+<rect x="1108.0" y="186.0" width="196.0" height="84.0" rx="4" fill="#8A9694" stroke="#E3DDD3" stroke-opacity="0.15"/>
+<text x="1120.0" y="256.0" font-size="13" fill="#0F1612" font-weight="700" text-anchor="start" font-family="'JetBrains Mono', Menlo, Consolas, monospace">6,01:1</text>
+<text x="1292.0" y="256.0" font-size="11" fill="#0F1612" font-weight="400" text-anchor="end" font-family="Inter, 'Helvetica Neue', Arial, sans-serif">tekst</text>
+<text x="1108.0" y="290.0" font-size="13" fill="#E3DDD3" font-weight="700" text-anchor="start" font-family="Inter, 'Helvetica Neue', Arial, sans-serif">smoke</text>
+<text x="1108.0" y="308.0" font-size="10.5" fill="#8A9694" font-weight="400" text-anchor="start" font-family="'JetBrains Mono', Menlo, Consolas, monospace">#8A9694 · Vand</text>
+<rect x="1320.0" y="186.0" width="196.0" height="84.0" rx="4" fill="#B87D4B" stroke="#E3DDD3" stroke-opacity="0.15"/>
+<text x="1332.0" y="256.0" font-size="13" fill="#0F1612" font-weight="700" text-anchor="start" font-family="'JetBrains Mono', Menlo, Consolas, monospace">5,31:1</text>
+<text x="1504.0" y="256.0" font-size="11" fill="#0F1612" font-weight="400" text-anchor="end" font-family="Inter, 'Helvetica Neue', Arial, sans-serif">tekst</text>
+<text x="1320.0" y="290.0" font-size="13" fill="#E3DDD3" font-weight="700" text-anchor="start" font-family="Inter, 'Helvetica Neue', Arial, sans-serif">copper</text>
+<text x="1320.0" y="308.0" font-size="10.5" fill="#8A9694" font-weight="400" text-anchor="start" font-family="'JetBrains Mono', Menlo, Consolas, monospace">#B87D4B · Accent</text>
+<rect x="1532.0" y="186.0" width="196.0" height="84.0" rx="4" fill="#9A5B38" stroke="#E3DDD3" stroke-opacity="0.15"/>
+<text x="1544.0" y="256.0" font-size="13" fill="#E3DDD3" font-weight="700" text-anchor="start" font-family="'JetBrains Mono', Menlo, Consolas, monospace">3,43:1</text>
+<text x="1716.0" y="256.0" font-size="11" fill="#E3DDD3" font-weight="400" text-anchor="end" font-family="Inter, 'Helvetica Neue', Arial, sans-serif">stor tekst</text>
+<text x="1532.0" y="290.0" font-size="13" fill="#E3DDD3" font-weight="700" text-anchor="start" font-family="Inter, 'Helvetica Neue', Arial, sans-serif">rust</text>
+<text x="1532.0" y="308.0" font-size="10.5" fill="#8A9694" font-weight="400" text-anchor="start" font-family="'JetBrains Mono', Menlo, Consolas, monospace">#9A5B38 · Accent</text>
+<rect x="48.0" y="336.0" width="196.0" height="84.0" rx="4" fill="#4A3B4F" stroke="#E3DDD3" stroke-opacity="0.15"/>
+<text x="60.0" y="406.0" font-size="13" fill="#E3DDD3" font-weight="700" text-anchor="start" font-family="'JetBrains Mono', Menlo, Consolas, monospace">1,77:1</text>
+<text x="232.0" y="406.0" font-size="11" fill="#E3DDD3" font-weight="400" text-anchor="end" font-family="Inter, 'Helvetica Neue', Arial, sans-serif">kun flader</text>
+<text x="48.0" y="440.0" font-size="13" fill="#E3DDD3" font-weight="700" text-anchor="start" font-family="Inter, 'Helvetica Neue', Arial, sans-serif">junebug</text>
+<text x="48.0" y="458.0" font-size="10.5" fill="#8A9694" font-weight="400" text-anchor="start" font-family="'JetBrains Mono', Menlo, Consolas, monospace">#4A3B4F · Accent</text>
+<rect x="260.0" y="336.0" width="196.0" height="84.0" rx="4" fill="#080C0A" stroke="#E3DDD3" stroke-opacity="0.15"/>
+<text x="272.0" y="406.0" font-size="13" fill="#E3DDD3" font-weight="700" text-anchor="start" font-family="'JetBrains Mono', Menlo, Consolas, monospace">1,07:1</text>
+<text x="444.0" y="406.0" font-size="11" fill="#E3DDD3" font-weight="400" text-anchor="end" font-family="Inter, 'Helvetica Neue', Arial, sans-serif">kun flader</text>
+<text x="260.0" y="440.0" font-size="13" fill="#B87D4B" font-weight="700" text-anchor="start" font-family="Inter, 'Helvetica Neue', Arial, sans-serif">night · ny</text>
+<text x="260.0" y="458.0" font-size="10.5" fill="#8A9694" font-weight="400" text-anchor="start" font-family="'JetBrains Mono', Menlo, Consolas, monospace">#080C0A · Lysur</text>
+<rect x="472.0" y="336.0" width="196.0" height="84.0" rx="4" fill="#A7B6C2" stroke="#E3DDD3" stroke-opacity="0.15"/>
+<text x="484.0" y="406.0" font-size="13" fill="#0F1612" font-weight="700" text-anchor="start" font-family="'JetBrains Mono', Menlo, Consolas, monospace">8,84:1</text>
+<text x="656.0" y="406.0" font-size="11" fill="#0F1612" font-weight="400" text-anchor="end" font-family="Inter, 'Helvetica Neue', Arial, sans-serif">tekst</text>
+<text x="472.0" y="440.0" font-size="13" fill="#B87D4B" font-weight="700" text-anchor="start" font-family="Inter, 'Helvetica Neue', Arial, sans-serif">moon · ny</text>
+<text x="472.0" y="458.0" font-size="10.5" fill="#8A9694" font-weight="400" text-anchor="start" font-family="'JetBrains Mono', Menlo, Consolas, monospace">#A7B6C2 · Lysur</text>
+<rect x="684.0" y="336.0" width="196.0" height="84.0" rx="4" fill="#E2A66B" stroke="#E3DDD3" stroke-opacity="0.15"/>
+<text x="696.0" y="406.0" font-size="13" fill="#0F1612" font-weight="700" text-anchor="start" font-family="'JetBrains Mono', Menlo, Consolas, monospace">8,66:1</text>
+<text x="868.0" y="406.0" font-size="11" fill="#0F1612" font-weight="400" text-anchor="end" font-family="Inter, 'Helvetica Neue', Arial, sans-serif">tekst</text>
+<text x="684.0" y="440.0" font-size="13" fill="#B87D4B" font-weight="700" text-anchor="start" font-family="Inter, 'Helvetica Neue', Arial, sans-serif">ember · ny</text>
+<text x="684.0" y="458.0" font-size="10.5" fill="#8A9694" font-weight="400" text-anchor="start" font-family="'JetBrains Mono', Menlo, Consolas, monospace">#E2A66B · Lysur</text>
+<rect x="896.0" y="336.0" width="196.0" height="84.0" rx="4" fill="#C9C3B8" stroke="#E3DDD3" stroke-opacity="0.15"/>
+<text x="908.0" y="406.0" font-size="13" fill="#0F1612" font-weight="700" text-anchor="start" font-family="'JetBrains Mono', Menlo, Consolas, monospace">10,48:1</text>
+<text x="1080.0" y="406.0" font-size="11" fill="#0F1612" font-weight="400" text-anchor="end" font-family="Inter, 'Helvetica Neue', Arial, sans-serif">tekst</text>
+<text x="896.0" y="440.0" font-size="13" fill="#B87D4B" font-weight="700" text-anchor="start" font-family="Inter, 'Helvetica Neue', Arial, sans-serif">mist · ny</text>
+<text x="896.0" y="458.0" font-size="10.5" fill="#8A9694" font-weight="400" text-anchor="start" font-family="'JetBrains Mono', Menlo, Consolas, monospace">#C9C3B8 · Lysur</text>
+<rect x="1108.0" y="336.0" width="196.0" height="84.0" rx="4" fill="#5E6B4E" stroke="#E3DDD3" stroke-opacity="0.15"/>
+<text x="1120.0" y="406.0" font-size="13" fill="#E3DDD3" font-weight="700" text-anchor="start" font-family="'JetBrains Mono', Menlo, Consolas, monospace">3,23:1</text>
+<text x="1292.0" y="406.0" font-size="11" fill="#E3DDD3" font-weight="400" text-anchor="end" font-family="Inter, 'Helvetica Neue', Arial, sans-serif">stor tekst</text>
+<text x="1108.0" y="440.0" font-size="13" fill="#B87D4B" font-weight="700" text-anchor="start" font-family="Inter, 'Helvetica Neue', Arial, sans-serif">moss · ny</text>
+<text x="1108.0" y="458.0" font-size="10.5" fill="#8A9694" font-weight="400" text-anchor="start" font-family="'JetBrains Mono', Menlo, Consolas, monospace">#5E6B4E · Natur</text>
+<rect x="1320.0" y="336.0" width="196.0" height="84.0" rx="4" fill="#A69A6A" stroke="#E3DDD3" stroke-opacity="0.15"/>
+<text x="1332.0" y="406.0" font-size="13" fill="#0F1612" font-weight="700" text-anchor="start" font-family="'JetBrains Mono', Menlo, Consolas, monospace">6,51:1</text>
+<text x="1504.0" y="406.0" font-size="11" fill="#0F1612" font-weight="400" text-anchor="end" font-family="Inter, 'Helvetica Neue', Arial, sans-serif">tekst</text>
+<text x="1320.0" y="440.0" font-size="13" fill="#B87D4B" font-weight="700" text-anchor="start" font-family="Inter, 'Helvetica Neue', Arial, sans-serif">reed · ny</text>
+<text x="1320.0" y="458.0" font-size="10.5" fill="#8A9694" font-weight="400" text-anchor="start" font-family="'JetBrains Mono', Menlo, Consolas, monospace">#A69A6A · Natur</text>
+<text x="48.0" y="500.0" font-size="10" fill="#8A9694" font-weight="700" text-anchor="start" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" letter-spacing="0.2em">LYSUR OVER ET DØGN (20. MARTS 2026, BEREGNET)</text>
+<rect x="48.0" y="556.0" width="233.6" height="34.0" fill="#080C0A"/>
+<rect x="48.0" y="590.0" width="233.6" height="26.0" fill="#142420"/>
+<rect x="281.0" y="556.0" width="42.6" height="34.0" fill="#10202A"/>
+<rect x="281.0" y="590.0" width="42.6" height="26.0" fill="#4A3B4F"/>
+<rect x="323.0" y="556.0" width="57.9" height="34.0" fill="#2C3534"/>
+<rect x="323.0" y="590.0" width="57.9" height="26.0" fill="#B87D4B"/>
+<rect x="380.3" y="556.0" width="481.9" height="34.0" fill="#3E4A48"/>
+<rect x="380.3" y="590.0" width="481.9" height="26.0" fill="#C9C3B8"/>
+<rect x="861.5" y="556.0" width="57.9" height="34.0" fill="#2C3534"/>
+<rect x="861.5" y="590.0" width="57.9" height="26.0" fill="#B87D4B"/>
+<rect x="918.8" y="556.0" width="46.4" height="34.0" fill="#10202A"/>
+<rect x="918.8" y="590.0" width="46.4" height="26.0" fill="#4A3B4F"/>
+<rect x="964.7" y="556.0" width="183.9" height="34.0" fill="#080C0A"/>
+<rect x="964.7" y="590.0" width="183.9" height="26.0" fill="#142420"/>
+<text x="1160.0" y="578.0" font-size="10.5" fill="#8A9694" font-weight="400" text-anchor="start" font-family="'JetBrains Mono', Menlo, Consolas, monospace">--sky-zenith</text>
+<text x="1160.0" y="608.0" font-size="10.5" fill="#8A9694" font-weight="400" text-anchor="start" font-family="'JetBrains Mono', Menlo, Consolas, monospace">--sky-horizon</text>
+<text x="48.0" y="636.0" font-size="10" fill="#8A9694" font-weight="400" text-anchor="middle" font-family="'JetBrains Mono', Menlo, Consolas, monospace">00</text>
+<text x="185.5" y="636.0" font-size="10" fill="#8A9694" font-weight="400" text-anchor="middle" font-family="'JetBrains Mono', Menlo, Consolas, monospace">03</text>
+<text x="323.0" y="636.0" font-size="10" fill="#8A9694" font-weight="400" text-anchor="middle" font-family="'JetBrains Mono', Menlo, Consolas, monospace">06</text>
+<text x="460.5" y="636.0" font-size="10" fill="#8A9694" font-weight="400" text-anchor="middle" font-family="'JetBrains Mono', Menlo, Consolas, monospace">09</text>
+<text x="598.0" y="636.0" font-size="10" fill="#8A9694" font-weight="400" text-anchor="middle" font-family="'JetBrains Mono', Menlo, Consolas, monospace">12</text>
+<text x="735.5" y="636.0" font-size="10" fill="#8A9694" font-weight="400" text-anchor="middle" font-family="'JetBrains Mono', Menlo, Consolas, monospace">15</text>
+<text x="873.0" y="636.0" font-size="10" fill="#8A9694" font-weight="400" text-anchor="middle" font-family="'JetBrains Mono', Menlo, Consolas, monospace">18</text>
+<text x="1010.5" y="636.0" font-size="10" fill="#8A9694" font-weight="400" text-anchor="middle" font-family="'JetBrains Mono', Menlo, Consolas, monospace">21</text>
+<text x="1148.0" y="636.0" font-size="10" fill="#8A9694" font-weight="400" text-anchor="middle" font-family="'JetBrains Mono', Menlo, Consolas, monospace">24</text>
+<line x1="281.0" y1="516.0" x2="281.0" y2="616.0" stroke="#E3DDD3" stroke-opacity="0.45" stroke-width="1"/>
+<text x="285.0" y="522.0" font-size="10" fill="#E3DDD3" font-weight="400" text-anchor="start" font-family="'JetBrains Mono', Menlo, Consolas, monospace">05:05 → Blå time</text>
+<line x1="326.8" y1="529.0" x2="326.8" y2="616.0" stroke="#E3DDD3" stroke-opacity="0.45" stroke-width="1"/>
+<text x="330.8" y="535.0" font-size="10" fill="#E3DDD3" font-weight="400" text-anchor="start" font-family="'JetBrains Mono', Menlo, Consolas, monospace">06:05 → Gylden time</text>
+<line x1="380.3" y1="542.0" x2="380.3" y2="616.0" stroke="#E3DDD3" stroke-opacity="0.45" stroke-width="1"/>
+<text x="384.3" y="548.0" font-size="10" fill="#E3DDD3" font-weight="400" text-anchor="start" font-family="'JetBrains Mono', Menlo, Consolas, monospace">07:15 → Dag</text>
+<line x1="865.4" y1="516.0" x2="865.4" y2="616.0" stroke="#E3DDD3" stroke-opacity="0.45" stroke-width="1"/>
+<text x="869.4" y="522.0" font-size="10" fill="#E3DDD3" font-weight="400" text-anchor="start" font-family="'JetBrains Mono', Menlo, Consolas, monospace">17:50 → Gylden time</text>
+<line x1="918.8" y1="529.0" x2="918.8" y2="616.0" stroke="#E3DDD3" stroke-opacity="0.45" stroke-width="1"/>
+<text x="922.8" y="535.0" font-size="10" fill="#E3DDD3" font-weight="400" text-anchor="start" font-family="'JetBrains Mono', Menlo, Consolas, monospace">19:00 → Blå time</text>
+<line x1="964.7" y1="542.0" x2="964.7" y2="616.0" stroke="#E3DDD3" stroke-opacity="0.45" stroke-width="1"/>
+<text x="968.7" y="548.0" font-size="10" fill="#E3DDD3" font-weight="400" text-anchor="start" font-family="'JetBrains Mono', Menlo, Consolas, monospace">20:00 → Nat</text>
+<text x="1290.0" y="566.0" font-size="11" fill="#E3DDD3" font-weight="400" text-anchor="start" font-family="'JetBrains Mono', Menlo, Consolas, monospace">Nat &lt; −12°</text>
+<text x="1290.0" y="586.0" font-size="11" fill="#E3DDD3" font-weight="400" text-anchor="start" font-family="'JetBrains Mono', Menlo, Consolas, monospace">Blå time −12…−4°</text>
+<text x="1290.0" y="606.0" font-size="11" fill="#E3DDD3" font-weight="400" text-anchor="start" font-family="'JetBrains Mono', Menlo, Consolas, monospace">Gylden time −4…6°</text>
+<text x="1290.0" y="626.0" font-size="11" fill="#E3DDD3" font-weight="400" text-anchor="start" font-family="'JetBrains Mono', Menlo, Consolas, monospace">Dag ≥ 6°</text>
+<text x="1520.0" y="566.0" font-size="10.5" fill="#8A9694" font-weight="400" text-anchor="start" font-family="'JetBrains Mono', Menlo, Consolas, monospace">overgang: OKLCH,</text>
+<text x="1520.0" y="584.0" font-size="10.5" fill="#8A9694" font-weight="400" text-anchor="start" font-family="'JetBrains Mono', Menlo, Consolas, monospace">smoothstep ±2°</text>
+<text x="1520.0" y="602.0" font-size="10.5" fill="#8A9694" font-weight="400" text-anchor="start" font-family="'JetBrains Mono', Menlo, Consolas, monospace">tekst/paneler</text>
+<text x="1520.0" y="620.0" font-size="10.5" fill="#8A9694" font-weight="400" text-anchor="start" font-family="'JetBrains Mono', Menlo, Consolas, monospace">påvirkes aldrig</text>
+<text x="48.0" y="690.0" font-size="10" fill="#8A9694" font-weight="700" text-anchor="start" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" letter-spacing="0.2em">TYPOGRAFI</text>
+<text x="48.0" y="754.0" font-size="64" fill="#E3DDD3" font-weight="800" text-anchor="start" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" letter-spacing="-0.02em">OPSTRØMS</text>
+<text x="48.0" y="780.0" font-size="10.5" fill="#8A9694" font-weight="400" text-anchor="start" font-family="'JetBrains Mono', Menlo, Consolas, monospace">Display · Inter 800 · versaler · clamp(2,75rem … 7rem)</text>
+<text x="48.0" y="826.0" font-size="28" fill="#C9C3B8" font-weight="400" text-anchor="start" font-family="Newsreader, Georgia, 'Times New Roman', serif" font-style="italic">Her mødes to åer, og Karup Å begynder.</text>
+<text x="48.0" y="850.0" font-size="10.5" fill="#8A9694" font-weight="400" text-anchor="start" font-family="'JetBrains Mono', Menlo, Consolas, monospace">Stemme · Newsreader 400 kursiv (anbefaling, B6)</text>
+<text x="48.0" y="888.0" font-size="16" fill="#E3DDD3" font-weight="400" text-anchor="start" font-family="Inter, 'Helvetica Neue', Arial, sans-serif">Hytten ligger ved Skygge Å, tæt på Engesvang. Brødtekst er mindst 16 px.</text>
+<text x="48.0" y="910.0" font-size="10.5" fill="#8A9694" font-weight="400" text-anchor="start" font-family="'JetBrains Mono', Menlo, Consolas, monospace">Brød · Inter 400 · 1rem/1,6</text>
+<text x="48.0" y="948.0" font-size="16" fill="#E3DDD3" font-weight="400" text-anchor="start" font-family="'JetBrains Mono', Menlo, Consolas, monospace">06:25  ·  12,2 T  ·  4,1 °C  ·  KM 0</text>
+<text x="48.0" y="970.0" font-size="10.5" fill="#8A9694" font-weight="400" text-anchor="start" font-family="'JetBrains Mono', Menlo, Consolas, monospace">Data · JetBrains Mono · tabular-nums (anbefaling, B6)</text>
+<text x="48.0" y="1006.0" font-size="11" fill="#B87D4B" font-weight="700" text-anchor="start" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" letter-spacing="0.2em">MIKROETIKET · INTER 700 · 0,2EM · COPPER</text>
+<text x="820.0" y="690.0" font-size="10" fill="#8A9694" font-weight="700" text-anchor="start" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" letter-spacing="0.2em">A-MOTIVET (HØJDE:BREDDE = --A-RATIO, UDKAST 0,9)</text>
+<polygon points="850.0,738.0 872.0,777.6 828.0,777.6" stroke="#B87D4B" stroke-width="1.5" stroke-linejoin="round" fill="none"/>
+<line x1="836.8" y1="764.9" x2="863.2" y2="764.9" stroke="#B87D4B" stroke-width="1.5"/>
+<text x="850.0" y="826.0" font-size="12" fill="#8A9694" font-weight="400" text-anchor="middle" font-family="Inter, 'Helvetica Neue', Arial, sans-serif">Mærke</text>
+<line x1="942.0" y1="760.0" x2="1022.0" y2="760.0" stroke="#2C3534" stroke-width="2"/>
+<polygon points="954.0,755.5 959.0,764.5 949.0,764.5" fill="#8A9694"/>
+<polygon points="982.0,755.5 987.0,764.5 977.0,764.5" fill="#B87D4B"/>
+<polygon points="1010.0,755.5 1015.0,764.5 1005.0,764.5" fill="#8A9694"/>
+<text x="982.0" y="826.0" font-size="12" fill="#8A9694" font-weight="400" text-anchor="middle" font-family="Inter, 'Helvetica Neue', Arial, sans-serif">Rygradsnode</text>
+<rect x="1074.0" y="730.0" width="80.0" height="60.0" fill="none" stroke="#E3DDD3" stroke-opacity="0.3" stroke-dasharray="3 3"/>
+<polygon points="1114.0,730.0 1147.0,790.0 1081.0,790.0" fill="#2C3534" stroke="#B87D4B"/>
+<text x="1114.0" y="826.0" font-size="12" fill="#8A9694" font-weight="400" text-anchor="middle" font-family="Inter, 'Helvetica Neue', Arial, sans-serif">Maske TA</text>
+<polygon points="1232.0,730.0 1260.0,730.0 1286.0,790.0 1206.0,790.0" fill="#2C3534" stroke="#B87D4B"/>
+<text x="1246.0" y="826.0" font-size="12" fill="#8A9694" font-weight="400" text-anchor="middle" font-family="Inter, 'Helvetica Neue', Arial, sans-serif">Billedindgang</text>
+<line x1="1328.0" y1="760.0" x2="1428.0" y2="760.0" stroke="#E3DDD3" stroke-opacity="0.2" stroke-width="1"/>
+<polygon points="1378.0,754.5 1383.0,763.5 1373.0,763.5" fill="#0F1612" stroke="#E3DDD3" stroke-opacity="0.6"/>
+<text x="1378.0" y="826.0" font-size="12" fill="#8A9694" font-weight="400" text-anchor="middle" font-family="Inter, 'Helvetica Neue', Arial, sans-serif">Opdeler</text>
+<polygon points="1510.0,734.8 1538.0,785.2 1482.0,785.2" stroke="#B87D4B" stroke-width="2" stroke-dasharray="70 200" fill="none"/>
+<polygon points="1510.0,734.8 1538.0,785.2 1482.0,785.2" stroke="#E3DDD3" stroke-opacity="0.12" fill="none"/>
+<text x="1510.0" y="826.0" font-size="12" fill="#8A9694" font-weight="400" text-anchor="middle" font-family="Inter, 'Helvetica Neue', Arial, sans-serif">Indlæsning</text>
+<rect x="1618.0" y="736.0" width="48.0" height="48.0" rx="8" fill="#0F1612" stroke="#E3DDD3" stroke-opacity="0.2"/>
+<polygon points="1642.0,746.0 1657.0,773.0 1627.0,773.0" stroke="#B87D4B" stroke-width="1.5" stroke-linejoin="round" fill="none"/>
+<line x1="1633.0" y1="764.4" x2="1651.0" y2="764.4" stroke="#B87D4B" stroke-width="1.5"/>
+<text x="1642.0" y="826.0" font-size="12" fill="#8A9694" font-weight="400" text-anchor="middle" font-family="Inter, 'Helvetica Neue', Arial, sans-serif">Favicon</text>
+<text x="820.0" y="880.0" font-size="10" fill="#8A9694" font-weight="700" text-anchor="start" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" letter-spacing="0.2em">BEVÆGELSE</text>
+<rect x="820.0" y="900.0" width="150.0" height="150.0" fill="none" stroke="#E3DDD3" stroke-opacity="0.12"/>
+<line x1="820.0" y1="1050.0" x2="970.0" y2="900.0" stroke="#E3DDD3" stroke-opacity="0.1" stroke-dasharray="3 3" stroke-width="1"/>
+<path d="M820.0,1050.0 L821.6,1042.6 L823.3,1035.5 L824.9,1028.6 L826.5,1022.0 L828.1,1015.5 L829.6,1009.4 L831.2,1003.4 L832.8,997.6 L834.3,992.1 L835.9,986.8 L837.5,981.7 L839.1,976.8 L840.6,972.1 L842.2,967.6 L843.9,963.3 L845.5,959.2 L847.1,955.2 L848.8,951.5 L850.5,947.9 L852.2,944.4 L854.0,941.2 L855.7,938.1 L857.6,935.2 L859.4,932.4 L861.3,929.8 L863.2,927.3 L865.2,925.0 L867.2,922.8 L869.3,920.7 L871.4,918.8 L873.5,916.9 L875.8,915.2 L878.0,913.7 L880.4,912.2 L882.8,910.9 L885.2,909.6 L887.8,908.4 L890.4,907.4 L893.0,906.4 L895.8,905.6 L898.6,904.8 L901.5,904.0 L904.5,903.4 L907.6,902.8 L910.7,902.3 L913.9,901.9 L917.3,901.5 L920.7,901.2 L924.2,900.9 L927.8,900.7 L931.6,900.5 L935.4,900.4 L939.3,900.2 L943.4,900.1 L947.5,900.1 L951.8,900.0 L956.2,900.0 L960.6,900.0 L965.3,900.0 L970.0,900.0" stroke="#B87D4B" stroke-width="2.2" fill="none"/>
+<text x="820.0" y="1072.0" font-size="12.5" fill="#E3DDD3" font-weight="700" text-anchor="start" font-family="Inter, 'Helvetica Neue', Arial, sans-serif">--ease-strom</text>
+<text x="820.0" y="1090.0" font-size="10" fill="#8A9694" font-weight="400" text-anchor="start" font-family="'JetBrains Mono', Menlo, Consolas, monospace">cubic-bezier(0.22, 1, 0.36, 1)</text>
+<rect x="1040.0" y="900.0" width="150.0" height="150.0" fill="none" stroke="#E3DDD3" stroke-opacity="0.12"/>
+<line x1="1040.0" y1="1050.0" x2="1190.0" y2="900.0" stroke="#E3DDD3" stroke-opacity="0.1" stroke-dasharray="3 3" stroke-width="1"/>
+<path d="M1040.0,1050.0 L1044.8,1049.9 L1049.3,1049.5 L1053.6,1048.9 L1057.7,1048.1 L1061.6,1047.0 L1065.3,1045.8 L1068.8,1044.4 L1072.1,1042.7 L1075.2,1040.9 L1078.2,1038.9 L1081.0,1036.7 L1083.7,1034.4 L1086.2,1031.9 L1088.6,1029.3 L1090.9,1026.6 L1093.0,1023.7 L1095.0,1020.7 L1097.0,1017.6 L1098.8,1014.4 L1100.6,1011.1 L1102.2,1007.7 L1103.8,1004.3 L1105.4,1000.8 L1106.8,997.2 L1108.3,993.6 L1109.7,989.9 L1111.0,986.2 L1112.4,982.5 L1113.7,978.7 L1115.0,975.0 L1116.3,971.3 L1117.6,967.5 L1119.0,963.8 L1120.3,960.1 L1121.7,956.4 L1123.2,952.8 L1124.6,949.2 L1126.2,945.7 L1127.8,942.3 L1129.4,938.9 L1131.2,935.6 L1133.0,932.4 L1135.0,929.3 L1137.0,926.3 L1139.1,923.4 L1141.4,920.7 L1143.8,918.1 L1146.3,915.6 L1149.0,913.3 L1151.8,911.1 L1154.8,909.1 L1157.9,907.3 L1161.2,905.6 L1164.7,904.2 L1168.4,903.0 L1172.3,901.9 L1176.4,901.1 L1180.7,900.5 L1185.2,900.1 L1190.0,900.0" stroke="#B87D4B" stroke-width="2.2" fill="none"/>
+<text x="1040.0" y="1072.0" font-size="12.5" fill="#E3DDD3" font-weight="700" text-anchor="start" font-family="Inter, 'Helvetica Neue', Arial, sans-serif">--ease-tidevand</text>
+<text x="1040.0" y="1090.0" font-size="10" fill="#8A9694" font-weight="400" text-anchor="start" font-family="'JetBrains Mono', Menlo, Consolas, monospace">cubic-bezier(0.65, 0, 0.35, 1)</text>
+<text x="1290.0" y="920.0" font-size="11" fill="#E3DDD3" font-weight="400" text-anchor="start" font-family="'JetBrains Mono', Menlo, Consolas, monospace">--dur-1</text>
+<rect x="1360.0" y="910.0" width="16.5" height="10.0" fill="#B87D4B" fill-opacity="0.7"/>
+<text x="1386.5" y="920.0" font-size="10" fill="#8A9694" font-weight="400" text-anchor="start" font-family="'JetBrains Mono', Menlo, Consolas, monospace">120 ms · hover, fokus</text>
+<text x="1290.0" y="950.0" font-size="11" fill="#E3DDD3" font-weight="400" text-anchor="start" font-family="'JetBrains Mono', Menlo, Consolas, monospace">--dur-2</text>
+<rect x="1360.0" y="940.0" width="33.0" height="10.0" fill="#B87D4B" fill-opacity="0.7"/>
+<text x="1403.0" y="950.0" font-size="10" fill="#8A9694" font-weight="400" text-anchor="start" font-family="'JetBrains Mono', Menlo, Consolas, monospace">240 ms · knapper, chips</text>
+<text x="1290.0" y="980.0" font-size="11" fill="#E3DDD3" font-weight="400" text-anchor="start" font-family="'JetBrains Mono', Menlo, Consolas, monospace">--dur-3</text>
+<rect x="1360.0" y="970.0" width="66.0" height="10.0" fill="#B87D4B" fill-opacity="0.7"/>
+<text x="1436.0" y="980.0" font-size="10" fill="#8A9694" font-weight="400" text-anchor="start" font-family="'JetBrains Mono', Menlo, Consolas, monospace">480 ms · paneler</text>
+<text x="1290.0" y="1010.0" font-size="11" fill="#E3DDD3" font-weight="400" text-anchor="start" font-family="'JetBrains Mono', Menlo, Consolas, monospace">--dur-4</text>
+<rect x="1360.0" y="1000.0" width="123.8" height="10.0" fill="#B87D4B" fill-opacity="0.7"/>
+<text x="1493.8" y="1010.0" font-size="10" fill="#8A9694" font-weight="400" text-anchor="start" font-family="'JetBrains Mono', Menlo, Consolas, monospace">900 ms · scener</text>
+<text x="1290.0" y="1040.0" font-size="11" fill="#E3DDD3" font-weight="400" text-anchor="start" font-family="'JetBrains Mono', Menlo, Consolas, monospace">--dur-5</text>
+<rect x="1360.0" y="1030.0" width="220.0" height="10.0" fill="#B87D4B" fill-opacity="0.7"/>
+<text x="1590.0" y="1040.0" font-size="10" fill="#8A9694" font-weight="400" text-anchor="start" font-family="'JetBrains Mono', Menlo, Consolas, monospace">1600 ms · Lysur-skift</text>
+<text x="1290.0" y="1080.0" font-size="10.5" fill="#8A9694" font-weight="400" text-anchor="start" font-family="'JetBrains Mono', Menlo, Consolas, monospace">reduceret bevægelse: ingen scrub, parallakse eller kameradrift;</text>
+<text x="1290.0" y="1098.0" font-size="10.5" fill="#8A9694" font-weight="400" text-anchor="start" font-family="'JetBrains Mono', Menlo, Consolas, monospace">krydsfade ≤ 200 ms. Højst én dominerende bevægelse ad gangen.</text>
+<text x="48.0" y="1110.0" font-size="10" fill="#8A9694" font-weight="700" text-anchor="start" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" letter-spacing="0.2em">AFSTAND (BASIS 8 PX) OG GITTER</text>
+<rect x="48.0" y="1215.2" width="5.6" height="5.6" fill="#1B3B36" stroke="#A7B6C2" stroke-opacity="0.4"/>
+<text x="48.0" y="1250.0" font-size="10" fill="#8A9694" font-weight="400" text-anchor="start" font-family="'JetBrains Mono', Menlo, Consolas, monospace">4</text>
+<rect x="84.0" y="1213.6" width="7.2" height="7.2" fill="#1B3B36" stroke="#A7B6C2" stroke-opacity="0.4"/>
+<text x="84.0" y="1250.0" font-size="10" fill="#8A9694" font-weight="400" text-anchor="start" font-family="'JetBrains Mono', Menlo, Consolas, monospace">8</text>
+<rect x="120.0" y="1212.0" width="8.8" height="8.8" fill="#1B3B36" stroke="#A7B6C2" stroke-opacity="0.4"/>
+<text x="120.0" y="1250.0" font-size="10" fill="#8A9694" font-weight="400" text-anchor="start" font-family="'JetBrains Mono', Menlo, Consolas, monospace">12</text>
+<rect x="156.0" y="1210.4" width="10.4" height="10.4" fill="#1B3B36" stroke="#A7B6C2" stroke-opacity="0.4"/>
+<text x="156.0" y="1250.0" font-size="10" fill="#8A9694" font-weight="400" text-anchor="start" font-family="'JetBrains Mono', Menlo, Consolas, monospace">16</text>
+<rect x="192.0" y="1207.2" width="13.6" height="13.6" fill="#1B3B36" stroke="#A7B6C2" stroke-opacity="0.4"/>
+<text x="192.0" y="1250.0" font-size="10" fill="#8A9694" font-weight="400" text-anchor="start" font-family="'JetBrains Mono', Menlo, Consolas, monospace">24</text>
+<rect x="228.0" y="1204.0" width="16.8" height="16.8" fill="#1B3B36" stroke="#A7B6C2" stroke-opacity="0.4"/>
+<text x="228.0" y="1250.0" font-size="10" fill="#8A9694" font-weight="400" text-anchor="start" font-family="'JetBrains Mono', Menlo, Consolas, monospace">32</text>
+<rect x="264.0" y="1197.6" width="23.2" height="23.2" fill="#1B3B36" stroke="#A7B6C2" stroke-opacity="0.4"/>
+<text x="264.0" y="1250.0" font-size="10" fill="#8A9694" font-weight="400" text-anchor="start" font-family="'JetBrains Mono', Menlo, Consolas, monospace">48</text>
+<rect x="301.2" y="1191.2" width="29.6" height="29.6" fill="#1B3B36" stroke="#A7B6C2" stroke-opacity="0.4"/>
+<text x="301.2" y="1250.0" font-size="10" fill="#8A9694" font-weight="400" text-anchor="start" font-family="'JetBrains Mono', Menlo, Consolas, monospace">64</text>
+<rect x="344.8" y="1178.4" width="42.4" height="42.4" fill="#1B3B36" stroke="#A7B6C2" stroke-opacity="0.4"/>
+<text x="344.8" y="1250.0" font-size="10" fill="#8A9694" font-weight="400" text-anchor="start" font-family="'JetBrains Mono', Menlo, Consolas, monospace">96</text>
+<rect x="401.2" y="1165.6" width="55.2" height="55.2" fill="#1B3B36" stroke="#A7B6C2" stroke-opacity="0.4"/>
+<text x="401.2" y="1250.0" font-size="10" fill="#8A9694" font-weight="400" text-anchor="start" font-family="'JetBrains Mono', Menlo, Consolas, monospace">128</text>
+<rect x="470.4" y="1140.0" width="80.8" height="80.8" fill="#1B3B36" stroke="#A7B6C2" stroke-opacity="0.4"/>
+<text x="470.4" y="1250.0" font-size="10" fill="#8A9694" font-weight="400" text-anchor="start" font-family="'JetBrains Mono', Menlo, Consolas, monospace">192</text>
+<text x="48.0" y="1276.0" font-size="10.5" fill="#8A9694" font-weight="400" text-anchor="start" font-family="'JetBrains Mono', Menlo, Consolas, monospace">12 kolonner · max-w-7xl + bred 1440 px til scener · gutter 24/16 px · h-svh i fastlåste scener</text>
+<text x="820.0" y="1130.0" font-size="10" fill="#8A9694" font-weight="700" text-anchor="start" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" letter-spacing="0.2em">IKONER · 24 PX GITTER · 1,5 PX STREG · CURRENTCOLOR</text>
+<rect x="820.0" y="1154.0" width="40.0" height="40.0" rx="4" fill="#1A1E1C" stroke="#E3DDD3" stroke-opacity="0.08"/>
+<path d="M830,1174 C835,1167 844,1167 848,1174 C844,1181 835,1181 830,1174 Z M848,1174 L851,1170 L851,1178 Z" stroke="#E3DDD3" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<circle cx="835.0" cy="1173.0" r="0.9" fill="#E3DDD3"/>
+<text x="870.0" y="1179.0" font-size="10.5" fill="#8A9694" font-weight="400" text-anchor="start" font-family="'JetBrains Mono', Menlo, Consolas, monospace">fisk</text>
+<rect x="950.0" y="1154.0" width="40.0" height="40.0" rx="4" fill="#1A1E1C" stroke="#E3DDD3" stroke-opacity="0.08"/>
+<polygon points="970.0,1164.0 980.0,1183.0 960.0,1183.0" stroke="#E3DDD3" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<line x1="964.0" y1="1177.0" x2="976.0" y2="1177.0" stroke="#E3DDD3" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<text x="1000.0" y="1179.0" font-size="10.5" fill="#8A9694" font-weight="400" text-anchor="start" font-family="'JetBrains Mono', Menlo, Consolas, monospace">hytte</text>
+<rect x="1080.0" y="1154.0" width="40.0" height="40.0" rx="4" fill="#1A1E1C" stroke="#E3DDD3" stroke-opacity="0.08"/>
+<line x1="1092.0" y1="1182.0" x2="1092.0" y2="1178.0" stroke="#E3DDD3" stroke-width="2.2" stroke-linecap="round" stroke-opacity="1"/>
+<line x1="1097.0" y1="1182.0" x2="1097.0" y2="1174.0" stroke="#E3DDD3" stroke-width="2.2" stroke-linecap="round" stroke-opacity="1"/>
+<line x1="1102.0" y1="1182.0" x2="1102.0" y2="1170.0" stroke="#E3DDD3" stroke-width="2.2" stroke-linecap="round" stroke-opacity="0.3"/>
+<line x1="1107.0" y1="1182.0" x2="1107.0" y2="1166.0" stroke="#E3DDD3" stroke-width="2.2" stroke-linecap="round" stroke-opacity="0.3"/>
+<text x="1130.0" y="1179.0" font-size="10.5" fill="#8A9694" font-weight="400" text-anchor="start" font-family="'JetBrains Mono', Menlo, Consolas, monospace">signal</text>
+<rect x="1210.0" y="1154.0" width="40.0" height="40.0" rx="4" fill="#1A1E1C" stroke="#E3DDD3" stroke-opacity="0.08"/>
+<path d="M1226.9,1179.4 A4.0,4.0 0 0 1 1233.1,1179.4" stroke="#E3DDD3" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M1223.1,1176.2 A9.0,9.0 0 0 1 1236.9,1176.2" stroke="#E3DDD3" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M1219.3,1173.0 A14.0,14.0 0 0 1 1240.7,1173.0" stroke="#E3DDD3" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<line x1="1221.0" y1="1165.0" x2="1239.0" y2="1183.0" stroke="#E3DDD3" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<text x="1260.0" y="1179.0" font-size="10.5" fill="#8A9694" font-weight="400" text-anchor="start" font-family="'JetBrains Mono', Menlo, Consolas, monospace">wifi-fra</text>
+<rect x="1340.0" y="1154.0" width="40.0" height="40.0" rx="4" fill="#1A1E1C" stroke="#E3DDD3" stroke-opacity="0.08"/>
+<path d="M1360,1164 C1360,1164 1368,1174 1368,1177 A8,8 0 0 1 1352,1177 C1352,1174 1360,1164 1360,1164 Z" stroke="#E3DDD3" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<text x="1390.0" y="1179.0" font-size="10.5" fill="#8A9694" font-weight="400" text-anchor="start" font-family="'JetBrains Mono', Menlo, Consolas, monospace">dråbe</text>
+<rect x="1470.0" y="1154.0" width="40.0" height="40.0" rx="4" fill="#1A1E1C" stroke="#E3DDD3" stroke-opacity="0.08"/>
+<circle cx="1490.0" cy="1174.0" r="4.5" stroke="#E3DDD3" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<line x1="1490.0" y1="1166.5" x2="1490.0" y2="1163.5" stroke="#E3DDD3" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<line x1="1495.3" y1="1168.7" x2="1497.4" y2="1166.6" stroke="#E3DDD3" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<line x1="1497.5" y1="1174.0" x2="1500.5" y2="1174.0" stroke="#E3DDD3" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<line x1="1495.3" y1="1179.3" x2="1497.4" y2="1181.4" stroke="#E3DDD3" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<line x1="1490.0" y1="1181.5" x2="1490.0" y2="1184.5" stroke="#E3DDD3" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<line x1="1484.7" y1="1179.3" x2="1482.6" y2="1181.4" stroke="#E3DDD3" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<line x1="1482.5" y1="1174.0" x2="1479.5" y2="1174.0" stroke="#E3DDD3" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<line x1="1484.7" y1="1168.7" x2="1482.6" y2="1166.6" stroke="#E3DDD3" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<text x="1520.0" y="1179.0" font-size="10.5" fill="#8A9694" font-weight="400" text-anchor="start" font-family="'JetBrains Mono', Menlo, Consolas, monospace">sol</text>
+<rect x="1600.0" y="1154.0" width="40.0" height="40.0" rx="4" fill="#1A1E1C" stroke="#E3DDD3" stroke-opacity="0.08"/>
+<path d="M1623,1165 A9,9 0 1 0 1629,1178 A7,7 0 0 1 1623,1165 Z" stroke="#E3DDD3" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<text x="1650.0" y="1179.0" font-size="10.5" fill="#8A9694" font-weight="400" text-anchor="start" font-family="'JetBrains Mono', Menlo, Consolas, monospace">måne</text>
+<rect x="820.0" y="1234.0" width="40.0" height="40.0" rx="4" fill="#1A1E1C" stroke="#E3DDD3" stroke-opacity="0.08"/>
+<path d="M838,1257 L838,1246 A2,2 0 0 1 842,1246 L842,1257 A4,4 0 1 1 838,1257 Z" stroke="#E3DDD3" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<text x="870.0" y="1259.0" font-size="10.5" fill="#8A9694" font-weight="400" text-anchor="start" font-family="'JetBrains Mono', Menlo, Consolas, monospace">termometer</text>
+<rect x="950.0" y="1234.0" width="40.0" height="40.0" rx="4" fill="#1A1E1C" stroke="#E3DDD3" stroke-opacity="0.08"/>
+<path d="M960,1251 L973,1251 A3,3 0 1 0 970,1248 M960,1256 L977,1256 A3,3 0 1 1 974,1259" stroke="#E3DDD3" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<text x="1000.0" y="1259.0" font-size="10.5" fill="#8A9694" font-weight="400" text-anchor="start" font-family="'JetBrains Mono', Menlo, Consolas, monospace">vind</text>
+<rect x="1080.0" y="1234.0" width="40.0" height="40.0" rx="4" fill="#1A1E1C" stroke="#E3DDD3" stroke-opacity="0.08"/>
+<path d="M1090,1261 L1090,1248 M1090,1256 L1110,1256 L1110,1261 M1090,1253 L1097,1253 L1097,1256" stroke="#E3DDD3" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<text x="1130.0" y="1259.0" font-size="10.5" fill="#8A9694" font-weight="400" text-anchor="start" font-family="'JetBrains Mono', Menlo, Consolas, monospace">seng</text>
+<rect x="1210.0" y="1234.0" width="40.0" height="40.0" rx="4" fill="#1A1E1C" stroke="#E3DDD3" stroke-opacity="0.08"/>
+<rect x="1223.0" y="1250.0" width="14.0" height="13.0" rx="1.5" stroke="#E3DDD3" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<line x1="1230.0" y1="1250.0" x2="1230.0" y2="1244.0" stroke="#E3DDD3" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M1228,1260 C1227,1257 1230,1255 1230,1254 C1231,1256 1233,1257 1232,1260 Z" stroke="#E3DDD3" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<text x="1260.0" y="1259.0" font-size="10.5" fill="#8A9694" font-weight="400" text-anchor="start" font-family="'JetBrains Mono', Menlo, Consolas, monospace">brændeovn</text>
+<rect x="1340.0" y="1234.0" width="40.0" height="40.0" rx="4" fill="#1A1E1C" stroke="#E3DDD3" stroke-opacity="0.08"/>
+<path d="M1350,1258 L1350,1254 L1354,1249 L1365,1249 L1369,1254 L1370,1258 Z" stroke="#E3DDD3" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<circle cx="1355.0" cy="1259.0" r="2.0" stroke="#E3DDD3" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<circle cx="1365.0" cy="1259.0" r="2.0" stroke="#E3DDD3" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<text x="1390.0" y="1259.0" font-size="10.5" fill="#8A9694" font-weight="400" text-anchor="start" font-family="'JetBrains Mono', Menlo, Consolas, monospace">bil</text>
+<rect x="1470.0" y="1234.0" width="40.0" height="40.0" rx="4" fill="#1A1E1C" stroke="#E3DDD3" stroke-opacity="0.08"/>
+<rect x="1483.0" y="1253.0" width="14.0" height="10.0" rx="1.5" stroke="#E3DDD3" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M1486,1253 L1486,1250 A4,4 0 0 1 1494,1250 L1494,1253" stroke="#E3DDD3" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<text x="1520.0" y="1259.0" font-size="10.5" fill="#8A9694" font-weight="400" text-anchor="start" font-family="'JetBrains Mono', Menlo, Consolas, monospace">lås</text>
+<rect x="1600.0" y="1234.0" width="40.0" height="40.0" rx="4" fill="#1A1E1C" stroke="#E3DDD3" stroke-opacity="0.08"/>
+<path d="M1610,1254 C1614,1247 1626,1247 1630,1254 C1626,1261 1614,1261 1610,1254 Z" stroke="#E3DDD3" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<circle cx="1620.0" cy="1254.0" r="3.0" stroke="#E3DDD3" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<line x1="1612.0" y1="1245.0" x2="1628.0" y2="1263.0" stroke="#E3DDD3" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<text x="1650.0" y="1259.0" font-size="10.5" fill="#8A9694" font-weight="400" text-anchor="start" font-family="'JetBrains Mono', Menlo, Consolas, monospace">øje-fra</text>
+<line x1="48.0" y1="1380.0" x2="1752.0" y2="1380.0" stroke="#E3DDD3" stroke-opacity="0.1" stroke-width="1"/>
+<text x="48.0" y="1402.0" font-size="11" fill="#8A9694" font-weight="400" text-anchor="start" font-family="'JetBrains Mono', Menlo, Consolas, monospace">Kontrastkrav: brødtekst ≥ 4,5:1, stor tekst ≥ 3:1. Tokens og regler: 02-designsystem.md. Skrifter er anbefalinger (B6).</text>
+<text x="1752.0" y="1402.0" font-size="11" fill="#8A9694" font-weight="400" text-anchor="end" font-family="'JetBrains Mono', Menlo, Consolas, monospace">docs/experience · plan, ikke kode · 2026-12-14</text></svg>

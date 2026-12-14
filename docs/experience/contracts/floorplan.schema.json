@@ -1,0 +1,52 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "floorplan.schema.json",
+  "title": "content/floorplan.json – hyttens rum (K3)",
+  "type": "object",
+  "required": ["version", "units", "envelope", "rooms", "verifiedFact"],
+  "additionalProperties": false,
+  "properties": {
+    "version": { "const": 1 },
+    "units": { "const": "m" },
+    "verifiedFact": { "type": "string", "pattern": "^F-[0-9]{3}$", "description": "Faktum, der bekræfter planen (ejer)" },
+    "envelope": {
+      "description": "A-hyttens ydre: grundflade og gavl",
+      "type": "object",
+      "required": ["lengthM", "widthM", "ridgeHeightM"],
+      "properties": {
+        "lengthM": { "type": "number", "exclusiveMinimum": 0 },
+        "widthM": { "type": "number", "exclusiveMinimum": 0 },
+        "ridgeHeightM": { "type": "number", "exclusiveMinimum": 0 },
+        "kneeWallM": { "type": "number", "minimum": 0 },
+        "orientationDeg": { "type": "number", "minimum": 0, "maximum": 360, "description": "Kippens retning fra nord" }
+      }
+    },
+    "rooms": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["id", "kind", "nameKey", "polygon"],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "type": "string" },
+          "kind": { "enum": ["living", "kitchen", "bedroom", "bathroom", "hall", "terrace", "loft", "other"] },
+          "nameKey": { "type": "string" },
+          "level": { "type": "integer", "minimum": 0, "maximum": 1 },
+          "polygon": {
+            "description": "Fladt array [x0, y0, x1, y1, …] i meter, origo i hyttens sydvestlige hjørne",
+            "type": "array",
+            "items": { "type": "number" },
+            "minItems": 6
+          },
+          "beds": { "type": "integer", "minimum": 0 },
+          "features": {
+            "type": "array",
+            "items": { "enum": ["wood-stove", "dining", "sofa", "tv", "shower", "washer", "dryer", "toilet", "hob", "oven", "fridge", "grill", "window-a"] }
+          },
+          "photos": { "type": "array", "items": { "type": "string", "pattern": "^assets/images/gallery/" } }
+        }
+      }
+    }
+  }
+}
