@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | Foreslået (2026-12-14) |
+| **Status** | Accepteret (2026-12-14, af ejeren, beslutning B2) |
 | **Dato** | 2026-12-14 |
 | **Beslutter** | Ejeren (ambitionsniveau, indhold, drift) og vedligeholderen (teknik) |
 | **Berører** | `index.html`, `assets/`, nye `src/`, `content/`, `pipeline/`, `scripts/build-site.sh`, `scripts/verify-site.sh`, `.github/workflows/static.yml`, `tests/`, `.github/copilot-instructions.md`, `.github/instructions/frontend.instructions.md` |
@@ -70,8 +70,8 @@ Alle faktuelle påstande ligger i `content/facts.yaml` med status og kilde. Prod
 side bruger et ikke-verificeret faktum.
 
 ### 3.8 Ambitionsniveau
-Accept af denne ADR godkender N0 og N1. N2 og N3 kræver hver ejerens udtrykkelige "ja" (beslutning B1 i
-`docs/experience/08-beslutninger-og-risici.md`), fordi de har egne omkostninger (geodata-adgang, planlagte
+Accept af denne ADR godkender N0 og N1. Ejeren har den 2026-12-14 godkendt N0 og N1 som første leverance (B1 i
+`docs/experience/08-beslutninger-og-risici.md`). N2 og N3 kræver hver ejerens udtrykkelige "ja", fordi de har egne omkostninger (geodata-adgang, planlagte
 builds, ejerens optagelser).
 
 ## 4. Konsekvenser

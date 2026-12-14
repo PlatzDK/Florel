@@ -1,6 +1,6 @@
 # 03 · Arkitektur
 
-Besluttes i [ADR 0002](../adr/0002-oplevelsesplatform.md) (Foreslået). Dette dokument er den tekniske
+Besluttes i [ADR 0002](../adr/0002-oplevelsesplatform.md) (Accepteret 2026-12-14). Dette dokument er den tekniske
 specifikation, som arbejdspakkerne bygger efter.
 
 ## 1. Rammer, der ikke ændres

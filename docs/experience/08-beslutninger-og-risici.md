@@ -5,6 +5,9 @@
 Ingen arbejdspakke ud over Bølge 0's forberedende del starter, før B1 og B2 er truffet. Hver beslutning har
 en anbefaling, så ejeren kan svare "som anbefalet".
 
+**Besluttet 2026-12-14 som anbefalet:** B1 (N0 og N1 nu, N2 når N1 er i drift, N3 senere) og B2 (ADR 0002 accepteret).
+B3–B10 er stadig åbne.
+
 | # | Beslutning | Muligheder | Anbefaling | Blokerer |
 |---|---|---|---|---|
 | **B1** | Ambitionsniveau | N0 · N0+N1 · op til N2 · op til N3 | **N0+N1 nu, N2 når N1 er i drift, N3 senere** | Alt |
