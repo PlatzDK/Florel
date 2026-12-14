@@ -6,8 +6,9 @@ credentials eller beslutninger, som kun ejeren har. Bookingformularen bør ikke 
 punkter under **A** og **B** er løst.
 
 Status pr. PR #64 (bookingflow 3.0, [ADR 0001](adr/0001-bookingflow.md)): intet af nedenstående er udført
-eller verificeret i produktion. Den tidligere API-host er nedlagt, så sitet viser formularen som
-midlertidigt lukket, indtil punkt A er gennemført.
+eller verificeret i produktion. Sitet fra `main` peger ikke længere på den tidligere API-host og viser
+formularen som midlertidigt lukket, indtil punkt A er gennemført. Den tidligere hosting kører dog stadig
+(se **C**) og skal lukkes i den rækkefølge, der står dér.
 
 ## A. Drift af booking-API'et (teknisk blokerende)
 
@@ -52,6 +53,35 @@ midlertidigt lukket, indtil punkt A er gennemført.
    værdi som `API_BASE_URL`) under *Settings → Secrets and variables → Actions → Variables*, og kør
    Pages-workflowet. Gør gerne CI-jobbene i `.github/workflows/ci.yml` til påkrævede checks for `main`
    under *Settings → Branches*.
+
+## C. Nedlukning af den tidligere hosting (Vercel og Render)
+
+Konfigurationen er fjernet fra repoet (PR #62), men tjenesterne og deres GitHub-apps er ikke koblet fra.
+Observeret 14.12.2026:
+
+- `https://florel.vercel.app` (repoets *Website* under *About*) svarer og serverer en ældre build fra
+  før PR #64. Dens formular sender til `https://florel.onrender.com`. Vercel bygger stadig hver push, men
+  nye builds fejler, fordi `vercel.json` er fjernet; den gamle build bliver derfor stående.
+- `https://florel.onrender.com/health` svarer `{"status":"ok"}` fra en API-version før PR #50 (headeren
+  `x-powered-by: Express` sendes; det gør den nuværende kode ikke). Render forsøger at deploye `main`,
+  men det fejler, fordi de nye miljøvariabler mangler; den sidste fungerende version kører videre.
+- GitHub Pages (`https://platzdk.github.io/Florel/`) svarer 404, fordi punkt A9 ikke er gjort.
+
+Om den gamle formular stadig modtager rigtige forespørgsler, kan kun ses i Render-loggen og i den
+indbakke, den gamle version sendte til. Luk i denne rækkefølge, så ingen side peger på en adresse, der
+er frigivet (en slettet `*.onrender.com`-adresse kan registreres af andre):
+
+1. **Gem data fra Render.** Har den gamle version gemt forespørgsler i `bookings.json` på hosten, så tag
+   en kopi nu (se A5). Besvar åbne forespørgsler fra den gamle indbakke.
+2. **Gør Pages live** (A9) og bekræft, at `https://platzdk.github.io/Florel/` viser sitet.
+3. **Ret repoets *Website*** under *About* fra `florel.vercel.app` til Pages-adressen.
+4. **Luk Vercel**: slet projektet `florel` i Vercel (så `florel.vercel.app` holder op med at vise den gamle
+   formular), og fjern Vercel-appen under *Settings → GitHub Apps* på kontoen, hvis den ikke bruges andre
+   steder. Det stopper også fejlede preview-mails og preview-kommentarer på PR'er.
+5. **Luk Render**: slet servicen (ikke kun auto-deploy), når 1 og 4 er gjort, og fjern Render-appen på
+   samme måde. Det stopper "deploy failed"-mails.
+6. **Kontrollér**: `git grep -n "onrender\|vercel"` i repoet finder kun historik (ADR og testen, der
+   sikrer, at adresserne ikke vender tilbage), og ingen af de gamle adresser svarer med sitet.
 
 ## B. Privatliv og ansvar (lanceringsblokerende)
 
