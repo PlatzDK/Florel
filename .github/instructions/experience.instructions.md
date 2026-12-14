@@ -5,7 +5,9 @@ applyTo: "src/**,content/**,pipeline/**,docs/experience/**"
 # Experience ("Opstrøms") instructions — Skovkrogen 37
 
 The visual experience is planned in `docs/experience/` and decided in `docs/adr/0002-oplevelsesplatform.md`
-(status: proposed — until it is accepted, only planning documents may change). Work is split into work
+(accepted by the owner as B2 together with B1: N0 and N1 now; N2 and N3 each need the owner's explicit yes).
+The build platform from WP-01 is in place: Vite, `src/main.js`, `src/core/`, `src/chapters/<id>/chapter.html`
+included from `index.html`, and `src/legacy/` for the scripts that later packages rewrite. Work is split into work
 packages (`docs/experience/work-packages/WP-xx-*.md`); an agent takes exactly one.
 
 Read before changing anything here: the work package, `docs/experience/07-agent-playbook.md`,
@@ -24,7 +26,7 @@ Read before changing anything here: the work package, `docs/experience/07-agent-
 6. Every new string in DA, EN and DE; numbers and dates formatted with `Intl` for the page language.
 7. Accessibility first: a text equivalent for every visualisation, keyboard access for every interaction,
    `prefers-reduced-motion` respected, no scroll-jacking, smooth-scroll or scroll-snap.
-8. Touch only the files listed under "Filer" in your work package. Shared files (`src/core/*`, `vite.config.js`,
+8. Touch only the files listed under "Filer" in your work package. Shared files (`src/core/*`, `vite.config.mjs`,
    `scripts/*.sh`, tokens) change only in a separate `platform` PR.
 9. Budgets in `docs/experience/03-arkitektur.md` §7 are requirements; report, do not raise them.
 10. Never skip or weaken tests to get green. New dependencies only from the list in `03-arkitektur.md` §8.

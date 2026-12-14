@@ -1,16 +1,16 @@
 ---
-applyTo: "index.html,assets/**"
+applyTo: "index.html,assets/**,src/**"
 ---
 
 # Frontend instructions — Skovkrogen 37
 
 ## Styling
 
-- Use **TailwindCSS utility classes** exclusively. Tailwind CSS 4 is built locally (`npm run build:css`) from
-  `assets/css/tailwind.input.css` into `assets/css/tailwind.css` (git-ignored). There is no `tailwind.config.js`:
+- Use **TailwindCSS utility classes** exclusively. Tailwind CSS 4 is built by Vite (`@tailwindcss/vite`) from
+  `assets/css/tailwind.input.css`, which `index.html` links directly. There is no `tailwind.config.js`:
   the theme is the `@theme` block in `tailwind.input.css`. Never load Tailwind, fonts or images from a CDN.
-- Only `index.html` and `assets/js/` are scanned (`@source` in `tailwind.input.css`): write class names as
-  complete literal strings (also in JS) so the build includes them.
+- Only `index.html` and `src/` (chapter markup and modules) are scanned (`@source` in `tailwind.input.css`): write
+  class names as complete literal strings (also in JS) so the build includes them.
 - Use Tailwind 4 names: `rounded-xs` (v3 `rounded-sm`), `outline-hidden` (v3 `outline-none`), `bg-linear-to-b`
   (v3 `bg-gradient-to-b`), `aspect-3/4`. `space-y-*` adds margin *below* each child except the last, so it has no
   effect on inline elements – give labels `block`.
@@ -28,6 +28,29 @@ applyTo: "index.html,assets/**"
 - Links and CTAs use `text-copper` / `hover:text-sand` with `transition-colors duration-300`.
 - Borders are very subtle: `border-white/5` or `border-white/10`.
 
+## Page structure (ADR 0002)
+
+- `index.html` is the skeleton: `<head>`, skip link, nav, footer and one include line per chapter,
+  `<!-- @include chapters/<id>/chapter.html -->`. Vite merges the files at build and in dev
+  (`tools/vite-plugin-include.js`); a missing file fails the build. Includes cannot be nested.
+- Section markup lives in `src/chapters/<id>/chapter.html`. The folders already carry the chapter ids of the
+  plan (`docs/experience/01-storyboard.md`), so each work package owns its folder:
+
+  | Section today | Chapter folder | Rebuilt by |
+  |---|---|---|
+  | Hero | `k0-lige-nu` | WP-09 |
+  | `#about` | `om-stedet` (transitional: its facts move to K0, K2 and K3; delete the folder when empty) | WP-09, WP-11, WP-12 |
+  | `#gallery` | `k7-galleri` | WP-16 |
+  | `#features` | `k4-vaerkstedet` | WP-13 |
+  | `#before-booking` | `k8-foer-du-skriver` | WP-17 |
+  | `#location` | `k9-vejen` | WP-17 |
+  | `#booking` | `k10-skriv` | WP-18 |
+  | `#privacy` | `k11-privatliv` | WP-19 |
+
+- Vite rewrites asset URLs in the HTML to hashed files under `assets/app/`. Gallery images
+  (`assets/images/gallery/…`) are named by `gallery_data.json` and replaced at runtime by `gallery.js`, so they
+  must keep their path: mark such `<img>` tags with `vite-ignore` (Vite removes the attribute in the output).
+
 ## Layout
 
 - Full-viewport sections use the custom `scrolly-section` class (defined in `assets/css/styles.css`).
@@ -36,18 +59,23 @@ applyTo: "index.html,assets/**"
 
 ## JavaScript conventions
 
-- Each script file begins with `'use strict';`.
-- Feature scripts are wrapped in an IIFE: `(function () { … })();` (see `booking.js`).
-- Init-on-load scripts use `document.addEventListener('DOMContentLoaded', () => { … })` (see `gallery.js`).
+- Code is ES modules in `src/`, loaded through `src/main.js` (one `<script type="module">`, built by Vite).
+  Modules are strict and scoped by default: no IIFE and no `'use strict'` line in new code.
+- A module exports an init function (`initGallery`, `initBooking`, …) and `src/main.js` calls it; nothing
+  but `src/legacy/i18n.js` runs on import. Init that needs the parsed page uses `DOMContentLoaded` (see `gallery.js`).
+- New code begins with `// @ts-check` and has JSDoc types (`npm run typecheck`). `src/legacy/*` is exempt
+  (`// @ts-nocheck`) until its work package rewrites it.
 - DOM element IDs follow the pattern `section-element` (e.g., `booking-form`, `gallery-grid`, `hero-image`).
 - No frameworks — plain `document.getElementById`, `fetch`, `addEventListener`.
 - Prefer `const` over `let`; never use `var`.
-- All UI text goes through `assets/js/i18n.js` (DA/EN/DE – keep all three in sync; `npm test` checks it).
+- All UI text goes through `src/legacy/i18n.js` (DA/EN/DE – keep all three in sync; `npm test` checks it).
   Use `data-i18n`, `data-i18n-html`, `data-i18n-placeholder`, `data-i18n-title`, `data-i18n-alt` or
   `data-i18n-aria-label`; text set from JS must be re-rendered on the `langchange` event.
 - Respect `prefers-reduced-motion` (use `motion-safe:` for decorative animation) and keep visible focus.
 - Paths must be relative (the site is served under `/Florel/`). The page has a CSP `<meta>`; inline scripts,
-  inline styles and third-party resources are blocked.
+  inline styles and third-party resources are blocked. Only the Vite dev server relaxes it (`style-src
+  'unsafe-inline'`, `ws:` for live reload); `scripts/verify-site.sh` fails if the built CSP differs from
+  `index.html`. Vite inlines no assets (`assetsInlineLimit: 0`), so there are no `data:` URLs.
 
 ## Booking form
 
@@ -77,4 +105,4 @@ applyTo: "index.html,assets/**"
 
 ## Map
 
-- Google Maps is click-to-load (`assets/js/map.js`); never embed an iframe that loads on page load.
+- Google Maps is click-to-load (`src/legacy/map.js`); never embed an iframe that loads on page load.

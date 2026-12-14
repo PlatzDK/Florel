@@ -21,7 +21,7 @@ applyTo: "scripts/**,gallery_data.json"
 
 1. Add the category name to `CATEGORIES` in `generate_gallery.py`.
 2. Create the folder `assets/images/gallery/<category>/` and add images.
-3. Update `catMap` in `assets/js/gallery.js` with a display name.
+3. Update `catMap` in `src/legacy/gallery.js` with a display name.
 4. Re-run `python3 scripts/generate_gallery.py` to verify the manifest.
 
 ### Python conventions

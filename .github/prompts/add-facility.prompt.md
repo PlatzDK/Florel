@@ -6,7 +6,7 @@ tools: ["editFiles", "codebase"]
 
 # Add a new facility card
 
-Add a new facility to the "Designed for Anglers" section in `index.html`.
+Add a new facility to the "Designed for Anglers" section (`#features`) in `src/chapters/k4-vaerkstedet/chapter.html`, which `index.html` includes.
 
 ## Location
 
