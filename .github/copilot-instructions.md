@@ -11,7 +11,7 @@ The site is a single-page HTML/TailwindCSS/vanilla-JS app deployed to GitHub Pag
 index.html                  Main single-page website
 assets/
   css/styles.css            Minimal custom CSS (body colours, focus, reduced motion)
-  css/tailwind.input.css    Tailwind source + @font-face (built to css/tailwind.css, git-ignored)
+  css/tailwind.input.css    Tailwind 4 source: @theme (palette, font), @source, @font-face (built to css/tailwind.css, git-ignored)
   fonts/inter/              Self-hosted Inter (OFL)
   js/i18n.js                DA/EN/DE translations
   js/booking.js             Booking enquiry form (IIFE, strict mode)
@@ -32,7 +32,6 @@ scripts/
   build-site.sh             Build CSS + gallery + _site/
   verify-site.sh            Verify the built site
 tests/                      Site tests + browser journey
-tailwind.config.js          Tailwind 3 config (palette, content paths)
 gallery_data.json           Auto-generated gallery manifest (do not edit manually)
 .github/workflows/static.yml  GitHub Pages build/deploy
 .github/workflows/ci.yml      API + site + browser tests, dependency/secret scanning
@@ -42,7 +41,7 @@ gallery_data.json           Auto-generated gallery manifest (do not edit manuall
 
 | Layer      | Technology                                                    |
 |------------|---------------------------------------------------------------|
-| Frontend   | HTML 5, Vanilla JavaScript (ES6+), Tailwind CSS 3 (built locally) |
+| Frontend   | HTML 5, Vanilla JavaScript (ES6+), Tailwind CSS 4 (built locally) |
 | Fonts      | Inter, self-hosted (weights 300, 400, 600, 800)               |
 | Backend    | Node.js ≥ 20, Express 5, pg, Nodemailer, validator, express-rate-limit |
 | Scripting  | Python 3 (gallery manifest), Bash build scripts               |
@@ -60,7 +59,7 @@ API error texts are Danish; the API also returns stable error `code`s that the f
 
 ### HTML / TailwindCSS
 - Use TailwindCSS utility classes for all styling; avoid custom CSS unless truly necessary.
-- Custom colour tokens are defined in `tailwind.config.js`; CSS is built with `npm run build:css` (no CDN).
+- Custom colour tokens are defined in the `@theme` block of `assets/css/tailwind.input.css` (Tailwind CSS 4); CSS is built with `npm run build:css` (no CDN).
 - The colour palette uses earth/water/accent groups — always use the semantic names:
   - **Earth tones:** `forest` (#0F1612), `peat` (#1A1E1C), `sand` (#E3DDD3)
   - **Water tones:** `slate` (#2C3534), `teal` (#1B3B36), `smoke` (#8A9694)

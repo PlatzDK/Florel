@@ -6,11 +6,15 @@ applyTo: "index.html,assets/**"
 
 ## Styling
 
-- Use **TailwindCSS utility classes** exclusively. Tailwind 3 is built locally (`npm run build:css`) from
-  `tailwind.config.js` into `assets/css/tailwind.css` (git-ignored). Never load Tailwind, fonts or images from a CDN.
-- `tailwind.config.js` scans `index.html` and `assets/js/**/*.js`: write class names as complete literal strings
-  (also in JS) so the build includes them.
-- Custom colours are defined in `tailwind.config.js`:
+- Use **TailwindCSS utility classes** exclusively. Tailwind CSS 4 is built locally (`npm run build:css`) from
+  `assets/css/tailwind.input.css` into `assets/css/tailwind.css` (git-ignored). There is no `tailwind.config.js`:
+  the theme is the `@theme` block in `tailwind.input.css`. Never load Tailwind, fonts or images from a CDN.
+- Only `index.html` and `assets/js/` are scanned (`@source` in `tailwind.input.css`): write class names as
+  complete literal strings (also in JS) so the build includes them.
+- Use Tailwind 4 names: `rounded-xs` (v3 `rounded-sm`), `outline-hidden` (v3 `outline-none`), `bg-linear-to-b`
+  (v3 `bg-gradient-to-b`), `aspect-3/4`. `space-y-*` adds margin *below* each child except the last, so it has no
+  effect on inline elements – give labels `block`.
+- Custom colours are defined in the `@theme` block (`--color-*`):
   - Earth: `forest`, `peat`, `sand`
   - Water: `slate`, `teal`, `smoke`
   - Accent: `copper`, `rust`, `junebug`

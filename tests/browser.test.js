@@ -99,8 +99,8 @@ test('browser journey: languages, dates, errors, retry, success, lost link, clos
     const apiServer = await new Promise((resolve) => { const s = app.listen(0, '127.0.0.1', () => resolve(s)); });
     const apiBase = `http://127.0.0.1:${apiServer.address().port}`;
 
-    // Cleanup is registered before the browser starts, so a failed launch fails
-    // the test instead of leaving the servers and pools open.
+    // Register cleanup before launching, so a failed launch fails the test instead of
+    // leaving servers and pools open (which would hang the test runner).
     let browser = null;
     t.after(async () => {
         if (browser) await browser.close();

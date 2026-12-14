@@ -20,11 +20,11 @@
 
 <body class="antialiased selection:bg-rust selection:text-white">
 
-    <a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-[60] focus:bg-sand focus:text-forest focus:px-4 focus:py-2 focus:rounded-full focus:text-xs focus:font-bold focus:uppercase focus:tracking-[0.2em]" data-i18n="skip.link">Spring til indhold</a>
+    <a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-60 focus:bg-sand focus:text-forest focus:px-4 focus:py-2 focus:rounded-full focus:text-xs focus:font-bold focus:uppercase focus:tracking-[0.2em]" data-i18n="skip.link">Spring til indhold</a>
 
     <!-- Navigation -->
     <nav aria-label="Hovednavigation" data-i18n-aria-label="nav.main"
-        class="fixed top-0 w-full z-50 text-sand px-8 py-6 flex justify-between items-center transition-all duration-300 bg-gradient-to-b from-forest/80 to-transparent backdrop-blur-[2px]">
+        class="fixed top-0 w-full z-50 text-sand px-8 py-6 flex justify-between items-center transition-all duration-300 bg-linear-to-b from-forest/80 to-transparent backdrop-blur-[2px]">
         <div class="text-xs font-bold tracking-[0.2em] uppercase text-copper">Skovkrogen 37</div>
         <div class="hidden md:flex gap-12 text-xs font-semibold tracking-[0.2em] uppercase text-smoke">
             <a href="#about" class="hover:text-sand transition-colors duration-300" data-i18n="nav.about">About</a>
@@ -92,7 +92,7 @@
                 fetchpriority="high"
                 class="w-full h-full object-cover opacity-50 scale-105 motion-safe:animate-[pulse_10s_ease-in-out_infinite] transition-transform duration-[20s] hover:scale-100 mix-blend-overlay">
         </div>
-        <div class="absolute inset-0 bg-gradient-to-b from-forest/30 via-forest/20 to-forest z-10"></div>
+        <div class="absolute inset-0 bg-linear-to-b from-forest/30 via-forest/20 to-forest z-10"></div>
 
         <!-- Content -->
         <div class="relative z-20 text-center px-4 max-w-5xl mx-auto">
@@ -101,7 +101,7 @@
                 class="text-4xl md:text-6xl lg:text-8xl font-extrabold tracking-tighter uppercase leading-none mb-8 text-sand">
                 <span data-i18n="hero.title">The Karup Å</span><br><span class="text-smoke" data-i18n="hero.subtitle">Skovhyttens Skjulested</span>
             </h1>
-            <p class="max-w-xl mx-auto text-smoke text-sm md:text-base font-light leading-relaxed mb-10"
+            <p class="max-w-xl mx-auto text-smoke text-sm md:text-base font-light leading-relaxed md:leading-6 mb-10"
                 data-i18n-html="hero.description">
                 Direkte adgang til Skygge Å. Naturlig havørred &amp; bækørred på stedet.<br>20 km til Silkeborg.
             </p>
@@ -114,7 +114,7 @@
         <!-- Scroll Indicator -->
         <div class="absolute bottom-10 left-1/2 -translate-x-1/2 z-20 hidden sm:flex flex-col items-center gap-2">
             <span class="text-[10px] tracking-[0.2em] uppercase text-smoke" data-i18n="hero.scroll" aria-hidden="true">Scroll</span>
-            <div class="w-[1px] h-12 bg-slate overflow-hidden" aria-hidden="true">
+            <div class="w-px h-12 bg-slate overflow-hidden" aria-hidden="true">
                 <div class="w-full h-1/2 bg-copper motion-safe:animate-bounce"></div>
             </div>
         </div>
@@ -172,7 +172,7 @@
                     </div>
                 </div>
             </div>
-            <div class="relative h-[600px] w-full group overflow-hidden rounded-sm">
+            <div class="relative h-[600px] w-full group overflow-hidden rounded-xs">
                 <img id="about-image"
                     src="assets/images/gallery/living_room/IMG_0704.webp"
                     class="w-full h-full object-cover opacity-80 group-hover:opacity-100 transition duration-700 ease-out scale-100 group-hover:scale-105"
@@ -350,7 +350,7 @@
             </div>
 
             <!-- Success message (hidden by default) -->
-            <div id="booking-success" tabindex="-1" class="hidden w-full text-left bg-forest/80 backdrop-blur-md p-8 md:p-12 border border-copper/30 rounded-sm" role="status">
+            <div id="booking-success" tabindex="-1" class="hidden w-full text-left bg-forest/80 backdrop-blur-md p-8 md:p-12 border border-copper/30 rounded-xs" role="status">
                 <div class="flex items-start gap-4">
                     <span class="text-copper text-2xl leading-none" aria-hidden="true">✓</span>
                     <div class="space-y-3">
@@ -363,60 +363,60 @@
             </div>
 
             <!-- Error message (hidden by default) -->
-            <div id="booking-error" tabindex="-1" class="hidden w-full text-left bg-forest/80 backdrop-blur-md p-6 border border-rust rounded-sm mb-6" role="alert">
+            <div id="booking-error" tabindex="-1" class="hidden w-full text-left bg-forest/80 backdrop-blur-md p-6 border border-rust rounded-xs mb-6" role="alert">
                 <p class="text-sand text-sm" id="booking-error-text"></p>
                 <ul id="booking-error-list" class="hidden mt-3 list-disc pl-5 space-y-1 text-sand text-sm"></ul>
             </div>
 
             <!-- Shown when the site was built without BOOKING_API_URL -->
-            <p id="booking-unavailable" class="hidden w-full text-left bg-forest/80 p-6 border border-copper/30 rounded-sm mb-6 text-sand text-sm" role="status" data-i18n="booking.unavailable">Forespørgselsformularen er midlertidigt lukket. Prøv igen senere.</p>
+            <p id="booking-unavailable" class="hidden w-full text-left bg-forest/80 p-6 border border-copper/30 rounded-xs mb-6 text-sand text-sm" role="status" data-i18n="booking.unavailable">Forespørgselsformularen er midlertidigt lukket. Prøv igen senere.</p>
 
             <!-- data-api-url is set at build time from BOOKING_API_URL (scripts/build-site.sh) -->
             <form id="booking-form"
                 data-api-url=""
-                class="w-full text-left space-y-6 bg-forest/80 backdrop-blur-md p-8 md:p-12 border border-white/5 rounded-sm">
+                class="w-full text-left space-y-6 bg-forest/80 backdrop-blur-md p-8 md:p-12 border border-white/5 rounded-xs">
 
                 <!-- Honeypot field – filled only by bots -->
                 <input type="text" name="website" class="hidden" aria-hidden="true" tabindex="-1" autocomplete="off">
 
                 <div class="grid md:grid-cols-2 gap-6">
                     <div class="space-y-2">
-                        <label for="bf-name" class="text-[10px] uppercase tracking-widest text-smoke font-bold"><span data-i18n="booking.name">Navn</span> <span class="text-copper" aria-hidden="true">*</span></label>
+                        <label for="bf-name" class="block leading-6 text-[10px] uppercase tracking-widest text-smoke font-bold"><span data-i18n="booking.name">Navn</span> <span class="text-copper" aria-hidden="true">*</span></label>
                         <input id="bf-name" type="text" name="name" required autocomplete="name" minlength="2" maxlength="100"
-                            class="w-full bg-peat border border-white/10 p-3 text-sand focus:outline-none focus:border-copper focus:ring-2 focus:ring-copper transition-colors text-sm">
+                            class="w-full bg-peat border border-white/10 p-3 text-sand focus:outline-hidden focus:border-copper focus:ring-2 focus:ring-copper transition-colors text-sm">
                     </div>
                     <div class="space-y-2">
-                        <label for="bf-email" class="text-[10px] uppercase tracking-widest text-smoke font-bold"><span data-i18n="booking.email">E-mail</span> <span class="text-copper" aria-hidden="true">*</span></label>
+                        <label for="bf-email" class="block leading-6 text-[10px] uppercase tracking-widest text-smoke font-bold"><span data-i18n="booking.email">E-mail</span> <span class="text-copper" aria-hidden="true">*</span></label>
                         <input id="bf-email" type="email" name="email" required autocomplete="email" maxlength="200"
-                            class="w-full bg-peat border border-white/10 p-3 text-sand focus:outline-none focus:border-copper focus:ring-2 focus:ring-copper transition-colors text-sm">
+                            class="w-full bg-peat border border-white/10 p-3 text-sand focus:outline-hidden focus:border-copper focus:ring-2 focus:ring-copper transition-colors text-sm">
                     </div>
                 </div>
 
                 <div class="space-y-2">
-                    <label for="bf-phone" class="text-[10px] uppercase tracking-widest text-smoke font-bold" data-i18n="booking.phone">Telefon</label>
+                    <label for="bf-phone" class="block leading-6 text-[10px] uppercase tracking-widest text-smoke font-bold" data-i18n="booking.phone">Telefon</label>
                     <input id="bf-phone" type="tel" name="phone" autocomplete="tel" maxlength="30"
-                        class="w-full bg-peat border border-white/10 p-3 text-sand focus:outline-none focus:border-copper focus:ring-2 focus:ring-copper transition-colors text-sm"
+                        class="w-full bg-peat border border-white/10 p-3 text-sand focus:outline-hidden focus:border-copper focus:ring-2 focus:ring-copper transition-colors text-sm"
                         data-i18n-placeholder="booking.phone.placeholder"
                         placeholder="+45 12 34 56 78">
                 </div>
 
                 <div class="grid md:grid-cols-2 gap-6">
                     <div class="space-y-2">
-                        <label for="bf-checkin" class="text-[10px] uppercase tracking-widest text-smoke font-bold"><span data-i18n="booking.checkin">Ankomst</span> <span class="text-copper" aria-hidden="true">*</span></label>
+                        <label for="bf-checkin" class="block leading-6 text-[10px] uppercase tracking-widest text-smoke font-bold"><span data-i18n="booking.checkin">Ankomst</span> <span class="text-copper" aria-hidden="true">*</span></label>
                         <input id="bf-checkin" type="date" name="checkin" required
-                            class="w-full bg-peat border border-white/10 p-3 text-sand focus:outline-none focus:border-copper focus:ring-2 focus:ring-copper transition-colors text-sm">
+                            class="w-full bg-peat border border-white/10 p-3 text-sand focus:outline-hidden focus:border-copper focus:ring-2 focus:ring-copper transition-colors text-sm">
                     </div>
                     <div class="space-y-2">
-                        <label for="bf-checkout" class="text-[10px] uppercase tracking-widest text-smoke font-bold"><span data-i18n="booking.checkout">Afrejse</span> <span class="text-copper" aria-hidden="true">*</span></label>
+                        <label for="bf-checkout" class="block leading-6 text-[10px] uppercase tracking-widest text-smoke font-bold"><span data-i18n="booking.checkout">Afrejse</span> <span class="text-copper" aria-hidden="true">*</span></label>
                         <input id="bf-checkout" type="date" name="checkout" required
-                            class="w-full bg-peat border border-white/10 p-3 text-sand focus:outline-none focus:border-copper focus:ring-2 focus:ring-copper transition-colors text-sm">
+                            class="w-full bg-peat border border-white/10 p-3 text-sand focus:outline-hidden focus:border-copper focus:ring-2 focus:ring-copper transition-colors text-sm">
                     </div>
                 </div>
 
                 <div class="space-y-2">
-                    <label for="bf-guests" class="text-[10px] uppercase tracking-widest text-smoke font-bold"><span data-i18n="booking.guests.label">Antal gæster</span> <span class="text-copper" aria-hidden="true">*</span></label>
+                    <label for="bf-guests" class="block leading-6 text-[10px] uppercase tracking-widest text-smoke font-bold"><span data-i18n="booking.guests.label">Antal gæster</span> <span class="text-copper" aria-hidden="true">*</span></label>
                     <select id="bf-guests" name="guests" required
-                        class="w-full bg-peat border border-white/10 p-3 text-sand focus:outline-none focus:border-copper focus:ring-2 focus:ring-copper transition-colors text-sm appearance-none">
+                        class="w-full bg-peat border border-white/10 p-3 text-sand focus:outline-hidden focus:border-copper focus:ring-2 focus:ring-copper transition-colors text-sm appearance-none">
                         <option value="" disabled selected data-i18n="booking.guests.select">Vælg antal</option>
                         <option value="1" data-i18n="booking.guests.1">1 person</option>
                         <option value="2" data-i18n="booking.guests.2">2 personer</option>
@@ -428,9 +428,9 @@
                 </div>
 
                 <div class="space-y-2">
-                    <label for="bf-message" class="text-[10px] uppercase tracking-widest text-smoke font-bold" data-i18n="booking.message.label">Besked (valgfri)</label>
+                    <label for="bf-message" class="block leading-6 text-[10px] uppercase tracking-widest text-smoke font-bold" data-i18n="booking.message.label">Besked (valgfri)</label>
                     <textarea id="bf-message" name="message" rows="3" maxlength="1000"
-                        class="w-full bg-peat border border-white/10 p-3 text-sand focus:outline-none focus:border-copper focus:ring-2 focus:ring-copper transition-colors text-sm resize-none"
+                        class="w-full bg-peat border border-white/10 p-3 text-sand focus:outline-hidden focus:border-copper focus:ring-2 focus:ring-copper transition-colors text-sm resize-none"
                         data-i18n-placeholder="booking.message.placeholder"
                         placeholder="Fortæl os gerne lidt om jer og jeres fiskeerfaring…"></textarea>
                 </div>
@@ -459,9 +459,9 @@
                     <p class="text-smoke text-xs leading-relaxed" data-i18n="booking.resend.text">Skriv den e-mailadresse, du brugte, så sender vi linket til dine forespørgsler igen.</p>
                     <input type="text" name="website" class="hidden" aria-hidden="true" tabindex="-1" autocomplete="off">
                     <div class="space-y-2">
-                        <label for="bf-resend-email" class="text-[10px] uppercase tracking-widest text-smoke font-bold" data-i18n="booking.resend.email">E-mail</label>
+                        <label for="bf-resend-email" class="block leading-6 text-[10px] uppercase tracking-widest text-smoke font-bold" data-i18n="booking.resend.email">E-mail</label>
                         <input id="bf-resend-email" type="email" name="email" required autocomplete="email" maxlength="200"
-                            class="w-full bg-peat border border-white/10 p-3 text-sand focus:outline-none focus:border-copper focus:ring-2 focus:ring-copper transition-colors text-sm">
+                            class="w-full bg-peat border border-white/10 p-3 text-sand focus:outline-hidden focus:border-copper focus:ring-2 focus:ring-copper transition-colors text-sm">
                     </div>
                     <p id="booking-resend-status" class="hidden text-sand text-sm leading-relaxed" role="status" aria-live="polite"></p>
                     <button id="booking-resend-submit" type="submit"

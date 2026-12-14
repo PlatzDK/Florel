@@ -1,26 +1,34 @@
-body {
-    background-color: #0F1612;
-    /* forest */
-    color: #E3DDD3;
-    /* sand */
-}
+/*
+ * Hand-written styles. Loaded after tailwind.css, whose first rule declares the
+ * layer order (theme, base, components, utilities). Base styles go in the
+ * shared `base` layer so Tailwind utilities can still override them – e.g.
+ * form fields use `focus:outline-hidden` and draw their own copper ring.
+ */
+@layer base {
+    body {
+        background-color: #0F1612;
+        /* forest */
+        color: #E3DDD3;
+        /* sand */
+    }
 
-.scrolly-section {
-    min-height: 100vh;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-}
+    .scrolly-section {
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+    }
 
-/* Clearly visible keyboard focus on the dark palette */
-:focus-visible {
-    outline: 2px solid #E3DDD3;
-    /* sand */
-    outline-offset: 3px;
-}
+    /* Clearly visible keyboard focus on the dark palette */
+    :focus-visible {
+        outline: 2px solid #E3DDD3;
+        /* sand */
+        outline-offset: 3px;
+    }
 
-main:focus {
-    outline: none;
+    main:focus {
+        outline: none;
+    }
 }
 
 /* Respect reduced-motion preferences */

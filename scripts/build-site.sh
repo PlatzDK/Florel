@@ -21,7 +21,7 @@ if [ -n "$API_URL" ]; then
   fi
 fi
 
-npx --no-install tailwindcss -c tailwind.config.js -i assets/css/tailwind.input.css -o assets/css/tailwind.css --minify
+npx --no-install tailwindcss -i assets/css/tailwind.input.css -o assets/css/tailwind.css --minify
 python3 scripts/generate_gallery.py
 
 rm -rf "$OUT"
