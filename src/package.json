@@ -1,0 +1,5 @@
+{
+  "//": "Marks src/ as ES modules for Node, so tests can import src/core/*.js. Vite does not need it. Not a separate package.",
+  "type": "module",
+  "private": true
+}

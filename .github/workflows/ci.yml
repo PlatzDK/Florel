@@ -83,6 +83,8 @@ jobs:
           pip install Pillow
       - name: Dependency audit (site)
         run: npm audit --audit-level=high
+      - name: Typecheck (src/, JSDoc)
+        run: npm run typecheck
       - name: Build
         env:
           # A fixed test origin: the browser journey routes it to a local API

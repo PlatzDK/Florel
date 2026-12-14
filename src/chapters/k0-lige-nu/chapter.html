@@ -1,0 +1,39 @@
+    <!-- HERO SECTION -->
+    <section class="relative h-screen flex items-center justify-center overflow-hidden bg-forest">
+        <!-- Background Image with Overlay -->
+        <div class="absolute inset-0 z-0">
+            <img id="hero-image"
+                vite-ignore src="assets/images/gallery/cover/IMG_0345.webp"
+                alt="Sø omkranset af birketræer og højt græs"
+                data-i18n-alt="hero.image.alt"
+                decoding="async"
+                fetchpriority="high"
+                class="w-full h-full object-cover opacity-50 scale-105 motion-safe:animate-[pulse_10s_ease-in-out_infinite] transition-transform duration-[20s] hover:scale-100 mix-blend-overlay">
+        </div>
+        <div class="absolute inset-0 bg-linear-to-b from-forest/30 via-forest/20 to-forest z-10"></div>
+
+        <!-- Content -->
+        <div class="relative z-20 text-center px-4 max-w-5xl mx-auto">
+            <p class="text-xs md:text-sm font-bold tracking-[0.3em] uppercase mb-6 text-copper" data-i18n="hero.tagline">Anglerens Fristed</p>
+            <h1
+                class="text-4xl md:text-6xl lg:text-8xl font-extrabold tracking-tighter uppercase leading-none mb-8 text-sand">
+                <span data-i18n="hero.title">The Karup Å</span><br><span class="text-smoke" data-i18n="hero.subtitle">Skovhyttens Skjulested</span>
+            </h1>
+            <p class="max-w-xl mx-auto text-smoke text-sm md:text-base font-light leading-relaxed md:leading-6 mb-10"
+                data-i18n-html="hero.description">
+                Direkte adgang til Skygge Å. Naturlig havørred &amp; bækørred på stedet.<br>20 km til Silkeborg.
+            </p>
+            <a href="#booking"
+                class="inline-flex items-center justify-center border border-copper bg-copper/10 px-8 py-3 rounded-full text-xs md:text-sm font-bold tracking-[0.2em] uppercase text-sand hover:bg-copper hover:text-forest transition duration-300"
+                data-i18n="hero.cta">Send en forespørgsel</a>
+            <p class="mt-4 text-xs text-smoke" data-i18n="hero.cta.note">Ingen øjeblikkelig booking – ejeren svarer personligt pr. e-mail.</p>
+        </div>
+
+        <!-- Scroll Indicator -->
+        <div class="absolute bottom-10 left-1/2 -translate-x-1/2 z-20 hidden sm:flex flex-col items-center gap-2">
+            <span class="text-[10px] tracking-[0.2em] uppercase text-smoke" data-i18n="hero.scroll" aria-hidden="true">Scroll</span>
+            <div class="w-px h-12 bg-slate overflow-hidden" aria-hidden="true">
+                <div class="w-full h-1/2 bg-copper motion-safe:animate-bounce"></div>
+            </div>
+        </div>
+    </section>

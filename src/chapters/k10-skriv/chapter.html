@@ -1,0 +1,150 @@
+    <!-- BOOKING ENQUIRY -->
+    <section id="booking"
+        class="relative py-32 bg-peat overflow-hidden flex flex-col items-center justify-center text-center px-6 border-t border-white/5">
+        <div class="absolute inset-0 z-0 opacity-10">
+            <img vite-ignore src="assets/images/gallery/nature/IMG_0720.webp"
+                alt=""
+                loading="lazy"
+                decoding="async"
+                class="w-full h-full object-cover">
+        </div>
+
+        <div class="relative z-10 max-w-2xl mx-auto w-full">
+            <h2 class="text-4xl md:text-6xl font-bold uppercase tracking-tighter mb-4 text-sand"
+                data-i18n="booking.title">
+                Anmod om adgang
+            </h2>
+            <p class="text-smoke mb-10 italic" data-i18n="booking.quote">"Vi værner om ro og privatliv – skriv til os for at høre om ledige perioder."</p>
+
+            <!-- How the enquiry works (no prices or terms are invented here) -->
+            <div class="w-full text-left mb-10 border border-white/10 bg-forest/40 p-6 md:p-8">
+                <h3 class="text-[10px] uppercase tracking-[0.2em] text-copper font-bold mb-4" data-i18n="booking.process.title">Sådan foregår en forespørgsel</h3>
+                <ol class="list-decimal pl-5 space-y-3 text-sm leading-relaxed text-sand marker:text-copper">
+                    <li data-i18n="booking.process.step1">Send formularen med ønskede datoer og antal gæster. Det er en forespørgsel – ikke en bekræftet booking.</li>
+                    <li data-i18n="booking.process.step2">Du får en kvittering pr. e-mail med et personligt link. Her kan du følge forespørgslen, svare på et tilbud eller trække forespørgslen tilbage.</li>
+                    <li data-i18n="booking.process.step3">Ejeren vurderer hver forespørgsel personligt og svarer pr. e-mail – med et tilbud, en bekræftelse eller et afslag. Ledige datoer vises ikke offentligt.</li>
+                    <li data-i18n="booking.process.step4">Pris, betaling og vilkår – fx minimumsophold, ankomst- og afrejsetider, afbestilling, depositum og kæledyr – er endnu ikke offentliggjort her. Spørg gerne i beskeden; ejeren skriver dem i et eventuelt tilbud.</li>
+                </ol>
+            </div>
+
+            <!-- Success message (hidden by default) -->
+            <div id="booking-success" tabindex="-1" class="hidden w-full text-left bg-forest/80 backdrop-blur-md p-8 md:p-12 border border-copper/30 rounded-xs" role="status">
+                <div class="flex items-start gap-4">
+                    <span class="text-copper text-2xl leading-none" aria-hidden="true">✓</span>
+                    <div class="space-y-3">
+                        <h3 class="text-sand font-semibold text-lg" data-i18n="booking.success.title">Forespørgsel modtaget</h3>
+                        <p class="text-smoke text-sm leading-relaxed" data-i18n="booking.success.text">Tak – din forespørgsel er gemt. Det er endnu ikke en bekræftet booking: ejeren svarer dig personligt pr. e-mail.</p>
+                        <p class="text-sand text-sm"><span data-i18n="booking.success.reference">Reference</span>: <strong id="booking-success-reference" class="font-bold tracking-widest text-copper"></strong></p>
+                        <p class="text-smoke text-xs leading-relaxed" data-i18n="booking.success.mail">Du får om lidt en kvittering pr. e-mail med et personligt link, hvor du kan følge forespørgslen og svare på et eventuelt tilbud. Kan du ikke finde den, så tjek spamfilteret eller bed om linket igen nedenfor.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Error message (hidden by default) -->
+            <div id="booking-error" tabindex="-1" class="hidden w-full text-left bg-forest/80 backdrop-blur-md p-6 border border-rust rounded-xs mb-6" role="alert">
+                <p class="text-sand text-sm" id="booking-error-text"></p>
+                <ul id="booking-error-list" class="hidden mt-3 list-disc pl-5 space-y-1 text-sand text-sm"></ul>
+            </div>
+
+            <!-- Shown when the site was built without BOOKING_API_URL -->
+            <p id="booking-unavailable" class="hidden w-full text-left bg-forest/80 p-6 border border-copper/30 rounded-xs mb-6 text-sand text-sm" role="status" data-i18n="booking.unavailable">Forespørgselsformularen er midlertidigt lukket. Prøv igen senere.</p>
+
+            <!-- data-api-url is set at build time from BOOKING_API_URL (scripts/build-site.sh) -->
+            <form id="booking-form"
+                data-api-url=""
+                class="w-full text-left space-y-6 bg-forest/80 backdrop-blur-md p-8 md:p-12 border border-white/5 rounded-xs">
+
+                <!-- Honeypot field – filled only by bots -->
+                <input type="text" name="website" class="hidden" aria-hidden="true" tabindex="-1" autocomplete="off">
+
+                <div class="grid md:grid-cols-2 gap-6">
+                    <div class="space-y-2">
+                        <label for="bf-name" class="block leading-6 text-[10px] uppercase tracking-widest text-smoke font-bold"><span data-i18n="booking.name">Navn</span> <span class="text-copper" aria-hidden="true">*</span></label>
+                        <input id="bf-name" type="text" name="name" required autocomplete="name" minlength="2" maxlength="100"
+                            class="w-full bg-peat border border-white/10 p-3 text-sand focus:outline-hidden focus:border-copper focus:ring-2 focus:ring-copper transition-colors text-sm">
+                    </div>
+                    <div class="space-y-2">
+                        <label for="bf-email" class="block leading-6 text-[10px] uppercase tracking-widest text-smoke font-bold"><span data-i18n="booking.email">E-mail</span> <span class="text-copper" aria-hidden="true">*</span></label>
+                        <input id="bf-email" type="email" name="email" required autocomplete="email" maxlength="200"
+                            class="w-full bg-peat border border-white/10 p-3 text-sand focus:outline-hidden focus:border-copper focus:ring-2 focus:ring-copper transition-colors text-sm">
+                    </div>
+                </div>
+
+                <div class="space-y-2">
+                    <label for="bf-phone" class="block leading-6 text-[10px] uppercase tracking-widest text-smoke font-bold" data-i18n="booking.phone">Telefon</label>
+                    <input id="bf-phone" type="tel" name="phone" autocomplete="tel" maxlength="30"
+                        class="w-full bg-peat border border-white/10 p-3 text-sand focus:outline-hidden focus:border-copper focus:ring-2 focus:ring-copper transition-colors text-sm"
+                        data-i18n-placeholder="booking.phone.placeholder"
+                        placeholder="+45 12 34 56 78">
+                </div>
+
+                <div class="grid md:grid-cols-2 gap-6">
+                    <div class="space-y-2">
+                        <label for="bf-checkin" class="block leading-6 text-[10px] uppercase tracking-widest text-smoke font-bold"><span data-i18n="booking.checkin">Ankomst</span> <span class="text-copper" aria-hidden="true">*</span></label>
+                        <input id="bf-checkin" type="date" name="checkin" required
+                            class="w-full bg-peat border border-white/10 p-3 text-sand focus:outline-hidden focus:border-copper focus:ring-2 focus:ring-copper transition-colors text-sm">
+                    </div>
+                    <div class="space-y-2">
+                        <label for="bf-checkout" class="block leading-6 text-[10px] uppercase tracking-widest text-smoke font-bold"><span data-i18n="booking.checkout">Afrejse</span> <span class="text-copper" aria-hidden="true">*</span></label>
+                        <input id="bf-checkout" type="date" name="checkout" required
+                            class="w-full bg-peat border border-white/10 p-3 text-sand focus:outline-hidden focus:border-copper focus:ring-2 focus:ring-copper transition-colors text-sm">
+                    </div>
+                </div>
+
+                <div class="space-y-2">
+                    <label for="bf-guests" class="block leading-6 text-[10px] uppercase tracking-widest text-smoke font-bold"><span data-i18n="booking.guests.label">Antal gæster</span> <span class="text-copper" aria-hidden="true">*</span></label>
+                    <select id="bf-guests" name="guests" required
+                        class="w-full bg-peat border border-white/10 p-3 text-sand focus:outline-hidden focus:border-copper focus:ring-2 focus:ring-copper transition-colors text-sm appearance-none">
+                        <option value="" disabled selected data-i18n="booking.guests.select">Vælg antal</option>
+                        <option value="1" data-i18n="booking.guests.1">1 person</option>
+                        <option value="2" data-i18n="booking.guests.2">2 personer</option>
+                        <option value="3" data-i18n="booking.guests.3">3 personer</option>
+                        <option value="4" data-i18n="booking.guests.4">4 personer</option>
+                        <option value="5" data-i18n="booking.guests.5">5 personer</option>
+                        <option value="6" data-i18n="booking.guests.6">6 personer</option>
+                    </select>
+                </div>
+
+                <div class="space-y-2">
+                    <label for="bf-message" class="block leading-6 text-[10px] uppercase tracking-widest text-smoke font-bold" data-i18n="booking.message.label">Besked (valgfri)</label>
+                    <textarea id="bf-message" name="message" rows="3" maxlength="1000"
+                        class="w-full bg-peat border border-white/10 p-3 text-sand focus:outline-hidden focus:border-copper focus:ring-2 focus:ring-copper transition-colors text-sm resize-none"
+                        data-i18n-placeholder="booking.message.placeholder"
+                        placeholder="Fortæl os gerne lidt om jer og jeres fiskeerfaring…"></textarea>
+                </div>
+
+                <p class="text-smoke text-xs leading-relaxed">
+                    <span data-i18n="booking.privacy.note">Oplysningerne bruges kun til at behandle din forespørgsel.</span>
+                    <a href="#privacy" class="underline text-sand hover:text-copper" data-i18n="booking.privacy.link">Læs om privatliv</a>
+                </p>
+
+                <div class="text-center pt-4">
+                    <button id="booking-submit" type="submit"
+                        class="inline-flex items-center gap-3 border border-copper px-12 py-4 rounded-full text-sm font-bold tracking-[0.2em] uppercase text-copper hover:bg-copper hover:text-forest transition duration-300 disabled:opacity-50 disabled:cursor-not-allowed">
+                        <span id="booking-submit-text" data-i18n="booking.submit">Send forespørgsel</span>
+                        <svg id="booking-spinner" class="hidden motion-safe:animate-spin w-4 h-4" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" aria-hidden="true">
+                            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                            <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path>
+                        </svg>
+                    </button>
+                </div>
+            </form>
+
+            <!-- Lost link: the API mails the personal links again; the answer never reveals whether the address is known -->
+            <details id="booking-resend" class="w-full text-left mt-6 border border-white/10 bg-forest/40 p-6">
+                <summary class="cursor-pointer text-sand text-sm" data-i18n="booking.resend.summary">Mistet linket til din forespørgsel?</summary>
+                <form id="booking-resend-form" class="mt-4 space-y-4" novalidate>
+                    <p class="text-smoke text-xs leading-relaxed" data-i18n="booking.resend.text">Skriv den e-mailadresse, du brugte, så sender vi linket til dine forespørgsler igen.</p>
+                    <input type="text" name="website" class="hidden" aria-hidden="true" tabindex="-1" autocomplete="off">
+                    <div class="space-y-2">
+                        <label for="bf-resend-email" class="block leading-6 text-[10px] uppercase tracking-widest text-smoke font-bold" data-i18n="booking.resend.email">E-mail</label>
+                        <input id="bf-resend-email" type="email" name="email" required autocomplete="email" maxlength="200"
+                            class="w-full bg-peat border border-white/10 p-3 text-sand focus:outline-hidden focus:border-copper focus:ring-2 focus:ring-copper transition-colors text-sm">
+                    </div>
+                    <p id="booking-resend-status" class="hidden text-sand text-sm leading-relaxed" role="status" aria-live="polite"></p>
+                    <button id="booking-resend-submit" type="submit"
+                        class="border border-copper px-6 py-2 rounded-full text-xs font-bold tracking-[0.2em] uppercase text-copper hover:bg-copper hover:text-forest transition duration-300 disabled:opacity-50 disabled:cursor-not-allowed" data-i18n="booking.resend.submit">Send linket igen</button>
+                </form>
+            </details>
+        </div>
+    </section>

@@ -1,11 +1,13 @@
-'use strict';
+// @ts-nocheck – flyttet uændret fra assets/js/map.js (ADR 0002); typer tilføjes, når WP-17 skriver modulet om.
 
 /**
  * Click-to-load map. Nothing is requested from Google until the visitor
  * presses the button; the plain "Open in Google Maps" link works without it.
+ *
+ * ES-modul: src/main.js kalder initMap() én gang.
  */
 
-(function () {
+export function initMap() {
     const container = document.getElementById('map-container');
     const button = document.getElementById('map-load');
     if (!container || !button) return;
@@ -25,4 +27,4 @@
         iframe.setAttribute('tabindex', '0');
         iframe.focus();
     });
-})();
+}

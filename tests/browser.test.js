@@ -32,7 +32,7 @@ try {
 }
 
 function skipReason() {
-    if (!fs.existsSync(path.join(SITE, 'assets/css/tailwind.css'))) return 'site not built (npm run build)';
+    if (!/assets\/app\/[^"]+\.css/.test(BUILT_HTML)) return 'site not built (npm run build)';
     if (!API_URL) return 'site built without BOOKING_API_URL (BOOKING_API_URL=https://booking-api.florel.test npm run build)';
     if (!playwright) return 'playwright not installed';
     if (!process.env.TEST_DATABASE_URL) return 'TEST_DATABASE_URL not set';

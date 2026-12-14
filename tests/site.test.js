@@ -11,9 +11,11 @@ const assert = require('node:assert/strict');
 const fs = require('fs');
 const path = require('path');
 const vm = require('vm');
+const { expandIncludes } = require('../tools/vite-plugin-include.js');
 
 const ROOT = path.join(__dirname, '..');
-const html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
+// The source page as Vite assembles it: index.html with its chapter includes (src/chapters/)
+const html = expandIncludes(fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8'), path.join(ROOT, 'src'));
 
 function loadTranslations() {
     // Run i18n.js in a sandbox and capture the dictionary for each language.
@@ -31,7 +33,7 @@ function loadTranslations() {
             dispatchEvent: (e) => { captured[e.detail.lang] = e.detail.t; },
         },
     };
-    vm.runInNewContext(fs.readFileSync(path.join(ROOT, 'assets/js/i18n.js'), 'utf8'), sandbox);
+    vm.runInNewContext(fs.readFileSync(path.join(ROOT, 'src/legacy/i18n.js'), 'utf8'), sandbox);
     listeners.DOMContentLoaded();
     for (const lang of ['en', 'de']) sandbox.window.setLang(lang);
     return captured;

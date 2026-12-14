@@ -1,4 +1,4 @@
-'use strict';
+// @ts-nocheck – flyttet uændret fra assets/js/gallery.js (ADR 0002); typer tilføjes, når WP-16 skriver modulet om.
 
 /**
  * Gallery loader for Skovkrogen 37.
@@ -7,9 +7,15 @@
  * edit it by hand), fills the hero/about images and renders the grid.
  * Alt texts are descriptive per image (i18n key "gallery.alt.<category>/<file>")
  * and, like badges and status messages, follow language changes.
+ *
+ * ES-modul: src/main.js kalder initGallery() én gang; galleriet bygges ved DOMContentLoaded som før.
  */
 
-document.addEventListener('DOMContentLoaded', () => {
+export function initGallery() {
+    document.addEventListener('DOMContentLoaded', setupGallery);
+}
+
+function setupGallery() {
     const container = document.getElementById('gallery-grid');
     let statusKey = null; // 'gallery.error.empty' | 'gallery.error.unavailable' when shown
 
@@ -147,4 +153,4 @@ document.addEventListener('DOMContentLoaded', () => {
             console.error('Could not load gallery', e);
             showStatus('gallery.error.unavailable');
         });
-});
+}
