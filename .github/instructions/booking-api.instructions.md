@@ -61,7 +61,7 @@ Small CommonJS modules, no framework beyond Express:
 - Never store guest links or their hashes; they are computed from `LINK_SECRET`. Store only hashes of login
   codes, sessions and the calendar token. Never log links, codes, cookies, request bodies or e-mail addresses.
 - Error responses: `{ error: "<Danish>", code: "<stable_code>" }` via `ApiError`/`errorBody()`; add new codes to
-  `src/errors.js` and translate them in `src/legacy/i18n.js` (the site's dictionaries).
+  `src/errors.js` and translate them in `src/chapters/k10-skriv/i18n.{da,en,de}.json` (the site's dictionaries).
 - Validate types before any string operation; use the `validator` library for e-mail/phone.
 - HTML only through the `html` tagged template in `src/pages/html.js` (escapes every value); no inline styles or
   scripts (the page CSP forbids them). Owner pages are in Danish; guest pages and mails use the enquiry's language.
