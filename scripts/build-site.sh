@@ -33,12 +33,15 @@ node pipeline/images/build.mjs
 rm -rf "$OUT"
 npx --no-install vite build --outDir "$OUT" --emptyOutDir --logLevel warn
 cp gallery_data.json .nojekyll "$OUT"/
-mkdir -p "$OUT/assets/fonts/inter"
 cp -R assets/images "$OUT/assets/"
 # The placeholder stylesheet is a build input for pages that import it, not a public file
 rm -f "$OUT/assets/images/generated/placeholders.css"
-# The fonts themselves are hashed into assets/app/; their licence stays at its old address
-cp assets/fonts/inter/OFL.txt "$OUT/assets/fonts/inter/"
+# The fonts themselves are hashed into assets/app/; each family's licence (OFL) is published
+# at assets/fonts/<family>/OFL.txt
+for licence in assets/fonts/*/OFL.txt; do
+  mkdir -p "$OUT/$(dirname "$licence")"
+  cp "$licence" "$OUT/$licence"
+done
 
 if [ -n "$API_URL" ]; then
   python3 - "$OUT/index.html" "$API_URL" <<'PY'
