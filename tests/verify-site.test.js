@@ -79,7 +79,7 @@ test('verify: et style-attribut fejler', (t) => {
 test('verify: et eksternt billede fejler', (t) => {
     if (!requireBuild(t, '_site', 'npm run build')) return;
     const site = copyOf('_site', (s) => editFile(s, 'index.html', (h) => h.replace('</main>', '<img src="https://images.example.org/x.png" alt=""></main>')));
-    expectFailure(site, /External resources loaded on page load: \['https:\/\/images\.example\.org\/x\.png'\]/);
+    expectFailure(site, /external resources loaded on page load: \['https:\/\/images\.example\.org\/x\.png'\]/i);
 });
 
 test('verify: en ekstern URL i et JS-bundt fejler, Google Maps-strengen gør ikke', (t) => {

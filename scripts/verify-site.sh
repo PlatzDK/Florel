@@ -221,9 +221,14 @@ for page in pages:
         errors.append(f"{rel}: style= attribute (blocked by style-src 'self')")
     if re.search(r"<style[\s>]", html):
         errors.append(f"{rel}: <style> element")
+    # Data blocks are never run: structured data, and the runtime dictionary (validated in the block above)
     for m in re.finditer(r"<script\b([^>]*)>", html):
-        if not re.search(r'(?:^|\s)src="', m.group(1)) and 'type="application/ld+json"' not in m.group(1):
-            errors.append(f"{rel}: inline script <script{m.group(1)}>")
+        attrs = m.group(1)
+        if re.search(r'(?:^|\s)src="', attrs) or 'type="application/ld+json"' in attrs:
+            continue
+        if re.fullmatch(r'\s*type="application/json" id="i18n-runtime"\s*', attrs):
+            continue
+        errors.append(f"{rel}: inline script <script{attrs}>")
     if re.search(r'\son[a-z]+="', html):
         errors.append(f"{rel}: inline event handler attribute")
 
