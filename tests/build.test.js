@@ -39,9 +39,9 @@ test('the output contains only the expected public files', (t) => {
         /^index\.html$/,
         /^gallery_data\.json$/,
         /^\.nojekyll$/,
-        /^assets\/app\/[\w.-]+-[\w-]{8}\.(js|css|woff2)$/,
+        /^assets\/app\/[\w.-]+-[\w-]{8}\.(js|css|woff2|svg|png)$/,
         /^assets\/images\/gallery\/[a-z_]+\/[\w.-]+\.webp$/,
-        /^assets\/fonts\/inter\/OFL\.txt$/,
+        /^assets\/fonts\/(inter|newsreader|jetbrains-mono)\/OFL\.txt$/,
     ];
     const files = listFiles(SITE);
     const unexpected = files.filter((f) => !allowed.some((re) => re.test(f)));
@@ -71,6 +71,39 @@ test('no inline scripts, style elements or style attributes in the built page', 
     assert.doesNotMatch(css, /url\(\s*['"]?data:/);
 });
 
+test('the built CSS keeps the existing tokens and carries the design system v2 tokens (WP-03, AK1)', (t) => {
+    if (!requireBuild(t)) return;
+    const html = fs.readFileSync(BUILT, 'utf8');
+    const css = fs.readFileSync(path.join(SITE, /href="\.\/(assets\/app\/[^"]+\.css)"/.exec(html)[1]), 'utf8');
+    // Existing tokens: Tailwind emits only those the site uses (junebug is unused today); the
+    // values of those it emits are unchanged
+    const existing = {
+        '--color-forest': '#0f1612', '--color-peat': '#1a1e1c', '--color-sand': '#e3ddd3',
+        '--color-slate': '#2c3534', '--color-teal': '#1b3b36', '--color-smoke': '#8a9694',
+        '--color-copper': '#b87d4b', '--color-rust': '#9a5b38', '--color-junebug': '#4a3b4f',
+    };
+    for (const [name, value] of Object.entries(existing)) {
+        for (const m of css.matchAll(new RegExp(`${name}:([^;}]+)`, 'g'))) assert.equal(m[1], value, name);
+    }
+    assert.ok(css.includes('--color-forest:#0f1612') && css.includes('--color-copper:#b87d4b'));
+    // New tokens (02-designsystem, sections 1, 4 and 6) are always emitted (@theme static, :root)
+    const tokens = {
+        '--color-night': '#080c0a', '--color-moon': '#a7b6c2', '--color-ember': '#e2a66b',
+        '--color-mist': '#c9c3b8', '--color-moss': '#5e6b4e', '--color-reed': '#a69a6a',
+        '--ease-strom': 'cubic-bezier(.22, 1, .36, 1)', '--ease-tidevand': 'cubic-bezier(.65, 0, .35, 1)',
+        '--ease-linear': 'linear', '--a-ratio': '.9',
+        '--dur-1': '.12s', '--dur-2': '.24s', '--dur-3': '.48s', '--dur-4': '.9s', '--dur-5': '1.6s',
+    };
+    for (const [name, value] of Object.entries(tokens)) {
+        assert.ok(css.includes(`${name}:${value}`), `${name}:${value} missing in the built CSS`);
+    }
+    assert.match(css, /--font-voice:Newsreader,/);
+    assert.match(css, /--font-data:"JetBrains Mono",/);
+    for (const family of ['Newsreader', 'JetBrains Mono']) {
+        assert.match(css, new RegExp(`@font-face\\{font-family:${family};[^}]*font-display:swap;src:url\\(\\./[\\w-]+\\.woff2\\)`), `${family} @font-face`);
+    }
+});
+
 test('the built markup is the source markup (Vite only swaps script and stylesheet tags)', (t) => {
     if (!requireBuild(t)) return;
     let built = fs.readFileSync(BUILT, 'utf8');
@@ -81,7 +114,7 @@ test('the built markup is the source markup (Vite only swaps script and styleshe
 
     const normalise = (html) => html
         .replace(/<script\b[^>]*><\/script>\s*/g, '')
-        .replace(/<link rel="(?:stylesheet|preload)"[^>]*>\s*/g, '')
+        .replace(/<link rel="(?:stylesheet|preload|icon|apple-touch-icon)"[^>]*>\s*/g, '')
         .replace(/\svite-ignore\b/g, '')
         .replace(/\s+/g, ' ');
     const a = normalise(source);
@@ -94,4 +127,7 @@ test('the built markup is the source markup (Vite only swaps script and styleshe
     // The links that were swapped point at built files
     assert.match(built, /<link rel="preload" href="\.\/assets\/app\/inter-latin-400-normal-[\w-]+\.woff2" as="font" type="font\/woff2" crossorigin>/);
     assert.match(built, /<link rel="stylesheet" crossorigin href="\.\/assets\/app\/[\w-]+\.css">/);
+    assert.match(built, /<link rel="icon" href="\.\/assets\/app\/favicon-32-[\w-]+\.png" sizes="32x32" type="image\/png">/);
+    assert.match(built, /<link rel="icon" href="\.\/assets\/app\/favicon-[\w-]+\.svg" type="image\/svg\+xml">/);
+    assert.match(built, /<link rel="apple-touch-icon" href="\.\/assets\/app\/apple-touch-icon-[\w-]+\.png">/);
 });

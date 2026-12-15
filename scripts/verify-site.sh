@@ -11,6 +11,11 @@ test -f "$SITE/.nojekyll" || fail ".nojekyll missing"
 for w in 300 400 600 800; do
   compgen -G "$SITE/assets/app/inter-latin-$w-normal-*.woff2" >/dev/null || fail "Inter $w missing in assets/app/"
 done
+compgen -G "$SITE/assets/app/newsreader-latin-400-italic-*.woff2" >/dev/null || fail "Newsreader missing in assets/app/"
+compgen -G "$SITE/assets/app/jetbrains-mono-latin-400-normal-*.woff2" >/dev/null || fail "JetBrains Mono missing in assets/app/"
+for licence in assets/fonts/*/OFL.txt; do
+  test -f "$SITE/$licence" || fail "Font licence missing in output: $licence"
+done
 
 python3 - "$SITE" <<'PY'
 import json, pathlib, re, sys
@@ -104,7 +109,32 @@ if errors:
     sys.exit(1)
 PY
 
-if find "$SITE" \( -name '.env*' -o -name '*.py' -o -name '*.sh' -o -name 'server.js' -o -name 'package*.json' -o -name 'node_modules' -o -name 'tailwind.config.js' -o -name '*.md' -o -name '*.map' -o -name 'vite.config.*' -o -name 'jsconfig.json' -o -path "$SITE/src" \) | grep -q .; then
+# Design system (WP-03): font budget, a single font preload, favicons on every page
+python3 - "$SITE" <<'PY'
+import pathlib, re, sys
+site = pathlib.Path(sys.argv[1])
+errors = []
+FONT_BUDGET = 140_000  # bytes of woff2 in all (docs/experience/02-designsystem.md, section 3)
+fonts = sorted((site / "assets" / "app").glob("*.woff2"))
+total = sum(f.stat().st_size for f in fonts)
+if total > FONT_BUDGET:
+    errors.append(f"Fonts total {total} bytes, budget {FONT_BUDGET}: {[f.name for f in fonts]}")
+for page in sorted(site.rglob("index.html")):
+    html = page.read_text(encoding="utf-8")
+    name = page.relative_to(site)
+    preloads = re.findall(r'<link rel="preload"[^>]*>', html)
+    if len(preloads) != 1 or not re.search(r'href="(?:\.\./|\./)assets/app/inter-latin-400-normal-[\w-]+\.woff2" as="font"', preloads[0]):
+        errors.append(f"{name}: expected exactly one font preload (Inter 400), found {preloads}")
+    for rel, ext in [("icon", "svg"), ("icon", "png"), ("apple-touch-icon", "png")]:
+        if not re.search(rf'<link rel="{rel}" href="(?:\.\./|\./)assets/app/[\w-]+\.{ext}"', html):
+            errors.append(f"{name}: favicon link missing: rel={rel} .{ext}")
+print(f"Fonts: {total} of {FONT_BUDGET} bytes ({len(fonts)} files)")
+if errors:
+    print("\n".join(errors))
+    sys.exit(1)
+PY
+
+if find "$SITE" \( -name '.env*' -o -name '*.py' -o -name '*.sh' -o -name 'server.js' -o -name 'package*.json' -o -name 'node_modules' -o -name 'tailwind.config.js' -o -name '*.md' -o -name '*.map' -o -name 'vite.config.*' -o -name 'jsconfig.json' -o -name '*.mjs' -o -name '*specimen*' -o -path "$SITE/src" -o -path "$SITE/dev" -o -path "$SITE/tools" \) | grep -q .; then
   fail "Non-public files found in site output"
 fi
 echo "Site verified: $SITE"
