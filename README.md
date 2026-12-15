@@ -32,7 +32,23 @@ npm test                                         # translations, build output, p
 TEST_DATABASE_URL=postgres://… npm test          # also the browser journey (needs
                                                  # `BOOKING_API_URL=https://booking-api.florel.test npm run build`
                                                  # and Playwright Chromium)
+npm run verify                                   # the built _site: CSP, inline code, external URLs, test hooks, budgets
 ```
+
+The quality harness ([docs/experience/05-kvalitet.md](docs/experience/05-kvalitet.md), WP-05) runs in CI on
+every pull request. Locally it needs both builds and Playwright Chromium (`npx playwright install chromium`):
+
+```bash
+export BOOKING_API_URL=https://booking-api.florel.test
+npm run build && npm run build:test              # _site/ and _site-test/ (test hooks; never published)
+npm run test:browser                             # visual, a11y (axe), privacy/network, CSP, test hooks
+npm run test:browser -- --update-snapshots       # new visual baselines after an intended change (review the PNGs)
+npm run budget                                   # gzip sizes against budgets.json
+CHROME_PATH="$(node -e "console.log(require('playwright').chromium.executablePath())")" npm run lighthouse
+```
+
+Every browser test fails on a CSP violation, a page error, a console error or a request to another origin. The
+visual baselines in `tests/visual/*-snapshots/` are rendered on Linux; on another OS, compare in CI.
 
 ## Gallery data generation
 
