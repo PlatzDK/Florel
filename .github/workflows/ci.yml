@@ -136,6 +136,8 @@ jobs:
           path: |
             playwright-report/
             .lighthouseci/
+          # .lighthouseci/ is a hidden folder, which upload-artifact leaves out unless told otherwise
+          include-hidden-files: true
           if-no-files-found: ignore
           retention-days: 14
 

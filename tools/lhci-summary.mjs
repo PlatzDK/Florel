@@ -35,7 +35,7 @@ export function summarize(dir) {
 
     const lines = ['### Lighthouse (mobil, simuleret 4G)', ''];
     for (const [url, runs] of byUrl) {
-        /** @type {{ audits: Record<string, { numericValue: number }> }[]} */
+        /** @type {{ audits: Record<string, { numericValue: number, details?: { items?: { score?: number, node?: { selector?: string } }[] } }> }[]} */
         const reports = runs.map((r) => JSON.parse(fs.readFileSync(path.resolve(dir, r.jsonPath), 'utf8')));
         const representative = runs.find((r) => r.isRepresentativeRun) || runs[0];
         lines.push(`**${new URL(url).pathname}**, ${runs.length} kørsler, median`, '', '| Måling | Median | Budget |', '|---|---:|---|');
@@ -46,7 +46,11 @@ export function summarize(dir) {
         const scores = Object.entries(representative.summary)
             .map(([name, score]) => `${name} ${Math.round(score * 100)}`)
             .join(' · ');
-        lines.push('', `Kategorier: ${scores}`, '');
+        lines.push('', `Kategorier: ${scores}`);
+        // Where the layout shifts come from (representative run), so a CLS near the budget can be traced
+        const shifts = (reports[runs.indexOf(representative)].audits['layout-shifts']?.details?.items || []).filter((i) => (i.score || 0) >= 0.0005);
+        if (shifts.length) lines.push('', `Layoutskift: ${shifts.slice(0, 3).map((i) => `\`${i.node?.selector || '?'}\` ${(i.score || 0).toFixed(3).replace('.', ',')}`).join(' · ')}`);
+        lines.push('');
     }
     return lines.join('\n');
 }
