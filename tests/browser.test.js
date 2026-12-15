@@ -180,7 +180,11 @@ test('browser journey on /, /en/ and /de/: dates, errors, retry, success, lost l
         assert.ok(await page.evaluate(() => document.fonts.check('16px Inter')), `${label}: Inter loaded`);
         assert.equal(await page.locator('#gallery-grid figure img').count(), 17, `${label}: gallery rendered`);
         // The gallery loads from the site root, also in /en/ and /de/, with alt texts in the page's language
-        assert.ok(await page.evaluate(() => [...document.querySelectorAll('#gallery-grid img')].slice(0, 3).every((img) => img.complete)), `${label}: images load`);
+        // (lazy: bring them into view, then wait – naturalWidth > 0 means fetched and decoded, not just "complete")
+        await page.locator('#gallery-grid img').first().scrollIntoViewIfNeeded();
+        await page
+            .waitForFunction(() => [...document.querySelectorAll('#gallery-grid img')].slice(0, 3).every((img) => img.complete && img.naturalWidth > 0), null, { timeout: 10000 })
+            .catch(() => assert.fail(`${label}: images load`));
         assert.equal(await page.locator('#gallery-grid img').first().getAttribute('alt'), tr['gallery.alt.living_room/IMG_0704'], label);
 
         // Hero CTA is visible (mobile too) and speaks of an enquiry
