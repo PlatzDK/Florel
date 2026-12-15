@@ -86,11 +86,17 @@ jobs:
       - name: Typecheck (src/, JSDoc)
         run: npm run typecheck
       - name: Build
+        id: build
         env:
           # A fixed test origin: the browser journey routes it to a local API
           BOOKING_API_URL: https://booking-api.florel.test
         run: npm run build
-      - name: Verify
+      - name: Build with test hooks (never published)
+        id: build-test
+        env:
+          BOOKING_API_URL: https://booking-api.florel.test
+        run: npm run build:test
+      - name: Verify (CSP, inline, external URLs, test hooks, budgets)
         run: npm run verify
       - name: Install Chromium
         run: npx playwright install --with-deps chromium
@@ -98,7 +104,22 @@ jobs:
         env:
           TEST_DATABASE_URL: postgres://florel:florel@localhost:5432/florel_test
           REQUIRE_BROWSER_TEST: "1"
+          REQUIRE_TEST_BUILD: "1"
         run: npm test
+      # The quality harness (docs/experience/05-kvalitet.md) runs even if an earlier test failed,
+      # so one CI run reports everything; it needs both builds.
+      - name: Quality harness (visual, a11y, privacy, CSP)
+        if: ${{ !cancelled() && steps.build.outcome == 'success' && steps.build-test.outcome == 'success' }}
+        run: npx playwright test
+      - name: Lighthouse CI (mobile, 3 runs, median)
+        id: lighthouse
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        run: |
+          export CHROME_PATH="$(node -e "console.log(require('playwright').chromium.executablePath())")"
+          npx lhci autorun
+      - name: Lighthouse summary
+        if: ${{ !cancelled() && steps.lighthouse.outcome != 'skipped' && hashFiles('.lighthouseci/reports/manifest.json') != '' }}
+        run: node tools/lhci-summary.mjs
       - name: Upload screenshots
         if: always()
         uses: actions/upload-artifact@v7
@@ -107,6 +128,18 @@ jobs:
           path: test-results/
           if-no-files-found: ignore
           retention-days: 7
+      - name: Upload quality reports (Playwright, Lighthouse)
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: quality-reports
+          path: |
+            playwright-report/
+            .lighthouseci/
+          # .lighthouseci/ is a hidden folder, which upload-artifact leaves out unless told otherwise
+          include-hidden-files: true
+          if-no-files-found: ignore
+          retention-days: 14
 
   secrets:
     name: Secret scan
