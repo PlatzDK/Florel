@@ -1,0 +1,18 @@
+{
+  "privacy.tagline": "Persondata",
+  "privacy.title": "Privatliv",
+  "privacy.collected.label": "Hvad indsamles",
+  "privacy.collected.value": "Når du sender en forespørgsel: navn, e-mail, telefon (valgfrit), ankomst- og afrejsedato, antal gæster, din besked og dit sprogvalg, så vi kan skrive til dig på dit sprog.",
+  "privacy.purpose.label": "Formål",
+  "privacy.purpose.value": "At ejeren kan vurdere og besvare din forespørgsel og administrere et eventuelt ophold.",
+  "privacy.flow.label": "Hvor data behandles",
+  "privacy.flow.value": "Formularen sendes fra din browser til et separat booking-API og gemmes i dets database – ikke hos GitHub Pages, som kun viser denne side. Ejeren får forespørgslen pr. e-mail via en mailudbyder. Du får kvittering og svar pr. e-mail med et personligt link til din forespørgsel.",
+  "privacy.access.label": "Adgang",
+  "privacy.access.value": "Kun ejeren og den, der driver booking-API’et, har adgang. Dit personlige link viser kun din egen forespørgsel – del det ikke med andre. Oplysninger om andre gæster eller ledige datoer vises aldrig offentligt.",
+  "privacy.technical.label": "Teknisk",
+  "privacy.technical.value": "Siden hostes på GitHub Pages, som behandler tekniske data som IP-adresse, når siden hentes. Booking-API’et kontaktes først, når du sender formularen. Dit sprogvalg gemmes lokalt i din browser. Siden bruger ingen analyse- eller sporingscookies, og kortet indlæses først, når du klikker.",
+  "privacy.retention.label": "Opbevaring",
+  "privacy.retention.value": "Opbevaringsperioden er endnu ikke fastsat af ejeren.",
+  "privacy.rights.label": "Dine rettigheder og kontakt",
+  "privacy.rights.value": "Du kan bede om indsigt i eller sletning af dine oplysninger. Oplysninger om den dataansvarlige og en kontaktadresse er endnu ikke offentliggjort af ejeren."
+}

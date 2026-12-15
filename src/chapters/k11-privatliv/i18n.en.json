@@ -1,0 +1,18 @@
+{
+  "privacy.tagline": "Personal data",
+  "privacy.title": "Privacy",
+  "privacy.collected.label": "What is collected",
+  "privacy.collected.value": "When you send an enquiry: name, e-mail, phone (optional), arrival and departure date, number of guests, your message and your language, so we can write to you in it.",
+  "privacy.purpose.label": "Purpose",
+  "privacy.purpose.value": "To let the owner review and answer your enquiry and manage a possible stay.",
+  "privacy.flow.label": "Where data is processed",
+  "privacy.flow.value": "The form is sent from your browser to a separate booking API and stored in its database – not on GitHub Pages, which only serves this page. The owner receives the enquiry by e-mail via a mail provider. You receive a receipt and replies by e-mail with a personal link to your enquiry.",
+  "privacy.access.label": "Access",
+  "privacy.access.value": "Only the owner and whoever operates the booking API have access. Your personal link only shows your own enquiry – do not share it. Information about other guests or availability is never shown publicly.",
+  "privacy.technical.label": "Technical",
+  "privacy.technical.value": "The site is hosted on GitHub Pages, which processes technical data such as your IP address when the page is loaded. The booking API is only contacted when you send the form. Your language choice is stored locally in your browser. The site uses no analytics or tracking cookies, and the map only loads when you click.",
+  "privacy.retention.label": "Retention",
+  "privacy.retention.value": "The retention period has not yet been set by the owner.",
+  "privacy.rights.label": "Your rights and contact",
+  "privacy.rights.value": "You can request access to or deletion of your data. Details of the data controller and a contact address have not yet been published by the owner."
+}

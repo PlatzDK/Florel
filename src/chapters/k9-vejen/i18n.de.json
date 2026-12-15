@@ -1,0 +1,21 @@
+{
+  "location.tagline": "Wegbeschreibung",
+  "location.title": "Anreise",
+  "location.address.label": "Adresse",
+  "location.address.value": "Skovkrogen 37, Silkeborg",
+  "location.address.note": "Mitteljütland, Dänemark",
+  "location.car.label": "Mit dem Auto",
+  "location.car.value": "Ca. 20 Min. vom Zentrum Silkeborg",
+  "location.car.note": "Auto ist die einzige Verkehrsoption",
+  "location.parking.label": "Parken",
+  "location.parking.value": "Direkt an der Hütte",
+  "location.parking.note": "Platz für 2–3 Fahrzeuge auf dem Grundstück",
+  "location.gps.label": "GPS / Navigation",
+  "location.gps.value": "Skovkrogen 37, Silkeborg",
+  "location.gps.note": "Route offline herunterladen – GPS-Empfang im Wald kann eingeschränkt sein",
+  "location.open.maps": "In Google Maps öffnen",
+  "location.open.maps.new": "(öffnet in neuem Fenster)",
+  "location.map.title": "Karte von Skovkrogen 37, Silkeborg",
+  "location.map.load": "Karte anzeigen (Google Maps)",
+  "location.map.notice": "Die Karte wird erst beim Klick von Google geladen. Google kann dabei Ihre IP-Adresse erfassen und Cookies setzen."
+}

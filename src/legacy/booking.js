@@ -22,6 +22,8 @@
  * ES-modul: src/main.js kalder initBooking() én gang, før DOMContentLoaded (som det tidligere script).
  */
 
+import { pageLang } from '../core/i18n.js';
+
 export function initBooking() {
     const form = document.getElementById('booking-form');
     if (!form) return;
@@ -75,7 +77,8 @@ export function initBooking() {
     }
 
     function currentLanguage() {
-        const lang = window.__currentLang || document.documentElement.lang || 'da';
+        // The page's language (WP-02: one page per language, translated at build)
+        const lang = pageLang();
         return LANGUAGES.includes(lang) ? lang : 'da';
     }
 
