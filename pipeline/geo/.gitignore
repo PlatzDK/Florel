@@ -1,0 +1,2 @@
+# Rådata hentet af "python -m geopipe fetch" (kan indeholde store GeoTIFF-filer)
+.cache/

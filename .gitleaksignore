@@ -10,3 +10,6 @@ bdef9f81092c56e7948c7163743726b4a21f601c:booking-api/test/api.test.js:generic-ap
 # build, der ikke længere findes i repoet eller bruges af sitet. Historikken
 # omskrives ikke uden ejerens mandat; se docs/launch-checklist.md.
 adb27af49e589f263fed03b530f98d657120182c:.next/server/server-reference-manifest.json:generic-api-key:4
+# Falsk API-nøgle i geo-pipelinens hentetest (WP-07), ikke en hemmelighed; omdøbt
+# til en værdi med lav entropi, men linjen findes i den allerede pushede commit 20c866d.
+20c866dfb8f42ba83c85f1b9e7c1b85e55976dc0:pipeline/geo/tests/test_fetch.py:generic-api-key:19
