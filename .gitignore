@@ -41,10 +41,14 @@ pip-delete-this-directory.txt
 artifacts/
 agent_memory.json
 
-# GitHub Pages build output
+# GitHub Pages build output, and the same build with test hooks (npm run build:test)
 _site/
+_site-test/
 
 # Image variants from pipeline/images/build.mjs (built in CI, cached there by file hash)
 assets/images/generated/
 
 test-results/
+# Quality harness reports (Playwright HTML report, Lighthouse CI)
+playwright-report/
+.lighthouseci/

@@ -1,0 +1,10 @@
+{
+  "$comment": "Ydelsesbudgetter fra docs/experience/03-arkitektur.md afsnit 7, i bytes efter gzip -9 (1 KB = 1000 B). Håndhæves af tools/budget.mjs, som scripts/verify-site.sh kalder. Hver JS-fil i buildet skal være dækket: enten som JS før interaktion på en side eller af et filmønster. Kapitel- og GL-bundter skal navngives, så de rammer deres mønster (WP-08, WP-20). LCP, CLS og TBT håndhæves af Lighthouse CI (lighthouserc.json); skrifter og herobillede af verify-site.sh og billedpipelinen.",
+  "budgets": [
+    { "name": "HTML pr. sprog", "files": "**/index.html", "each": 45000 },
+    { "name": "CSS", "files": "assets/app/*.css", "total": 35000 },
+    { "name": "JS før interaktion (pr. side)", "initialJs": true, "total": 45000 },
+    { "name": "JS pr. N1-kapitel", "files": "assets/app/chapter-*.js", "each": 25000 },
+    { "name": "GL-bundt", "files": "assets/app/gl-*.js", "total": 220000 }
+  ]
+}

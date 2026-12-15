@@ -95,6 +95,33 @@ applyTo: "index.html,assets/**,src/**"
   'unsafe-inline'`, `ws:` for live reload); `scripts/verify-site.sh` fails if the built CSP differs from
   `index.html`. Vite inlines no assets (`assetsInlineLimit: 0`), so there are no `data:` URLs.
 
+## Quality harness (WP-05)
+
+The Definition of Done in `docs/experience/05-kvalitet.md` is enforced in CI; a chapter adds its tests through
+the shared fixture, it does not build its own.
+
+- **Fixture** (`tests/fixtures/site.js`): `const { test, expect } = require('../fixtures/site.js')`. Every test
+  fails on a CSP violation (`securitypolicyviolation`), a page error, a console error, a same-origin 4xx/5xx or
+  a request to another origin (blocked and reported). Allow an expected third-party request with
+  `audit.allow(matcher, handler)` – only after the click that causes it. The clock is frozen at
+  2026-06-21 12:00 (`fixedTime`), locale da-DK, Europe/Copenhagen.
+- **Test hooks** (`src/core/test-hooks.js`, only in `npm run build:test`): `florel.goto({ tier, at, chapter, p })`
+  and `florel.ready()` (= `window.__florel.stage.ready`). An invalid hook throws (`Testkrog: …`), so a typo
+  fails the test instead of testing something else. Chapters are `<section data-chapter="<id>">`.
+- **Visual:** `toHaveScreenshot` at 375 and 1280 px with `flatImages: true` (photos replaced by flat boxes of
+  the same size, so the baseline is about layout and text) and no pixel tolerance. A chapter adds shots at
+  p = 0, 0.33, 0.66 and 1. Update baselines only for an intended change, and look at the PNGs in the diff.
+- **a11y:** axe (WCAG 2.2 AA tags) with and without reduced motion: no violations. "Incomplete" results are
+  listed as annotations for manual review. A visible label must be part of the accessible name (WCAG 2.5.3):
+  add hidden text with `sr-only` instead of an `aria-label` that replaces it.
+- **Network:** everything same-origin until the map is clicked; the booking API only on submit.
+- **Build:** `scripts/verify-site.sh` checks the CSP against the target in `03-arkitektur.md` §6 directive by
+  directive, no `style=`/inline code on any page, no external URLs in JS bundles (allowed: the Google Maps embed
+  and link, XML namespaces), no test hooks, and the gzip budgets in `budgets.json` (`tools/budget.mjs`). Every
+  JS file must fall under a budget: name chapter bundles `chapter-*` and GL bundles `gl-*`.
+- **Lighthouse CI** (`lighthouserc.json`): mobile, 3 runs, median; LCP ≤ 2.5 s, CLS ≤ 0.05 and TBT ≤ 200 ms fail
+  the job; LCP 2.0 s and the category scores warn.
+
 ## Booking form
 
 - The form reads its API URL from `data-api-url` on `#booking-form`. It is empty in the source and set at
