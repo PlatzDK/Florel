@@ -14,11 +14,15 @@ vite.config.mjs             Vite build (hashed output in assets/app/, relative p
 jsconfig.json               Type-checking of src/ (JSDoc, tsc --noEmit --checkJs: npm run typecheck)
 src/
   main.js                   Entry: imports the legacy modules and starts them in their original order
+  core/i18n.js              Page language, runtime dictionary t(key), siteUrl(), language links and note
   core/store.js             Small pub/sub state (createStore)
   core/flags.js             Feature flags per chapter/level (unknown flag = off)
   core/test-hooks.js        Test hooks ?tier, ?at, ?chapter&p, window.__florel (only in VITE_TEST_HOOKS=1 builds)
   chapters/<id>/chapter.html  Markup per chapter, merged into index.html at build and in dev
-  legacy/i18n.js            DA/EN/DE translations (side-effect module: window.setLang, langchange)
+  chapters/<id>/i18n.{da,en,de}.json  The chapter's texts per language
+  i18n/common.{da,en,de}.json  Texts outside the chapters (nav, footer, <title>, meta description)
+  i18n/runtime.json         Keys JavaScript sets at runtime (only these reach the page's runtime dictionary)
+  legacy/i18n.js            Thin bridge for the legacy modules (window.__i18n, langchange, setLang → other page)
   legacy/booking.js         Booking enquiry form (initBooking)
   legacy/gallery.js         Gallery loader from gallery_data.json (initGallery)
   legacy/map.js             Click-to-load Google Maps (initMap)
@@ -32,6 +36,7 @@ assets/
   images/generated/         AVIF/WebP variants, placeholders and images.json (built, not committed)
 pipeline/images/build.mjs   Image variants with sharp (npm run images; build-site.sh and npm run dev run it)
 tools/vite-plugin-include.js  Chapter includes (Vite plugin + expandIncludes() for tests)
+tools/vite-plugin-i18n.js     One page per language: /, /en/, /de/ (Vite plugin + renderPage() for tests)
 tools/budget.mjs            Bundle budgets: gzip sizes in a build against budgets.json (called by verify-site.sh)
 tools/lhci-summary.mjs      Lighthouse CI result as a table in the CI job summary
 budgets.json                Size budgets from docs/experience/03-arkitektur.md §7
@@ -75,8 +80,10 @@ gallery_data.json           Auto-generated gallery manifest (do not edit manuall
 
 ## Language & locale
 
-The site is translated into Danish, English and German by `src/legacy/i18n.js` (DA is the default and the
-HTML fallback). Every new UI string needs all three languages. Guest mails and the guest page use the
+The site has one page per language, rendered at build: `/` (Danish, the default and `x-default`), `/en/` and
+`/de/` (`tools/vite-plugin-i18n.js`). The texts live in `src/i18n/common.*.json` and
+`src/chapters/<id>/i18n.*.json`; every new UI string needs all three languages (the build fails otherwise).
+Switching language is a link; the stored choice only shows a discreet note, never a redirect. Guest mails and the guest page use the
 enquiry's language (`booking-api/src/i18n.js`, also DA/EN/DE). The owner inbox and owner mails are Danish.
 API error texts are Danish; the API also returns stable error `code`s that the frontend translates.
 

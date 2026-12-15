@@ -8,8 +8,13 @@
  * under /Florel-closed/ has the API URL removed, as a build without
  * BOOKING_API_URL would.
  *
+ * Each language has its own page (WP-02): the journey runs on /Florel/ (da),
+ * /Florel/en/ and /Florel/de/, and expects its texts from the dictionaries.
+ * A second test checks the pages without JavaScript and the language links.
+ *
  * Requires: `BOOKING_API_URL=https://booking-api.florel.test npm run build`,
- * Playwright with Chromium, and TEST_DATABASE_URL.
+ * Playwright with Chromium, and TEST_DATABASE_URL (the language test needs
+ * only the build and Playwright).
  */
 
 const test = require('node:test');
@@ -18,11 +23,14 @@ const fs = require('fs');
 const http = require('http');
 const path = require('path');
 const crypto = require('crypto');
+const { loadDictionaries } = require('../tools/vite-plugin-i18n.js');
 
 const ROOT = path.join(__dirname, '..');
 const SITE = path.join(ROOT, '_site');
 const BUILT_HTML = fs.existsSync(path.join(SITE, 'index.html')) ? fs.readFileSync(path.join(SITE, 'index.html'), 'utf8') : '';
 const API_URL = (/data-api-url="([^"]*)"/.exec(BUILT_HTML) || [])[1] || '';
+/** The texts each page should show, per language */
+const T = loadDictionaries(path.join(ROOT, 'src')).dicts;
 
 let playwright = null;
 try {
@@ -31,11 +39,12 @@ try {
     playwright = null;
 }
 
-function skipReason() {
+function skipReason({ api = true } = {}) {
     if (!/assets\/app\/[^"]+\.css/.test(BUILT_HTML)) return 'site not built (npm run build)';
-    if (!API_URL) return 'site built without BOOKING_API_URL (BOOKING_API_URL=https://booking-api.florel.test npm run build)';
+    if (api && !API_URL) return 'site built without BOOKING_API_URL (BOOKING_API_URL=https://booking-api.florel.test npm run build)';
     if (!playwright) return 'playwright not installed';
-    if (!process.env.TEST_DATABASE_URL) return 'TEST_DATABASE_URL not set';
+    if (!fs.existsSync(playwright.chromium.executablePath())) return 'Playwright Chromium not installed (npx playwright install chromium)';
+    if (api && !process.env.TEST_DATABASE_URL) return 'TEST_DATABASE_URL not set';
     return null;
 }
 
@@ -46,13 +55,15 @@ function startStatic() {
         const url = new URL(req.url, 'http://x');
         const prefix = ['/Florel/', '/Florel-closed/'].find((p) => url.pathname.startsWith(p));
         if (!prefix) { res.writeHead(404); return res.end(); }
-        let rel = decodeURIComponent(url.pathname.slice(prefix.length)) || 'index.html';
+        let rel = decodeURIComponent(url.pathname.slice(prefix.length));
+        if (rel === '' || rel.endsWith('/')) rel += 'index.html'; // /Florel/en/ → en/index.html, as GitHub Pages does
         const file = path.join(SITE, rel);
         if (!file.startsWith(SITE) || !fs.existsSync(file) || fs.statSync(file).isDirectory()) { res.writeHead(404); return res.end(); }
         res.writeHead(200, { 'Content-Type': TYPES[path.extname(file)] || 'application/octet-stream' });
-        if (prefix === '/Florel-closed/' && rel === 'index.html') {
+        if (prefix === '/Florel-closed/' && rel.endsWith('index.html')) {
             // As built without BOOKING_API_URL
-            return res.end(BUILT_HTML.replace(`data-api-url="${API_URL}"`, 'data-api-url=""').replace(`connect-src 'self' ${API_URL};`, "connect-src 'self';"));
+            const html = fs.readFileSync(file, 'utf8');
+            return res.end(html.replace(`data-api-url="${API_URL}"`, 'data-api-url=""').replace(`connect-src 'self' ${API_URL};`, "connect-src 'self';"));
         }
         return fs.createReadStream(file).pipe(res);
     });
@@ -69,7 +80,7 @@ function todayCph() {
     return `${p.year}-${p.month}-${p.day}`;
 }
 
-test('browser journey: languages, dates, errors, retry, success, lost link, closed form, keyboard, map, 375px + desktop', { timeout: 120000 }, async (t) => {
+test('browser journey on /, /en/ and /de/: dates, errors, retry, success, lost link, closed form, keyboard, map, 375px + desktop', { timeout: 180000 }, async (t) => {
     const reason = skipReason();
     if (reason) {
         // In CI the journey is mandatory: a missing prerequisite is a failure, not a skip.
@@ -147,68 +158,74 @@ test('browser journey: languages, dates, errors, retry, success, lost link, clos
         return { page, problems, context };
     }
 
-    for (const viewport of [{ width: 375, height: 812 }, { width: 1280, height: 900 }]) {
+    // One journey per language page; each sends its enquiry in the page's language (AK3)
+    const journeys = [
+        { lang: 'da', at: '/Florel/', viewport: { width: 375, height: 812 } },
+        { lang: 'en', at: '/Florel/en/', viewport: { width: 1280, height: 900 } },
+        { lang: 'de', at: '/Florel/de/', viewport: { width: 375, height: 812 } },
+    ];
+    for (const [index, { lang, at, viewport }] of journeys.entries()) {
         mode = 'real';
         keys.length = 0;
-        const { page, problems, context } = await openPage(viewport);
-        const label = `${viewport.width}px`;
-        const english = viewport.width > 1000; // the desktop journey sends its enquiry in English
+        const { page, problems, context } = await openPage(viewport, { at });
+        const label = `${lang} ${viewport.width}px`;
+        const tr = T[lang];
+        // Its own address: the API allows three link mails per address and day
+        const email = `gaest-${lang}@example.com`;
+        assert.equal(await page.locator('html').getAttribute('lang'), lang, label);
 
         // Styles and font are local and applied
         const bodyFont = await page.evaluate(() => getComputedStyle(document.body).fontFamily);
         assert.match(bodyFont, /Inter/, label);
         assert.ok(await page.evaluate(() => document.fonts.check('16px Inter')), `${label}: Inter loaded`);
         assert.equal(await page.locator('#gallery-grid figure img').count(), 17, `${label}: gallery rendered`);
+        // The gallery loads from the site root, also in /en/ and /de/, with alt texts in the page's language
+        // (lazy: bring them into view, then wait – naturalWidth > 0 means fetched and decoded, not just "complete")
+        await page.locator('#gallery-grid img').first().scrollIntoViewIfNeeded();
+        await page
+            .waitForFunction(() => [...document.querySelectorAll('#gallery-grid img')].slice(0, 3).every((img) => img.complete && img.naturalWidth > 0), null, { timeout: 10000 })
+            .catch(() => assert.fail(`${label}: images load`));
+        assert.equal(await page.locator('#gallery-grid img').first().getAttribute('alt'), tr['gallery.alt.living_room/IMG_0704'], label);
 
         // Hero CTA is visible (mobile too) and speaks of an enquiry
         const cta = page.locator('main a[href="#booking"]').first();
         assert.ok(await cta.isVisible(), `${label}: hero CTA visible`);
-        assert.equal((await cta.textContent()).trim(), 'Send en forespørgsel');
+        assert.equal((await cta.textContent()).trim(), tr['hero.cta']);
 
         // Nothing is sent to the booking API until the guest submits
         assert.deepEqual(apiRequests, [], `${label}: no API request on page load`);
 
-        // Button translated before first submit, in all languages
+        // Button in the page's language before the first submit
         const button = page.locator('#booking-submit-text');
-        assert.equal(await button.textContent(), 'Send forespørgsel');
-        await page.click('[data-lang-btn="en"]');
-        assert.equal(await button.textContent(), 'Send enquiry');
-        assert.equal(await page.locator('#gallery-grid img').first().getAttribute('alt'), 'Bright living room with dining table, blue sofa and glass cabinet');
-        await page.click('[data-lang-btn="de"]');
-        assert.equal(await button.textContent(), 'Anfrage senden');
-        assert.equal(await page.locator('html').getAttribute('lang'), 'de');
-        await page.click('[data-lang-btn="da"]');
+        assert.equal(await button.textContent(), tr['booking.submit']);
 
         // Date limits in Europe/Copenhagen; departure min = arrival + 1
         const today = todayCph();
         assert.equal(await page.locator('#bf-checkin').getAttribute('min'), today);
         assert.equal(await page.locator('#bf-checkout').getAttribute('min'), addDays(today, 1));
-        const checkin = addDays(today, 30 + (viewport.width % 7));
+        const checkin = addDays(today, 30 + index * 3); // one distinct enquiry per journey
         await page.fill('#bf-checkin', checkin);
         await page.locator('#bf-checkin').dispatchEvent('change');
         assert.equal(await page.locator('#bf-checkout').getAttribute('min'), addDays(checkin, 1));
 
         // Fill the form
         await page.fill('#bf-name', 'Test Gæst');
-        await page.fill('#bf-email', 'gaest@example.com');
+        await page.fill('#bf-email', email);
         await page.fill('#bf-checkout', addDays(checkin, 3));
         await page.selectOption('#bf-guests', '3');
 
-        // 1) Network failure: explicit, translated error; language switch re-translates
+        // 1) Network failure: explicit, translated error
         mode = 'offline';
         await page.click('#booking-submit');
         await page.locator('#booking-error').waitFor({ state: 'visible', timeout: 15000 });
-        assert.match(await page.locator('#booking-error-text').textContent(), /Kunne ikke oprette forbindelse/);
-        assert.equal(await button.textContent(), 'Send forespørgsel', 'button text restored after error');
+        assert.equal(await page.locator('#booking-error-text').textContent(), tr['booking.error.network'], label);
+        assert.equal(await button.textContent(), tr['booking.submit'], 'button text restored after error');
         assert.equal(await page.evaluate(() => document.activeElement.id), 'booking-error', 'focus moved to error');
-        await page.click('[data-lang-btn="en"]');
-        assert.match(await page.locator('#booking-error-text').textContent(), /Could not connect/);
-        await page.click('[data-lang-btn="da"]');
 
         // 2) A 2xx that is not valid JSON is not treated as success
         mode = 'garbage';
         await page.click('#booking-submit');
-        await page.waitForFunction(() => /uventet svar/.test(document.getElementById('booking-error-text').textContent));
+        await page.waitForFunction((text) => document.getElementById('booking-error-text').textContent === text, tr['booking.error.unexpected']);
         assert.ok(await page.locator('#booking-form').isVisible());
 
         // 3) Server-side validation error is shown per field (bypass native validation)
@@ -216,52 +233,48 @@ test('browser journey: languages, dates, errors, retry, success, lost link, clos
         await page.evaluate(() => { document.getElementById('booking-form').noValidate = true; });
         await page.fill('#bf-email', 'not-an-email');
         await page.click('#booking-submit');
-        await page.waitForFunction(() => /Ret de markerede felter/.test(document.getElementById('booking-error-text').textContent));
-        assert.match(await page.locator('#booking-error-list').textContent(), /E-mailadressen er ugyldig/);
+        await page.waitForFunction((text) => document.getElementById('booking-error-text').textContent === text, tr['booking.error.code.validation_failed']);
+        assert.equal(await page.locator('#booking-error-list').textContent(), tr['booking.error.field.email_invalid']);
         assert.equal(await page.locator('#bf-email').getAttribute('aria-invalid'), 'true');
         assert.equal(await page.evaluate(() => document.activeElement.id), 'bf-email');
 
-        // 4) Success after retry: same enquiry reuses the idempotency key, also
-        //    after switching language; the enquiry is stored in the page's language
-        await page.fill('#bf-email', 'gaest@example.com');
-        if (english) await page.click('[data-lang-btn="en"]');
+        // 4) Success after retry: the same enquiry reuses the idempotency key; the enquiry is
+        //    stored in the page's language
+        await page.fill('#bf-email', email);
         await page.click('#booking-submit');
         await page.locator('#booking-success').waitFor({ state: 'visible', timeout: 15000 });
         const reference = (await page.locator('#booking-success-reference').textContent()).trim();
         assert.match(reference, /^[0-9A-F]{8}$/);
-        assert.match(await page.locator('#booking-success').textContent(), english ? /not yet a confirmed booking/ : /ikke en bekræftet booking/);
-        assert.match(await page.locator('#booking-success').textContent(), english ? /personal link/ : /personligt link/);
+        const success = await page.locator('#booking-success').textContent();
+        assert.ok(success.includes(tr['booking.success.text']), `${label}: not yet a confirmed booking`);
+        assert.ok(success.includes(tr['booking.success.mail']), `${label}: personal link`);
         assert.equal(await page.evaluate(() => document.activeElement.id), 'booking-success');
         assert.ok(keys.length >= 4);
         assert.equal(keys[0], keys[1], 'retry after network error reuses the key');
         assert.equal(keys[1], keys[2], 'retry after bad response reuses the key');
         assert.notEqual(keys[3], keys[2], 'changed enquiry gets a new key');
         assert.equal(keys[4], keys[0], 'changing the enquiry back reuses its original key');
-        const rows = await pool.query('SELECT status, language FROM enquiries WHERE email = $1 AND checkin = $2', ['gaest@example.com', checkin]);
-        assert.deepEqual(rows.rows, [{ status: 'received', language: english ? 'en' : 'da' }], 'exactly one enquiry per journey');
-        assert.equal((await pool.query(`SELECT count(*)::int AS n FROM mail_outbox WHERE kind = 'guest_receipt'`)).rows[0].n, english ? 2 : 1);
-        if (english) await page.click('[data-lang-btn="da"]');
+        const rows = await pool.query('SELECT status, language FROM enquiries WHERE email = $1 AND checkin = $2', [email, checkin]);
+        assert.deepEqual(rows.rows, [{ status: 'received', language: lang }], `${label}: exactly one enquiry, in the page's language`);
+        assert.equal((await pool.query(`SELECT count(*)::int AS n FROM mail_outbox WHERE kind = 'guest_receipt'`)).rows[0].n, index + 1);
 
         // 5) Lost link: translated field error, then the same neutral answer for any address
         await page.click('#booking-resend summary');
         await page.fill('#bf-resend-email', 'ikke-en-adresse');
         await page.click('#booking-resend-submit');
-        await page.waitForFunction(() => /E-mailadressen er ugyldig/.test(document.getElementById('booking-resend-status').textContent));
+        await page.waitForFunction((text) => document.getElementById('booking-resend-status').textContent === text, tr['booking.error.field.email_invalid']);
         assert.equal(await page.locator('#bf-resend-email').getAttribute('aria-invalid'), 'true');
         const linkJobs = async () => (await pool.query(`SELECT count(*)::int AS n FROM mail_outbox WHERE kind = 'guest_link'`)).rows[0].n;
         const before = await linkJobs();
-        await page.fill('#bf-resend-email', 'gaest@example.com');
+        await page.fill('#bf-resend-email', email);
         await page.click('#booking-resend-submit');
-        await page.waitForFunction(() => /Hvis vi har en forespørgsel/.test(document.getElementById('booking-resend-status').textContent));
+        await page.waitForFunction((text) => document.getElementById('booking-resend-status').textContent === text, tr['booking.resend.done']);
         assert.equal(await page.locator('#bf-resend-email').getAttribute('aria-invalid'), null);
         assert.ok((await linkJobs()) > before, 'link mail queued for a known address');
         await page.fill('#bf-resend-email', 'ukendt@example.com');
         await page.click('#booking-resend-submit');
         await page.waitForFunction(() => !document.getElementById('booking-resend-submit').disabled);
-        assert.match(await page.locator('#booking-resend-status').textContent(), /Hvis vi har en forespørgsel/, 'unknown address gets the same answer');
-        await page.click('[data-lang-btn="de"]');
-        assert.match(await page.locator('#booking-resend-status').textContent(), /Falls wir eine Anfrage/);
-        await page.click('[data-lang-btn="da"]');
+        assert.equal(await page.locator('#booking-resend-status').textContent(), tr['booking.resend.done'], 'unknown address gets the same answer');
 
         // Map: nothing from Google before the click
         assert.equal(thirdParty.length, 0, `${label}: no third-party requests before map click: ${thirdParty}`);
@@ -271,7 +284,7 @@ test('browser journey: languages, dates, errors, retry, success, lost link, clos
         thirdParty.length = 0;
 
         assert.deepEqual(problems, [], `${label}: page problems`);
-        await page.screenshot({ path: path.join(ROOT, 'test-results', `site-${viewport.width}.png`), fullPage: false });
+        await page.screenshot({ path: path.join(ROOT, 'test-results', `site-${lang}-${viewport.width}.png`), fullPage: false });
         await context.close();
     }
 
@@ -279,11 +292,13 @@ test('browser journey: languages, dates, errors, retry, success, lost link, clos
     {
         const { page, problems, context } = await openPage({ width: 375, height: 812 }, { at: '/Florel-closed/' });
         await page.locator('#booking-unavailable').waitFor({ state: 'visible' });
-        assert.match(await page.locator('#booking-unavailable').textContent(), /midlertidigt lukket/);
+        assert.equal((await page.locator('#booking-unavailable').textContent()).trim(), T.da['booking.unavailable']);
         assert.ok(await page.locator('#booking-submit').isDisabled());
         assert.ok(await page.locator('#bf-resend-email').isDisabled());
-        await page.click('[data-lang-btn="en"]');
-        assert.match(await page.locator('#booking-unavailable').textContent(), /temporarily closed/);
+        await page.goto(`${siteOrigin}/Florel-closed/en/`);
+        await page.locator('#booking-unavailable').waitFor({ state: 'visible' });
+        assert.equal((await page.locator('#booking-unavailable').textContent()).trim(), T.en['booking.unavailable']);
+        assert.ok(await page.locator('#booking-submit').isDisabled());
         assert.deepEqual(apiRequests, []);
         assert.deepEqual(problems, []);
         await context.close();
@@ -342,4 +357,88 @@ test('browser journey: languages, dates, errors, retry, success, lost link, clos
         for (const r of ratios) assert.ok(r.ratio >= 4.5, `contrast ${r.ratio.toFixed(2)} for "${r.text}"`);
         await context.close();
     }
+});
+
+test('language pages: full text without JavaScript, links store the choice, a note instead of a redirect', { timeout: 60000 }, async (t) => {
+    const reason = skipReason({ api: false });
+    if (reason) {
+        if (process.env.REQUIRE_BROWSER_TEST === '1') throw new Error(`Browsertest kunne ikke køre: ${reason}`);
+        t.skip(reason);
+        return;
+    }
+    const staticServer = await startStatic();
+    const origin = `http://127.0.0.1:${staticServer.address().port}`;
+    let browser = null;
+    t.after(async () => {
+        if (browser) await browser.close();
+        await new Promise((r) => staticServer.close(r));
+    });
+    browser = await playwright.chromium.launch();
+    const pages = { da: '/Florel/', en: '/Florel/en/', de: '/Florel/de/' };
+
+    // AK1: each page is complete without JavaScript, in its own language
+    {
+        const context = await browser.newContext({ javaScriptEnabled: false, locale: 'da-DK' });
+        const page = await context.newPage();
+        for (const [lang, at] of Object.entries(pages)) {
+            await page.goto(`${origin}${at}`);
+            const tr = T[lang];
+            assert.equal(await page.locator('html').getAttribute('lang'), lang);
+            assert.equal(await page.title(), tr['meta.title']);
+            assert.equal(await page.locator('meta[name="description"]').getAttribute('content'), tr['meta.description']);
+            assert.equal((await page.locator('h1').textContent()).replace(/\s+/g, ' ').trim(), `${tr['hero.title']}${tr['hero.subtitle']}`);
+            assert.equal(await page.locator('#booking-submit-text').textContent(), tr['booking.submit']);
+            assert.equal(await page.locator('#hero-image').getAttribute('alt'), tr['hero.image.alt']);
+            assert.equal(await page.locator('#bf-phone').getAttribute('placeholder'), tr['booking.phone.placeholder']);
+            assert.equal(await page.locator('a[data-lang-link][aria-current="page"]').getAttribute('data-lang-link'), lang);
+            assert.ok(!(await page.locator('#lang-note').isVisible()), `${lang}: no note without JavaScript`);
+            // The hero image is reachable from the subfolder pages
+            assert.ok(await page.evaluate(() => document.getElementById('hero-image').complete && document.getElementById('hero-image').naturalWidth > 0), `${lang}: hero image loads`);
+        }
+        await context.close();
+    }
+
+    // AK5: links store the choice; the stored choice only shows a note, it never redirects
+    const context = await browser.newContext({ locale: 'de-DE', viewport: { width: 1280, height: 900 } });
+    const page = await context.newPage();
+    const problems = [];
+    page.on('pageerror', (e) => problems.push(`pageerror: ${e.message}`));
+    page.on('response', (r) => { if (r.status() >= 400) problems.push(`${r.status()} ${r.url()}`); });
+    page.on('request', (r) => { if (!r.url().startsWith(origin)) problems.push(`third party: ${r.url()}`); });
+    const note = page.locator('#lang-note');
+
+    await page.goto(`${origin}/Florel/`);
+    assert.equal(await page.locator('html').getAttribute('lang'), 'da', 'a German browser is not redirected');
+    assert.ok(!(await note.isVisible()), 'nothing stored → no note');
+
+    await Promise.all([page.waitForURL(`${origin}/Florel/en/`), page.click('a[data-lang-link="en"]')]);
+    assert.equal(await page.locator('html').getAttribute('lang'), 'en');
+    assert.equal(await page.evaluate(() => localStorage.getItem('lang')), 'en', 'the choice is stored');
+    await page.waitForSelector('#gallery-grid figure img');
+    assert.ok(!(await note.isVisible()), 'stored = page → no note');
+
+    await page.goto(`${origin}/Florel/`);
+    await page.waitForTimeout(300);
+    assert.equal(page.url(), `${origin}/Florel/`, 'no redirect to the stored language');
+    assert.equal(await page.locator('html').getAttribute('lang'), 'da');
+    assert.ok(await note.isVisible(), 'stored en on the da page → note');
+    const enNote = page.locator('#lang-note a[data-lang-note="en"]');
+    assert.ok(await enNote.isVisible());
+    assert.equal(await enNote.textContent(), T.en['lang.note']);
+    assert.equal(await enNote.getAttribute('lang'), 'en');
+    assert.equal(await page.locator('#lang-note a:visible').count(), 1, 'only the stored language is offered');
+    await page.screenshot({ path: path.join(ROOT, 'test-results', 'site-lang-note-1280.png'), fullPage: false });
+
+    await page.goto(`${origin}/Florel/de/`);
+    assert.equal(await page.locator('#lang-note a:visible').getAttribute('href'), '../en/');
+    await Promise.all([page.waitForURL(`${origin}/Florel/`), page.click('a[data-lang-link="da"]')]);
+    assert.equal(await page.evaluate(() => localStorage.getItem('lang')), 'da');
+    assert.ok(!(await note.isVisible()), 'choosing the page language removes the note');
+
+    // The legacy bridge: setLang() changes page and stores the choice
+    await Promise.all([page.waitForURL(`${origin}/Florel/de/`), page.evaluate(() => window.setLang('de'))]);
+    assert.equal(await page.evaluate(() => localStorage.getItem('lang')), 'de');
+
+    assert.deepEqual(problems, []);
+    await context.close();
 });

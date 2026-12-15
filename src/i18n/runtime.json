@@ -1,0 +1,15 @@
+{
+  "$comment": "Nøgler, som JavaScript sætter ved kørsel (03-arkitektur afsnit 3.3). Kun disse kommer med i sidens kørselstidsordbog, og kun på sidens eget sprog. En stjerne til sidst matcher alle nøgler med præfikset. tests/unit/i18n.test.js tjekker, at hver nøgle, som src/ slår op, er dækket.",
+  "keys": [
+    "booking.submit",
+    "booking.sending",
+    "booking.resend.submit",
+    "booking.resend.done",
+    "booking.resend.failed",
+    "booking.error.*",
+    "gallery.cat.*",
+    "gallery.alt.*",
+    "gallery.error.*",
+    "location.map.title"
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "location.tagline": "Find Us",
+  "location.title": "How to Get Here",
+  "location.address.label": "Address",
+  "location.address.value": "Skovkrogen 37, Silkeborg",
+  "location.address.note": "Central Jutland, Denmark",
+  "location.car.label": "By Car",
+  "location.car.value": "Approx. 20 min. from Silkeborg centre",
+  "location.car.note": "Car is the only transport option",
+  "location.parking.label": "Parking",
+  "location.parking.value": "Directly at the lodge",
+  "location.parking.note": "Space for 2–3 cars on the property",
+  "location.gps.label": "GPS / Navigation",
+  "location.gps.value": "Skovkrogen 37, Silkeborg",
+  "location.gps.note": "Download the route offline – GPS may lose signal in the forest",
+  "location.open.maps": "Open in Google Maps",
+  "location.open.maps.new": "(opens in new window)",
+  "location.map.title": "Map of Skovkrogen 37, Silkeborg",
+  "location.map.load": "Show map (Google Maps)",
+  "location.map.notice": "The map is only loaded from Google when you click. Google may then record your IP address and set cookies."
+}

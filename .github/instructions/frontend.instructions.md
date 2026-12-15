@@ -94,18 +94,27 @@ applyTo: "index.html,assets/**,src/**"
 - Code is ES modules in `src/`, loaded through `src/main.js` (one `<script type="module">`, built by Vite).
   Modules are strict and scoped by default: no IIFE and no `'use strict'` line in new code.
 - A module exports an init function (`initGallery`, `initBooking`, …) and `src/main.js` calls it; nothing
-  but `src/legacy/i18n.js` runs on import. Init that needs the parsed page uses `DOMContentLoaded` (see `gallery.js`).
+  but the bridge `src/legacy/i18n.js` runs on import. Init that needs the parsed page uses `DOMContentLoaded` (see `gallery.js`).
 - New code begins with `// @ts-check` and has JSDoc types (`npm run typecheck`). `src/legacy/*` is exempt
   (`// @ts-nocheck`) until its work package rewrites it.
 - DOM element IDs follow the pattern `section-element` (e.g., `booking-form`, `gallery-grid`, `hero-image`).
 - No frameworks — plain `document.getElementById`, `fetch`, `addEventListener`.
 - Prefer `const` over `let`; never use `var`.
-- All UI text goes through `src/legacy/i18n.js` (DA/EN/DE – keep all three in sync; `npm test` checks it).
-  Use `data-i18n`, `data-i18n-html`, `data-i18n-placeholder`, `data-i18n-title`, `data-i18n-alt` or
-  `data-i18n-aria-label`; text set from JS must be re-rendered on the `langchange` event.
+- All UI text lives in the dictionaries: `src/chapters/<id>/i18n.{da,en,de}.json` for a chapter,
+  `src/i18n/common.{da,en,de}.json` for the rest (DA/EN/DE – the build and `npm test` fail if a key is missing
+  in one language). The build writes one page per language (`/`, `/en/`, `/de/`) and replaces the content of
+  elements with `data-i18n`, `data-i18n-html` (only `<br>` and entities), `data-i18n-placeholder`,
+  `data-i18n-title`, `data-i18n-alt`, `data-i18n-aria-label` or `data-i18n-content`. An element with
+  `lang="xx"` is translated in that language.
+- Text set from JavaScript uses `t(key)` from `src/core/i18n.js`; add the key (or its prefix with `*`) to
+  `src/i18n/runtime.json`, or it is not on the page (`tests/unit/i18n.test.js` checks literal and
+  template keys). There is no in-page language switch: a language change loads that language's page.
+- Paths to files at the site root (`gallery_data.json`, gallery images) go through `siteUrl()` from
+  `src/core/i18n.js`, so they also work from `/en/` and `/de/`. Paths in the HTML are rewritten at build.
 - Respect `prefers-reduced-motion` (use `motion-safe:` for decorative animation) and keep visible focus.
 - Paths must be relative (the site is served under `/Florel/`). The page has a CSP `<meta>`; inline scripts,
-  inline styles and third-party resources are blocked. Only the Vite dev server relaxes it (`style-src
+  inline styles and third-party resources are blocked. The only `<script>` without `src` is the runtime
+  dictionary the build writes (`type="application/json"`, a data block the browser never executes). Only the Vite dev server relaxes it (`style-src
   'unsafe-inline'`, `ws:` for live reload); `scripts/verify-site.sh` fails if the built CSP differs from
   `index.html`. Vite inlines no assets (`assetsInlineLimit: 0`), so there are no `data:` URLs.
 
@@ -161,7 +170,8 @@ the shared fixture, it does not build its own.
   sources point at the variants of a fixed image, so a new cover image also needs new `<source>` tags.
 - All other categories render in the `#gallery-grid` using a repeating column-span pattern.
 - Use `encodeURI()` on image paths; set `loading="lazy"` and `decoding="async"` on `<img>`.
-- Every image needs a descriptive alt text per language (`gallery.alt.<category>/<file>` in `i18n.js`).
+- Every image needs a descriptive alt text per language (`gallery.alt.<category>/<file>` in
+  `src/chapters/k7-galleri/i18n.*.json`).
 
 ## Map
 
