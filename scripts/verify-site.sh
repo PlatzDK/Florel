@@ -5,6 +5,8 @@ cd "$(dirname "$0")/.."
 SITE="${1:-_site}"
 
 fail() { echo "::error::$1"; exit 1; }
+# The checks below report every problem before the script fails, not only the first
+failed=0
 
 for page in index.html en/index.html de/index.html; do
   test -f "$SITE/$page" || fail "$page missing"
@@ -14,7 +16,7 @@ for w in 300 400 600 800; do
   compgen -G "$SITE/assets/app/inter-latin-$w-normal-*.woff2" >/dev/null || fail "Inter $w missing in assets/app/"
 done
 
-python3 - "$SITE" <<'PY'
+python3 - "$SITE" <<'PY' || failed=1
 import json, pathlib, re, sys
 site = pathlib.Path(sys.argv[1])
 source_html = pathlib.Path("index.html").read_text(encoding="utf-8")
@@ -175,6 +177,81 @@ if errors:
     print("\n".join(errors))
     sys.exit(1)
 PY
+
+# Every page in the build (03-arkitektur §6): the CSP is exactly the target CSP, nothing inline,
+# no external URLs in the JS bundles, and no test hooks (VITE_TEST_HOOKS builds are never published).
+python3 - "$SITE" <<'PY' || failed=1
+import pathlib, re, sys
+site = pathlib.Path(sys.argv[1])
+errors = []
+
+TARGET_CSP = {
+    "default-src": ["'self'"], "script-src": ["'self'"], "style-src": ["'self'"], "img-src": ["'self'"],
+    "font-src": ["'self'"], "connect-src": ["'self'"], "worker-src": ["'self'"], "media-src": ["'self'"],
+    "manifest-src": ["'self'"], "frame-src": ["https://maps.google.com", "https://www.google.com"],
+    "form-action": ["'self'"], "base-uri": ["'self'"], "object-src": ["'none'"],
+}
+
+def parse_csp(text):
+    directives = {}
+    for part in filter(None, (p.strip() for p in text.split(";"))):
+        name, *sources = part.split()
+        if name in directives:
+            errors.append(f"CSP directive {name} appears twice")
+        directives[name] = sources
+    return directives
+
+pages = sorted(site.rglob("*.html"))
+if not pages:
+    errors.append("No HTML pages in the build")
+for page in pages:
+    rel = page.relative_to(site).as_posix()
+    html = page.read_text(encoding="utf-8")
+    metas = re.findall(r'http-equiv="Content-Security-Policy"\s+content="([^"]+)"', html)
+    if len(metas) != 1:
+        errors.append(f"{rel}: expected one CSP meta tag, found {len(metas)}")
+    else:
+        api = re.search(r'data-api-url="([^"]*)"', html)
+        expected = {**TARGET_CSP, "connect-src": ["'self'"] + ([api.group(1)] if api and api.group(1) else [])}
+        actual = parse_csp(metas[0])
+        for name in sorted(set(expected) | set(actual)):
+            if actual.get(name) != expected.get(name):
+                errors.append(f"{rel}: CSP {name} is {actual.get(name)}, expected {expected.get(name)}")
+    if re.search(r"<[a-zA-Z][^>]*\sstyle=", html):
+        errors.append(f"{rel}: style= attribute (blocked by style-src 'self')")
+    if re.search(r"<style[\s>]", html):
+        errors.append(f"{rel}: <style> element")
+    for m in re.finditer(r"<script\b([^>]*)>", html):
+        if not re.search(r'(?:^|\s)src="', m.group(1)) and 'type="application/ld+json"' not in m.group(1):
+            errors.append(f"{rel}: inline script <script{m.group(1)}>")
+    if re.search(r'\son[a-z]+="', html):
+        errors.append(f"{rel}: inline event handler attribute")
+
+# JS bundles talk only to their own origin. Allowed: the Google Maps embed and link (frame-src, a
+# link the visitor follows) and XML namespace identifiers, which are names, not requests.
+ALLOWED_URL = re.compile(r"https://maps\.google\.com/(?:maps)?\?|https://www\.google\.com/maps/embed|http://www\.w3\.org/")
+for js in sorted(site.rglob("*.js")):
+    rel = js.relative_to(site).as_posix()
+    code = js.read_text(encoding="utf-8")
+    for url in sorted(set(re.findall(r"""(?:https?:)?//[A-Za-z0-9.-]+\.[A-Za-z]{2,}[^\s"'`)]*""", code))):
+        if url.startswith("//") or not ALLOWED_URL.match(url):
+            errors.append(f"{rel}: external URL in JS: {url}")
+    for marker in ["__florel", "Testkrog"]:
+        if marker in code:
+            errors.append(f"{rel}: test hooks in the build ({marker}) – build without VITE_TEST_HOOKS")
+for css in sorted(site.rglob("*.css")):
+    if re.search(r"url\(\s*['\"]?(?:data|blob):", css.read_text(encoding="utf-8")):
+        errors.append(f"{css.relative_to(site).as_posix()}: data:/blob: URL (blocked by the CSP)")
+
+if errors:
+    print("\n".join(f"::error::{e}" for e in errors))
+    sys.exit(1)
+print(f"CSP, inline and external URLs checked on {len(pages)} page(s)")
+PY
+
+# Bundle budgets (03-arkitektur §7, budgets.json)
+node tools/budget.mjs "$SITE" || failed=1
+[ "$failed" = 0 ] || fail "Site verification failed: see the errors above"
 
 if find "$SITE" \( -name '.env*' -o -name '*.py' -o -name '*.sh' -o -name 'server.js' -o -name 'package*.json' -o -name 'node_modules' -o -name 'tailwind.config.js' -o -name '*.md' -o -name '*.map' -o -name 'vite.config.*' -o -name 'jsconfig.json' -o -path "$SITE/src" \) | grep -q .; then
   fail "Non-public files found in site output"
