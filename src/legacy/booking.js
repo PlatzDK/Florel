@@ -1,4 +1,4 @@
-'use strict';
+// @ts-nocheck – flyttet uændret fra assets/js/booking.js (ADR 0002); typer tilføjes, når WP-18 skriver formularen om.
 
 /**
  * Booking enquiry form for Skovkrogen 37.
@@ -18,9 +18,11 @@
  * - "Lost your link?" asks the API to mail the links again. The answer is the
  *   same whether or not the address is known.
  * - All messages are translated and re-rendered when the language changes.
+ *
+ * ES-modul: src/main.js kalder initBooking() én gang, før DOMContentLoaded (som det tidligere script).
  */
 
-(function () {
+export function initBooking() {
     const form = document.getElementById('booking-form');
     if (!form) return;
 
@@ -376,4 +378,4 @@
     }
 
     render();
-})();
+}

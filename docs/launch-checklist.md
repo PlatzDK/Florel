@@ -64,7 +64,7 @@ Sitet viser bevidst, at disse oplysninger mangler, i stedet for at opfinde dem.
 4. **Opbevaringsperiode**: beslut hvor længe afsluttede forespørgsler og afviklede ophold gemmes, og sæt
    den under *Indstillinger* i indbakken; workeren sletter derefter én gang i døgnet. Indtil da slettes
    intet automatisk.
-5. Når 1–4 er besluttet: opdatér `privacy.*`-teksterne i `assets/js/i18n.js` (DA/EN/DE) og den danske
+5. Når 1–4 er besluttet: opdatér `privacy.*`-teksterne i `src/legacy/i18n.js` (DA/EN/DE) og den danske
    fallback i `index.html`.
 
 Den tekniske implementering (dataminimering, adgangsbegrænsning, sletning, ingen tredjeparts-

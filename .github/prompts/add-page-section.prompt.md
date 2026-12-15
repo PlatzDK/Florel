@@ -6,7 +6,9 @@ tools: ["editFiles", "codebase"]
 
 # Add a new page section
 
-Add a new full-viewport section to `index.html`.
+Add a new full-viewport section. Its markup goes in its own chapter file, `src/chapters/<id>/chapter.html`,
+which `index.html` includes with one line: `<!-- @include chapters/<id>/chapter.html -->`. If the section is a
+chapter of the Opstrøms plan (`docs/experience/01-storyboard.md`), use that chapter's id and work package.
 
 ## Placement
 
@@ -17,7 +19,7 @@ Sections are ordered top-to-bottom in the HTML:
 4. `#features` — Facilities
 5. `#booking` — Footer / Booking form
 
-Insert the new section between existing sections as appropriate. If it should appear in the navigation, also add a link to the `<nav>` element.
+Insert the include line between the existing ones as appropriate. If it should appear in the navigation, also add a link to the `<nav>` element.
 
 ## Section template
 

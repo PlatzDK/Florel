@@ -8,15 +8,15 @@ fail() { echo "::error::$1"; exit 1; }
 
 test -f "$SITE/index.html" || fail "index.html missing"
 test -f "$SITE/.nojekyll" || fail ".nojekyll missing"
-test -s "$SITE/assets/css/tailwind.css" || fail "Built Tailwind CSS missing – run npm run build:css"
 for w in 300 400 600 800; do
-  test -f "$SITE/assets/fonts/inter/inter-latin-$w-normal.woff2" || fail "Inter $w missing"
+  compgen -G "$SITE/assets/app/inter-latin-$w-normal-*.woff2" >/dev/null || fail "Inter $w missing in assets/app/"
 done
 
 python3 - "$SITE" <<'PY'
 import json, pathlib, re, sys
 site = pathlib.Path(sys.argv[1])
 html = (site / "index.html").read_text(encoding="utf-8")
+source_html = pathlib.Path("index.html").read_text(encoding="utf-8")
 errors = []
 
 # Every gallery image must exist
@@ -63,8 +63,38 @@ elif api:
 if not api or not api.group(1):
     print("Note: built without BOOKING_API_URL – the booking form is shown as closed.")
 
-# Gallery classes generated in JS must exist in the built CSS
-css = (site / "assets/css/tailwind.css").read_text(encoding="utf-8")
+# The built CSP is the source CSP, with only the booking API added to connect-src.
+# The relaxed dev CSP (vite.config.mjs) must never reach the output.
+source_csp = re.search(r'http-equiv="Content-Security-Policy"\s+content="([^"]+)"', source_html)
+if csp and source_csp:
+    built = csp.group(1)
+    if api and api.group(1):
+        built = built.replace(f"connect-src 'self' {api.group(1)};", "connect-src 'self';")
+    if built != source_csp.group(1):
+        errors.append(f"Built CSP differs from index.html: {csp.group(1)}")
+    for relaxed in ["'unsafe-inline'", "'unsafe-eval'", "'wasm-unsafe-eval'", " ws:", " wss:", "blob:", "data:"]:
+        if relaxed in csp.group(1):
+            errors.append(f"Relaxed (dev) CSP in output: {relaxed}")
+
+# No inline code or styles (CSP), and nothing left over from the build's source form
+for m in re.finditer(r"<script\b([^>]*)>", html):
+    attrs = m.group(1)
+    if not re.search(r'(?:^|\s)src="', attrs) and 'type="application/ld+json"' not in attrs:
+        errors.append(f"Inline script in index.html: <script{attrs}>")
+if re.search(r"<style[\s>]", html):
+    errors.append("<style> element in index.html")
+if re.search(r"\sstyle=", html):
+    errors.append("style= attribute in index.html")
+for leftover in ["@include", "vite-ignore", "src/main.js", "tailwind.input.css", "/@vite/"]:
+    if leftover in html:
+        errors.append(f"Unbuilt source reference in index.html: {leftover}")
+
+# Exactly one built stylesheet; the gallery classes generated in JS must exist in it
+stylesheets = re.findall(r'<link rel="stylesheet"[^>]*href="\./(assets/app/[^"]+\.css)"', html)
+if len(stylesheets) != 1:
+    errors.append(f"Expected one built stylesheet under assets/app/, found {stylesheets}")
+    sys.exit("\n".join(errors))
+css = (site / stylesheets[0]).read_text(encoding="utf-8")
 for cls in [r"md\:col-span-8", r"md\:col-span-4", r"md\:col-span-12", r"aspect-video", r"aspect-3\/4", r"aspect-21\/9", r"bg-rust", r":where(.group):hover .group-hover\:scale-105", r"text-smoke", r"text-sand"]:
     if cls not in css:
         errors.append(f"Built CSS is missing class {cls}")
@@ -74,7 +104,7 @@ if errors:
     sys.exit(1)
 PY
 
-if find "$SITE" \( -name '.env*' -o -name '*.py' -o -name '*.sh' -o -name 'server.js' -o -name 'package*.json' -o -name 'node_modules' -o -name 'tailwind.config.js' -o -name '*.md' \) | grep -q .; then
+if find "$SITE" \( -name '.env*' -o -name '*.py' -o -name '*.sh' -o -name 'server.js' -o -name 'package*.json' -o -name 'node_modules' -o -name 'tailwind.config.js' -o -name '*.md' -o -name '*.map' -o -name 'vite.config.*' -o -name 'jsconfig.json' -o -path "$SITE/src" \) | grep -q .; then
   fail "Non-public files found in site output"
 fi
 echo "Site verified: $SITE"

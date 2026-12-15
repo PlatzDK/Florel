@@ -4,26 +4,31 @@ Static website for the Skovkrogen 37 rental property.
 
 ## Local preview
 
-The page uses locally built Tailwind CSS and a self-hosted Inter font — no CDN, Google Fonts or other
-runtime dependencies. Build once (Node.js ≥ 20, Python 3), then serve the output under `/Florel/` like
-GitHub Pages does:
+The page is built with Vite (ES modules, Tailwind CSS 4) and a self-hosted Inter font — no CDN, Google
+Fonts or other runtime dependencies. The markup is split into chapters (`src/chapters/<id>/chapter.html`)
+that `index.html` includes. While editing, use the dev server (Node.js 20.19+ or 22.12+, Python 3):
 
 ```bash
 cd Florel
 npm ci
-npm run build                      # Tailwind CSS + gallery manifest + _site/ (form closed)
+npm run dev                        # http://localhost:5173/ – live reload, chapter includes, relaxed dev CSP
+```
+
+To check what GitHub Pages will serve, build once and serve the output under `/Florel/`:
+
+```bash
+npm run build                      # gallery manifest + Vite build → _site/ (form closed)
 BOOKING_API_URL=http://localhost:3000 npm run build   # … with the form talking to a local API
 mkdir -p /tmp/pages && ln -sfn "$PWD/_site" /tmp/pages/Florel
 python3 -m http.server 8000 --directory /tmp/pages
 ```
 
-Then open `http://localhost:8000/Florel/`. While editing, `npm run build:css` regenerates
-`assets/css/tailwind.css` (git-ignored) so `index.html` can also be served directly from the repository root.
+Then open `http://localhost:8000/Florel/`. `npm run typecheck` type-checks `src/` (JSDoc, `tsc --checkJs`).
 
 ### Tests
 
 ```bash
-npm test                                         # translations, assets, policy checks
+npm test                                         # translations, build output, policy checks, unit tests
 TEST_DATABASE_URL=postgres://… npm test          # also the browser journey (needs
                                                  # `BOOKING_API_URL=https://booking-api.florel.test npm run build`
                                                  # and Playwright Chromium)
@@ -62,14 +67,15 @@ One-time setup: in the repository go to **Settings → Pages → Build and deplo
 
 On every push to `main` (and on manual dispatch) the workflow:
 
-1. Installs the pinned Tailwind CSS 4 build (`npm ci`) and runs `scripts/build-site.sh`, which builds
-   `assets/css/tailwind.css` from `assets/css/tailwind.input.css`, regenerates `gallery_data.json` and assembles `_site/`
-   containing only `index.html`, `gallery_data.json`, `.nojekyll` and `assets/` — `booking-api/`, `scripts/`,
-   `node_modules/`, docs and `.github/` are never published.
+1. Installs the pinned build tools (`npm ci`), type-checks `src/` and runs `scripts/build-site.sh`, which
+   regenerates `gallery_data.json`, lets Vite build `index.html` with its chapters, the JS and the CSS into hashed
+   files under `assets/app/`, and copies the gallery images. `_site/` contains only `index.html`,
+   `gallery_data.json`, `.nojekyll` and `assets/` — `booking-api/`, `src/`, `scripts/`, `node_modules/`, docs and
+   `.github/` are never published.
 2. Runs `scripts/verify-site.sh`: gallery images and every local asset exist, no root-absolute paths
-   (the site is served under `/Florel/`), no runtime CDN/Google Fonts/remote images, the CSP's `connect-src`
-   allows exactly the booking API and nothing else, dynamically used CSS classes are in the built CSS, and no
-   non-public files are in the output.
+   (the site is served under `/Florel/`), no runtime CDN/Google Fonts/remote images, the CSP is the one in
+   `index.html` with `connect-src` allowing exactly the booking API (never the relaxed dev CSP), no inline scripts
+   or styles, dynamically used CSS classes are in the built CSS, and no non-public files are in the output.
 3. Runs the site tests and deploys `_site/` to GitHub Pages.
 
 Pull requests run the build and verification steps without deploying. API tests (against PostgreSQL, including an

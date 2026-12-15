@@ -1,4 +1,4 @@
-'use strict';
+// @ts-nocheck – flyttet uændret fra assets/js/nav.js (ADR 0002); typer tilføjes, når WP-08 skriver modulet om.
 
 /**
  * Mobile navigation for Skovkrogen 37.
@@ -6,9 +6,11 @@
  * Toggles the fullscreen mobile menu overlay on small screens.
  * Closes on: close button click, nav link click, or Escape key.
  * Traps keyboard focus within the overlay while it is open.
+ *
+ * ES-modul: src/main.js kalder initNav() én gang.
  */
 
-(function () {
+export function initNav() {
     const menuBtn = document.getElementById('nav-menu-btn');
     const menu = document.getElementById('nav-mobile');
     const closeBtn = document.getElementById('nav-close-btn');
@@ -77,4 +79,4 @@
     document.addEventListener('keydown', function (e) {
         if (e.key === 'Escape' && isOpen) closeMenu(true);
     });
-})();
+}

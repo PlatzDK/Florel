@@ -17,7 +17,7 @@ Add a new image category called `${{category_name}}` to the Skovkrogen 37 galler
    - Create the directory `assets/images/gallery/${{category_name}}/`.
    - Add a `.gitkeep` file so the empty folder is tracked by Git.
 
-3. **Update `assets/js/gallery.js`**
+3. **Update `src/legacy/gallery.js`**
    - Add an entry to the `catMap` object mapping `'${{category_name}}'` to a human-readable display name.
    - If the category should not appear in the gallery grid (like `cover` or `about`), add a skip condition in the `Object.entries(data).forEach` block.
 

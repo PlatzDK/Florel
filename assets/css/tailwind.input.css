@@ -1,14 +1,15 @@
 /*
- * Source for assets/css/tailwind.css (generated – run `npm run build:css`).
- * Tailwind CSS 4: the theme lives here (no tailwind.config.js).
+ * Tailwind CSS 4 source, built by Vite (@tailwindcss/vite) – index.html links it directly.
+ * The theme lives here (no tailwind.config.js).
  *
  * Automatic source detection is switched off; only the files below are
- * scanned. Class names built in JavaScript must appear there as complete
+ * scanned: index.html and everything under src/ (chapter markup included).
+ * Class names built in JavaScript must appear there as complete
  * literal strings (gallery grid, language buttons, form states).
  */
 @import 'tailwindcss' source(none);
 @source '../../index.html';
-@source '../js';
+@source '../../src';
 
 @theme {
   --color-forest: #0f1612;

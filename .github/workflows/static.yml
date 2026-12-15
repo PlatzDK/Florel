@@ -1,7 +1,7 @@
 # Builds and deploys the static site to GitHub Pages.
-# Only the public site files (index.html, gallery_data.json, assets/ incl. the
-# locally built CSS and fonts) are published — booking-api/, scripts/,
-# node_modules/, docs and repository metadata are never served.
+# Only the public site files (index.html, gallery_data.json, the Vite bundle in
+# assets/app/ and the gallery images) are published — booking-api/, src/,
+# scripts/, node_modules/, docs and repository metadata are never served.
 # API tests run in ci.yml, which is not path-filtered.
 name: Deploy static content to Pages
 
@@ -51,7 +51,11 @@ jobs:
           npm ci
           pip install Pillow
 
-      # Builds Tailwind CSS locally (no runtime CDN), regenerates the gallery
+      # Type-checks src/ (JSDoc, tsc --noEmit --checkJs via jsconfig.json).
+      - name: Typecheck
+        run: npm run typecheck
+
+      # Builds JS and CSS with Vite (no runtime CDN), regenerates the gallery
       # manifest and copies only public files into _site/. The booking API's
       # origin comes from the repository variable BOOKING_API_URL
       # (Settings → Secrets and variables → Actions → Variables); without it

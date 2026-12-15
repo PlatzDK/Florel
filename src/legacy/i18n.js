@@ -1,3 +1,4 @@
+// @ts-nocheck – flyttet uændret fra assets/js/i18n.js (ADR 0002). WP-02 erstatter filen med sprogruter.
 'use strict';
 
 /**
@@ -17,6 +18,9 @@
  *
  * Call window.setLang('en') to switch language programmatically.
  * Listen to the "langchange" CustomEvent on document for reactive updates.
+ *
+ * Sideeffekt-modul: src/main.js importerer det først. Det har ingen import/export, så
+ * tests/site.test.js fortsat kan evaluere det som klassisk script og læse ordbøgerne.
  */
 
 (function () {

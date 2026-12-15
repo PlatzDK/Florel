@@ -3,22 +3,32 @@
 ## Project overview
 
 Skovkrogen 37 is a static rental-property website for a fishing lodge near Silkeborg, Denmark.
-The site is a single-page HTML/TailwindCSS/vanilla-JS app deployed to GitHub Pages, paired with a separate Node.js/Express booking API (enquiries, offers, an owner inbox and a personal page per guest).
+The site is a single-page HTML/TailwindCSS/vanilla-JS app, built with Vite and deployed to GitHub Pages, paired with a separate Node.js/Express booking API (enquiries, offers, an owner inbox and a personal page per guest).
+The build platform and the planned visual experience ("Opstrøms") are decided in `docs/adr/0002-oplevelsesplatform.md` and planned in `docs/experience/`.
 
 ## Repository layout
 
 ```
-index.html                  Main single-page website
+index.html                  Page skeleton: <head>, nav, footer and one <!-- @include chapters/<id>/chapter.html --> per chapter
+vite.config.mjs             Vite build (hashed output in assets/app/, relative paths, dev-only relaxed CSP)
+jsconfig.json               Type-checking of src/ (JSDoc, tsc --noEmit --checkJs: npm run typecheck)
+src/
+  main.js                   Entry: imports the legacy modules and starts them in their original order
+  core/store.js             Small pub/sub state (createStore)
+  core/flags.js             Feature flags per chapter/level (unknown flag = off)
+  chapters/<id>/chapter.html  Markup per chapter, merged into index.html at build and in dev
+  legacy/i18n.js            DA/EN/DE translations (side-effect module: window.setLang, langchange)
+  legacy/booking.js         Booking enquiry form (initBooking)
+  legacy/gallery.js         Gallery loader from gallery_data.json (initGallery)
+  legacy/map.js             Click-to-load Google Maps (initMap)
+  legacy/nav.js             Mobile navigation (initNav)
+  package.json              {"type": "module"} so Node tests can import src/ (not a package)
 assets/
   css/styles.css            Minimal custom CSS (body colours, focus, reduced motion)
-  css/tailwind.input.css    Tailwind 4 source: @theme (palette, font), @source, @font-face (built to css/tailwind.css, git-ignored)
-  fonts/inter/              Self-hosted Inter (OFL)
-  js/i18n.js                DA/EN/DE translations
-  js/booking.js             Booking enquiry form (IIFE, strict mode)
-  js/gallery.js             Gallery loader from gallery_data.json
-  js/map.js                 Click-to-load Google Maps
-  js/nav.js                 Mobile navigation
-  images/gallery/<category> Source images per category
+  css/tailwind.input.css    Tailwind 4 source: @theme (palette, font), @source, @font-face (built by Vite)
+  fonts/inter/              Self-hosted Inter (OFL), hashed into assets/app/ by the build
+  images/gallery/<category> Source images per category (copied as they are: gallery_data.json names them)
+tools/vite-plugin-include.js  Chapter includes (Vite plugin + expandIncludes() for tests)
 booking-api/
   server.js, worker.js      Entry points (API + worker: outbox and maintenance)
   src/                      App, config, validation, DB, workflow, auth, links, outbox
@@ -29,9 +39,11 @@ booking-api/
   .env.example              Environment variables
 scripts/
   generate_gallery.py       Python 3 script → gallery_data.json
-  build-site.sh             Build CSS + gallery + _site/
-  verify-site.sh            Verify the built site
-tests/                      Site tests + browser journey
+  build-site.sh             Gallery manifest + Vite build + gallery images → _site/ (the only way to a published build)
+  verify-site.sh            Verify the built site (assets, CSP = source CSP, no inline code/styles, no source files)
+tests/                      Site, build and browser tests; tests/unit/ for src/core and tools
+docs/adr/                   Architecture decisions (0001 booking flow, 0002 experience platform)
+docs/experience/            The "Opstrøms" plan: storyboard, architecture, work packages (WP-xx)
 gallery_data.json           Auto-generated gallery manifest (do not edit manually)
 .github/workflows/static.yml  GitHub Pages build/deploy
 .github/workflows/ci.yml      API + site + browser tests, dependency/secret scanning
@@ -41,16 +53,17 @@ gallery_data.json           Auto-generated gallery manifest (do not edit manuall
 
 | Layer      | Technology                                                    |
 |------------|---------------------------------------------------------------|
-| Frontend   | HTML 5, Vanilla JavaScript (ES6+), Tailwind CSS 4 (built locally) |
+| Frontend   | HTML 5, JavaScript ES modules with JSDoc types, Tailwind CSS 4, built with Vite (no UI framework) |
 | Fonts      | Inter, self-hosted (weights 300, 400, 600, 800)               |
 | Backend    | Node.js ≥ 20, Express 5, pg, Nodemailer, validator, express-rate-limit |
+| Build      | Vite 8 (`@tailwindcss/vite`), TypeScript only as `tsc --noEmit --checkJs` |
 | Scripting  | Python 3 (gallery manifest), Bash build scripts               |
 | Deployment | GitHub Pages (static site), separate Node host (API)          |
 | Database   | PostgreSQL (enquiries, offers, occupancy, events, mail outbox, owners) |
 
 ## Language & locale
 
-The site is translated into Danish, English and German by `assets/js/i18n.js` (DA is the default and the
+The site is translated into Danish, English and German by `src/legacy/i18n.js` (DA is the default and the
 HTML fallback). Every new UI string needs all three languages. Guest mails and the guest page use the
 enquiry's language (`booking-api/src/i18n.js`, also DA/EN/DE). The owner inbox and owner mails are Danish.
 API error texts are Danish; the API also returns stable error `code`s that the frontend translates.
@@ -59,7 +72,7 @@ API error texts are Danish; the API also returns stable error `code`s that the f
 
 ### HTML / TailwindCSS
 - Use TailwindCSS utility classes for all styling; avoid custom CSS unless truly necessary.
-- Custom colour tokens are defined in the `@theme` block of `assets/css/tailwind.input.css` (Tailwind CSS 4); CSS is built with `npm run build:css` (no CDN).
+- Custom colour tokens are defined in the `@theme` block of `assets/css/tailwind.input.css` (Tailwind CSS 4); Vite builds the CSS (`npm run dev` / `npm run build`, no CDN).
 - The colour palette uses earth/water/accent groups — always use the semantic names:
   - **Earth tones:** `forest` (#0F1612), `peat` (#1A1E1C), `sand` (#E3DDD3)
   - **Water tones:** `slate` (#2C3534), `teal` (#1B3B36), `smoke` (#8A9694)
@@ -68,10 +81,15 @@ API error texts are Danish; the API also returns stable error `code`s that the f
 - Prefer `text-[10px] uppercase tracking-[0.2em]` for micro-labels.
 
 ### JavaScript (client)
-- All scripts use `'use strict'` at the top.
-- Wrap feature scripts in an **IIFE** to avoid polluting the global scope (see `booking.js`).
-- Use `DOMContentLoaded` for init when needed (see `gallery.js`).
-- No JS bundler — scripts are loaded directly via `<script src>` (only CSS is built).
+- Code is ES modules under `src/`, bundled by Vite from the single entry `src/main.js` (ADR 0002). Modules
+  are strict by default and scoped, so there is no IIFE pattern and no `'use strict'` line in new code.
+- New code starts with `// @ts-check` and has JSDoc types; `npm run typecheck` must pass. The files in
+  `src/legacy/` were moved unchanged and carry `// @ts-nocheck` until their work package rewrites them.
+- A module exports an `init…()` (or, for chapters, the chapter contract in `docs/experience/03-arkitektur.md`
+  §5.1) instead of running on import. `src/main.js` decides the order.
+- Page markup lives in `src/chapters/<id>/chapter.html`, included from `index.html`. A chapter folder is owned
+  by one work package; shared files (`src/core/*`, `vite.config.mjs`, `scripts/*.sh`, tokens) change only in a
+  separate `platform` PR.
 - Keep scripts framework-free (no jQuery, no React).
 
 ### JavaScript (API — `booking-api/`)
@@ -122,9 +140,11 @@ Decided in `docs/adr/0001-bookingflow.md`.
 ## Running locally
 
 ```bash
-# Static site (builds Tailwind CSS + _site/)
-npm ci && npm run build
-npm run build:css                     # rebuild CSS while editing
+# Static site
+npm ci
+npm run dev                           # Vite dev server with chapter includes and live reload
+npm run build && npm run verify       # gallery manifest + Vite build → _site/, then verify it
+npm run typecheck                     # tsc --noEmit --checkJs on src/
 
 # Gallery manifest
 python3 scripts/generate_gallery.py
@@ -139,12 +159,13 @@ TEST_DATABASE_URL=postgres://… npm test
 ## Deployment
 
 The GitHub Actions workflow (`.github/workflows/static.yml`) on push to `main`:
-1. Installs Node (Tailwind build) and Python.
-2. Runs `scripts/build-site.sh` (CSS, gallery manifest, `_site/` with only public files; the booking API
-   origin comes from the repository variable `BOOKING_API_URL`).
+1. Installs Node (Vite build) and Python, and type-checks `src/`.
+2. Runs `scripts/build-site.sh` (gallery manifest, Vite build into `_site/` with only public files; the
+   booking API origin comes from the repository variable `BOOKING_API_URL`).
 3. Runs `scripts/verify-site.sh` and the site tests.
 4. Deploys `_site/` to GitHub Pages at `https://platzdk.github.io/Florel/`.
 
 The site is served under the `/Florel/` subpath — always use relative asset paths (never `/assets/...`).
+Vite builds with `base: './'`, so the bundle's own references are relative too.
 
 The booking API must be deployed separately to any Node.js host with the env vars configured.
