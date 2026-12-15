@@ -44,4 +44,7 @@ agent_memory.json
 # GitHub Pages build output
 _site/
 
+# Image variants from pipeline/images/build.mjs (built in CI, cached there by file hash)
+assets/images/generated/
+
 test-results/
