@@ -2,8 +2,9 @@
 
 /**
  * Netværksrevision af det, der udgives (_site): forsiden henter kun fra sitet selv, også når man scroller hele
- * vejen ned og skifter sprog. Google kontaktes først, når gæsten klikker på kortet, og booking-API'et først,
- * når formularen sendes (05-kvalitet afsnit 1, punkt 6; 00-vision: ingen tredjepart uden klik).
+ * vejen ned og følger sprog-links til /en/ og /de/ og tilbage. Google kontaktes først, når gæsten klikker på
+ * kortet, og booking-API'et først, når formularen sendes (05-kvalitet afsnit 1, punkt 6; 00-vision: ingen
+ * tredjepart uden klik).
  *
  * Forespørgslerne til Google og API'et når aldrig nettet: fixturen besvarer eller afbryder dem.
  */
@@ -25,8 +26,13 @@ test('kun sitet selv indtil klik; kortet efter klik; booking-API kun ved afsende
         await page.setViewportSize(viewport);
         await florel.goto();
         await florel.scrollThrough();
-        for (const lang of ['en', 'de', 'da']) await page.click(`[data-lang-btn="${lang}"]`);
-        await florel.scrollThrough();
+        // Each language is its own page (WP-02): follow the language links and scroll through each page
+        for (const lang of ['en', 'de', 'da']) {
+            await Promise.all([page.waitForURL(florel.url({}, lang === 'da' ? '' : `${lang}/`)), page.click(`a[data-lang-link="${lang}"]`)]);
+            await florel.ready();
+            await expect(page.locator('html')).toHaveAttribute('lang', lang);
+            await florel.scrollThrough();
+        }
         expect(audit.crossOrigin(), `${viewport.width} px: forespørgsler til andre origins før klik`).toEqual([]);
         expect(audit.requests.filter((r) => r.sameOrigin).length, 'siden har hentet noget').toBeGreaterThan(10);
     }

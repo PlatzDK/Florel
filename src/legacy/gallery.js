@@ -9,7 +9,10 @@
  * and, like badges and status messages, follow language changes.
  *
  * ES-modul: src/main.js kalder initGallery() én gang; galleriet bygges ved DOMContentLoaded som før.
+ * Stierne i gallery_data.json er relative til sitets rod; siteUrl() gør dem rigtige fra /en/ og /de/ (WP-02).
  */
+
+import { siteUrl } from '../core/i18n.js';
 
 export function initGallery() {
     document.addEventListener('DOMContentLoaded', setupGallery);
@@ -83,14 +86,14 @@ function setupGallery() {
     function setFeatureImage(id, src) {
         const img = document.getElementById(id);
         if (!img) return;
-        img.src = src;
+        img.src = siteUrl(src);
         img.dataset.gallerySrc = src;
         img.removeAttribute('data-i18n-alt');
     }
 
     if (!container) return;
 
-    fetch('gallery_data.json')
+    fetch(siteUrl('gallery_data.json'))
         .then((r) => {
             if (!r.ok) throw new Error(`HTTP ${r.status}`);
             return r.json();
@@ -125,7 +128,7 @@ function setupGallery() {
                 figure.className = `${spanClass} relative ${aspectClass} group overflow-hidden bg-gray-900`;
 
                 const imageEl = document.createElement('img');
-                imageEl.src = encodeURI(img.src);
+                imageEl.src = siteUrl(encodeURI(img.src));
                 imageEl.loading = 'lazy';
                 imageEl.decoding = 'async';
                 imageEl.className = 'w-full h-full object-cover transition duration-700 group-hover:scale-105 opacity-70 group-hover:opacity-100';

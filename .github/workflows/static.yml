@@ -1,5 +1,5 @@
 # Builds and deploys the static site to GitHub Pages.
-# Only the public site files (index.html, gallery_data.json, the Vite bundle in
+# Only the public site files (index.html, en/ and de/, gallery_data.json, the Vite bundle in
 # assets/app/ and the gallery images) are published — booking-api/, src/,
 # scripts/, node_modules/, docs and repository metadata are never served.
 # API tests run in ci.yml, which is not path-filtered.

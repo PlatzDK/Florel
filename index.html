@@ -4,8 +4,9 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="Skovkrogen 37 – Lystfiskerens fristed ved Skygge Å, Silkeborg. Direkte adgang til havørred og bækørred. Send en bookingforespørgsel.">
-    <title>SKOVKROGEN 37 | NATURE REIMAGINED</title>
+    <meta name="description" content="Skovkrogen 37 – Lystfiskerens fristed ved Skygge Å, Silkeborg. Direkte adgang til havørred og bækørred. Send en bookingforespørgsel." data-i18n-content="meta.description">
+    <title data-i18n="meta.title">SKOVKROGEN 37 | NATURE REIMAGINED</title>
+    <!-- Sproget, den kanoniske URL og hreflang sættes pr. side ved build (tools/vite-plugin-i18n.js). -->
     <!-- GitHub Pages cannot send HTTP security headers; this meta CSP is the
          strongest policy available there. frame-ancestors, HSTS and similar
          header-only protections cannot be set from HTML. The booking API's
@@ -39,12 +40,13 @@
             <a href="#location" class="hover:text-sand transition-colors duration-300" data-i18n="nav.location">Vejen hertil</a>
         </div>
         <div class="flex items-center gap-4">
+            <!-- Sprogvalget er links til hvert sprogs egen side; ingen automatisk omdirigering (WP-02). -->
             <div class="flex items-center gap-1 text-[10px] tracking-[0.15em] uppercase" role="group" aria-label="Vælg sprog" data-i18n-aria-label="lang.select">
-                <button data-lang-btn="da" class="text-sand font-bold px-1 transition-colors hover:text-sand">DA<span class="sr-only" lang="da"> – Dansk</span></button>
+                <a href="./" data-lang-link="da" hreflang="da" lang="da" class="text-smoke px-1 transition-colors hover:text-sand aria-[current=page]:text-sand aria-[current=page]:font-bold">DA<span class="sr-only"> – Dansk</span></a>
                 <span class="text-slate/40" aria-hidden="true">|</span>
-                <button data-lang-btn="en" class="text-smoke px-1 transition-colors hover:text-sand">EN<span class="sr-only" lang="en"> – English</span></button>
+                <a href="en/" data-lang-link="en" hreflang="en" lang="en" class="text-smoke px-1 transition-colors hover:text-sand aria-[current=page]:text-sand aria-[current=page]:font-bold">EN<span class="sr-only"> – English</span></a>
                 <span class="text-slate/40" aria-hidden="true">|</span>
-                <button data-lang-btn="de" class="text-smoke px-1 transition-colors hover:text-sand">DE<span class="sr-only" lang="de"> – Deutsch</span></button>
+                <a href="de/" data-lang-link="de" hreflang="de" lang="de" class="text-smoke px-1 transition-colors hover:text-sand aria-[current=page]:text-sand aria-[current=page]:font-bold">DE<span class="sr-only"> – Deutsch</span></a>
             </div>
             <a href="#booking"
                 class="hidden md:inline-flex border border-white/20 px-6 py-2 rounded-full text-xs font-bold tracking-[0.2em] uppercase text-sand hover:bg-copper hover:border-copper hover:text-forest transition duration-300"
@@ -62,6 +64,13 @@
                 <span class="block w-5 h-px bg-sand"></span>
             </button>
         </div>
+        <!-- Diskret note, når det gemte sprogvalg er et andet end sidens (src/core/i18n.js viser den). Hvert link
+             står på sit eget sprog. Uden JavaScript forbliver noten skjult. -->
+        <p id="lang-note" class="hidden absolute top-full right-8 bg-forest px-3 py-1 rounded-full text-[11px] tracking-[0.05em]">
+            <a href="./" data-lang-note="da" hreflang="da" lang="da" class="hidden text-smoke underline hover:text-sand" data-i18n="lang.note">Siden findes også på dansk</a>
+            <a href="en/" data-lang-note="en" hreflang="en" lang="en" class="hidden text-smoke underline hover:text-sand" data-i18n="lang.note">This page is also in English</a>
+            <a href="de/" data-lang-note="de" hreflang="de" lang="de" class="hidden text-smoke underline hover:text-sand" data-i18n="lang.note">Diese Seite gibt es auch auf Deutsch</a>
+        </p>
     </nav>
 
     <!-- Mobile navigation overlay -->

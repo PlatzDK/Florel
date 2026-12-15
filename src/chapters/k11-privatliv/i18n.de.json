@@ -1,0 +1,18 @@
+{
+  "privacy.tagline": "Personenbezogene Daten",
+  "privacy.title": "Datenschutz",
+  "privacy.collected.label": "Was erhoben wird",
+  "privacy.collected.value": "Wenn Sie eine Anfrage senden: Name, E-Mail, Telefon (optional), An- und Abreisedatum, Anzahl der Gäste, Ihre Nachricht und Ihre Sprache, damit wir Ihnen in Ihrer Sprache schreiben können.",
+  "privacy.purpose.label": "Zweck",
+  "privacy.purpose.value": "Damit der Eigentümer Ihre Anfrage prüfen und beantworten und einen möglichen Aufenthalt verwalten kann.",
+  "privacy.flow.label": "Wo Daten verarbeitet werden",
+  "privacy.flow.value": "Das Formular wird von Ihrem Browser an eine separate Buchungs-API gesendet und in deren Datenbank gespeichert – nicht bei GitHub Pages, das nur diese Seite ausliefert. Der Eigentümer erhält die Anfrage per E-Mail über einen Mailanbieter. Sie erhalten Bestätigung und Antworten per E-Mail mit einem persönlichen Link zu Ihrer Anfrage.",
+  "privacy.access.label": "Zugriff",
+  "privacy.access.value": "Zugriff haben nur der Eigentümer und der Betreiber der Buchungs-API. Ihr persönlicher Link zeigt nur Ihre eigene Anfrage – geben Sie ihn nicht weiter. Angaben zu anderen Gästen oder freien Terminen werden nie öffentlich angezeigt.",
+  "privacy.technical.label": "Technisches",
+  "privacy.technical.value": "Die Seite wird von GitHub Pages gehostet, das beim Abruf technische Daten wie Ihre IP-Adresse verarbeitet. Die Buchungs-API wird erst kontaktiert, wenn Sie das Formular senden. Ihre Sprachwahl wird lokal in Ihrem Browser gespeichert. Die Seite verwendet keine Analyse- oder Tracking-Cookies, und die Karte wird erst beim Klick geladen.",
+  "privacy.retention.label": "Speicherdauer",
+  "privacy.retention.value": "Die Speicherdauer wurde vom Eigentümer noch nicht festgelegt.",
+  "privacy.rights.label": "Ihre Rechte und Kontakt",
+  "privacy.rights.value": "Sie können Auskunft über oder Löschung Ihrer Daten verlangen. Angaben zum Verantwortlichen und eine Kontaktadresse wurden vom Eigentümer noch nicht veröffentlicht."
+}

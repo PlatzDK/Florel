@@ -6,9 +6,11 @@
  * tidligere <script>-tags (i18n → gallery → booking → nav → map) og, som før, før DOMContentLoaded:
  * et modul-script udføres, når dokumentet er parset, og inden DOMContentLoaded.
  *
- * Senere pakker udvider opstarten til tier → i18n → kapitelregister → lazy mount (WP-02, WP-08).
+ * Siden er oversat ved build (WP-02); src/core/i18n.js giver JavaScript sidens sprog og kørselstidsordbogen.
+ * Senere pakker udvider opstarten til tier → i18n → kapitelregister → lazy mount (WP-08).
  */
-import './legacy/i18n.js'; // sideeffekt: window.setLang, window.__i18n og 'langchange' (WP-02 erstatter)
+import { initLanguageSwitch } from './core/i18n.js';
+import './legacy/i18n.js'; // sideeffekt: bro til de flyttede moduler (window.__i18n, 'langchange'), se filen
 import { createStore } from './core/store.js';
 import { installTestHooks } from './core/test-hooks.js';
 import { initGallery } from './legacy/gallery.js';
@@ -26,6 +28,7 @@ const store = /* @__PURE__ */ createStore({});
 // import.meta.env.VITE_TEST_HOOKS med en konstant, så grenen og modulet forsvinder fra produktionsbuildet.
 if (import.meta.env.VITE_TEST_HOOKS === '1') installTestHooks({ store });
 
+initLanguageSwitch();
 initGallery();
 initBooking();
 initNav();
