@@ -104,7 +104,52 @@ if errors:
     sys.exit(1)
 PY
 
-if find "$SITE" \( -name '.env*' -o -name '*.py' -o -name '*.sh' -o -name 'server.js' -o -name 'package*.json' -o -name 'node_modules' -o -name 'tailwind.config.js' -o -name '*.md' -o -name '*.map' -o -name 'vite.config.*' -o -name 'jsconfig.json' -o -path "$SITE/src" \) | grep -q .; then
+# Responsive images (WP-04): every srcset candidate exists, images in <picture> reserve their space,
+# and the hero's largest mobile AVIF stays within budget (docs/experience/03-arkitektur.md, section 7)
+python3 - "$SITE" <<'PY'
+import json, pathlib, re, sys
+site = pathlib.Path(sys.argv[1])
+errors = []
+HERO_MOBILE_AVIF = 120_000
+manifest = json.loads((site / "assets/images/generated/images.json").read_text(encoding="utf-8"))
+for page in sorted(site.rglob("index.html")):
+    html = page.read_text(encoding="utf-8")
+    name = page.relative_to(site)
+    base = page.parent
+    for srcset in re.findall(r'\ssrcset="([^"]+)"', html):
+        for candidate in srcset.split(","):
+            url = candidate.strip().split()[0]
+            if url.startswith("/") or "://" in url:
+                errors.append(f"{name}: srcset candidate must be relative: {url}")
+            elif not (base / url).is_file():
+                errors.append(f"{name}: srcset candidate missing: {url}")
+    for picture in re.findall(r"<picture\b.*?</picture>", html, re.S):
+        img = re.search(r"<img\b[^>]*>", picture)
+        if not img or not re.search(r'\swidth="\d+"', img.group(0)) or not re.search(r'\sheight="\d+"', img.group(0)):
+            errors.append(f"{name}: <img> in <picture> needs width and height (CLS)")
+        if img and 'fetchpriority="high"' in img.group(0):
+            mobile = re.search(r'<source[^>]*media="\(max-width: 767px\)"[^>]*type="image/avif"[^>]*srcset="([^"]+)"', picture)
+            if not mobile:
+                errors.append(f"{name}: the hero has no mobile AVIF source")
+            else:
+                sizes = {c.split()[0]: (base / c.split()[0]).stat().st_size for c in mobile.group(1).split(",") if (base / c.strip().split()[0]).is_file()}
+                largest = max(sizes.values(), default=0)
+                print(f"{name}: hero, largest mobile AVIF {largest} of {HERO_MOBILE_AVIF} bytes")
+                if largest > HERO_MOBILE_AVIF:
+                    errors.append(f"{name}: hero mobile AVIF {largest} bytes > {HERO_MOBILE_AVIF}")
+# The gallery manifest stays as it was (the gallery reads it at runtime); every image in it has variants
+gallery = json.loads((site / "gallery_data.json").read_text(encoding="utf-8"))
+for src in (p for imgs in gallery.values() for p in imgs):
+    if not src.startswith("assets/images/gallery/"):
+        errors.append(f"gallery_data.json points outside the gallery: {src}")
+    if src not in manifest["images"]:
+        errors.append(f"images.json has no variants for {src}")
+if errors:
+    print("\n".join(errors))
+    sys.exit(1)
+PY
+
+if find "$SITE" \( -name '.env*' -o -name '*.py' -o -name '*.sh' -o -name 'server.js' -o -name 'package*.json' -o -name 'node_modules' -o -name 'tailwind.config.js' -o -name '*.md' -o -name '*.map' -o -name 'vite.config.*' -o -name 'jsconfig.json' -o -name 'placeholders.css' -o -path "$SITE/src" -o -path "$SITE/pipeline" \) | grep -q .; then
   fail "Non-public files found in site output"
 fi
 echo "Site verified: $SITE"

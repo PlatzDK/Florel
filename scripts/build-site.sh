@@ -5,6 +5,8 @@
 # Vite (vite.config.mjs) builds index.html with its chapter includes (src/chapters/),
 # src/main.js and the CSS into hashed files under assets/app/. The gallery is loaded at
 # runtime from gallery_data.json, so its images keep their paths and are copied as they are.
+# pipeline/images/build.mjs makes the AVIF/WebP variants and images.json in
+# assets/images/generated/ (not committed; unchanged sources are reused by file hash).
 # Only public files end up in the output – never booking-api/, src/, scripts/, node_modules/ or docs.
 #
 # BOOKING_API_URL (e.g. https://booking.example.dk) is the booking API's origin.
@@ -26,12 +28,15 @@ if [ -n "$API_URL" ]; then
 fi
 
 python3 scripts/generate_gallery.py
+node pipeline/images/build.mjs
 
 rm -rf "$OUT"
 npx --no-install vite build --outDir "$OUT" --emptyOutDir --logLevel warn
 cp gallery_data.json .nojekyll "$OUT"/
 mkdir -p "$OUT/assets/fonts/inter"
 cp -R assets/images "$OUT/assets/"
+# The placeholder stylesheet is a build input for pages that import it, not a public file
+rm -f "$OUT/assets/images/generated/placeholders.css"
 # The fonts themselves are hashed into assets/app/; their licence stays at its old address
 cp assets/fonts/inter/OFL.txt "$OUT/assets/fonts/inter/"
 

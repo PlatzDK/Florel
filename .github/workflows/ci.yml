@@ -85,6 +85,15 @@ jobs:
         run: npm audit --audit-level=high
       - name: Typecheck (src/, JSDoc)
         run: npm run typecheck
+      # Image variants (pipeline/images/build.mjs) are not committed. The cache key is the hash of
+      # the sources and the pipeline; on a partial hit the pipeline reuses every unchanged image by
+      # its own sha256, so only new or changed photos are encoded.
+      - name: Cache image variants
+        uses: actions/cache@v4
+        with:
+          path: assets/images/generated
+          key: images-${{ hashFiles('assets/images/gallery/**', 'pipeline/images/**', 'package-lock.json') }}
+          restore-keys: images-
       - name: Build
         env:
           # A fixed test origin: the browser journey routes it to a local API
