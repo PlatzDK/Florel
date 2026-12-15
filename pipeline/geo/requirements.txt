@@ -1,0 +1,8 @@
+# Geo-pipeline (WP-07). Køres manuelt; ikke en del af sitets build.
+# Kræver Python 3.12 eller nyere (numpy, pyproj og rasterio).
+# Licenser: numpy BSD-3-Clause · shapely BSD-3-Clause · pyproj MIT · rasterio BSD-3-Clause · Pillow MIT-CMU
+numpy==2.5.3
+shapely==2.2.0
+pyproj==3.8.0
+rasterio==1.5.2
+Pillow==13.0.0
