@@ -43,6 +43,7 @@ function skipReason({ api = true } = {}) {
     if (!/assets\/app\/[^"]+\.css/.test(BUILT_HTML)) return 'site not built (npm run build)';
     if (api && !API_URL) return 'site built without BOOKING_API_URL (BOOKING_API_URL=https://booking-api.florel.test npm run build)';
     if (!playwright) return 'playwright not installed';
+    if (!fs.existsSync(playwright.chromium.executablePath())) return 'Playwright Chromium not installed (npx playwright install chromium)';
     if (api && !process.env.TEST_DATABASE_URL) return 'TEST_DATABASE_URL not set';
     return null;
 }
