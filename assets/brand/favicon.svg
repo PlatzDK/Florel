@@ -1,0 +1,9 @@
+<!-- Skovkrogen 37 · mærke (forslag, B7). Tegnet af tools/render-brand.mjs: A-forhold 0.9, vandlinje ved 0.69 af højden. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" role="img" aria-labelledby="t">
+  <title id="t">Skovkrogen 37</title>
+  <rect width="32" height="32" rx="7" fill="#0F1612"/>
+  <g fill="none" stroke="#B87D4B" stroke-width="2" stroke-linejoin="miter" stroke-linecap="butt">
+    <path d="M16 6.1L27 25.9H5Z"/>
+    <path d="M9.41 19.76H22.59"/>
+  </g>
+</svg>
