@@ -1,0 +1,619 @@
+<!DOCTYPE html>
+<html lang="da">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex, nofollow">
+    <title>Prøveark · Designsystem v2 · Skovkrogen 37</title>
+    <!-- Kun til udvikling (WP-03): npm run dev → /dev/specimen.html. Bygges aldrig; scripts/verify-site.sh
+         fejler, hvis dev/ findes i _site/. Samme CSP som sitet, så komponenterne bevises CSP-rene. -->
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self'; form-action 'self'; base-uri 'self'; object-src 'none'">
+    <link rel="icon" href="../assets/brand/favicon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="./specimen.css">
+    <link rel="stylesheet" href="../assets/css/styles.css">
+    <script type="module" src="./specimen.js"></script>
+</head>
+
+<body class="antialiased bg-forest text-sand">
+    <a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-60 focus:bg-sand focus:text-forest focus:px-4 focus:py-2 focus:rounded-full focus:text-xs focus:font-bold focus:uppercase focus:tracking-[0.2em]">Spring til indhold</a>
+
+    <header class="border-b border-white/10">
+        <div class="max-w-7xl mx-auto px-4 md:px-6 py-10 md:py-16 space-y-6">
+            <p class="flex items-center gap-3 text-xs font-bold tracking-[0.2em] uppercase text-copper">
+                <img src="../assets/brand/mark.svg" alt="" width="20" height="20">Skovkrogen 37
+            </p>
+            <h1 class="text-4xl md:text-6xl font-extrabold uppercase tracking-tighter leading-[0.95]">Prøveark · designsystem v2</h1>
+            <p class="max-w-3xl text-smoke leading-relaxed">Alle tokens, skrifter, ikoner, mærket og komponenttilstande fra
+                <span class="font-data text-[0.8125rem]">docs/experience/02-designsystem.md</span>, tegnet med den rigtige CSS.
+                Siden findes kun i udvikling og bliver aldrig publiceret.</p>
+            <div class="grid gap-4 md:grid-cols-2">
+                <section class="rounded-lg border border-copper/60 bg-peat p-5 space-y-2" aria-labelledby="b6">
+                    <h2 id="b6" class="text-[10px] font-bold uppercase tracking-[0.2em] text-copper">Beslutning B6 · skrifter</h2>
+                    <p>Anbefaling: <strong>Newsreader</strong> (stemme) og <strong>JetBrains Mono</strong> (data). Inter bliver til display og brødtekst.</p>
+                    <p class="text-sm text-smoke">Alternativer: Fraunces (stemme), IBM Plex Mono (data), eller kun Inter. Se afsnittet Typografi.</p>
+                </section>
+                <section class="rounded-lg border border-copper/60 bg-peat p-5 space-y-2" aria-labelledby="b7">
+                    <h2 id="b7" class="text-[10px] font-bold uppercase tracking-[0.2em] text-copper">Beslutning B7 · mærke</h2>
+                    <p>Forslag: <strong>A-trekanten med vandlinje</strong> foran ordmærket, i copper på forest.</p>
+                    <p class="text-sm text-smoke">Godkend, ret (fx gavlens rigtige forhold) eller behold kun ordmærket. Se afsnittet Mærke.</p>
+                </section>
+            </div>
+            <nav aria-label="Afsnit på prøvearket" class="flex flex-wrap gap-x-6 gap-y-2 text-xs font-semibold uppercase tracking-[0.2em] text-smoke">
+                <a href="#farver" class="hover:text-sand">Farver</a>
+                <a href="#typografi" class="hover:text-sand">Typografi</a>
+                <a href="#maerke" class="hover:text-sand">Mærke</a>
+                <a href="#ikoner" class="hover:text-sand">Ikoner</a>
+                <a href="#bevaegelse" class="hover:text-sand">Bevægelse</a>
+                <a href="#komponenter" class="hover:text-sand">Komponenter</a>
+            </nav>
+        </div>
+    </header>
+
+    <main id="main" tabindex="-1" class="max-w-7xl mx-auto px-4 md:px-6">
+
+        <section id="farver" class="py-16 border-b border-white/10 space-y-6" aria-labelledby="farver-h">
+            <div class="space-y-2">
+                <p class="text-[10px] font-bold uppercase tracking-[0.2em] text-copper">1 · Farver</p>
+                <h2 id="farver-h" class="text-3xl font-extrabold uppercase tracking-tighter">Palet og kontrast</h2>
+                <p class="max-w-3xl text-smoke">Hex læses fra den byggede CSS; kontrasten beregnes efter WCAG 2.x mod forest og peat.
+                    Krav: brødtekst ≥ 4,5:1, stor tekst ≥ 3:1. <span data-token-summary></span></p>
+            </div>
+            <ul class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
+                <li class="flex flex-col rounded-lg border border-white/10 overflow-hidden bg-peat" data-token="forest" data-doc-hex="#0F1612">
+                    <div class="h-14 bg-forest border border-white/10"></div>
+                    <div class="grid grid-cols-2 text-lg font-semibold">
+                        <p class="bg-forest text-forest px-3 py-1">Aa æøå</p>
+                        <p class="bg-peat text-forest px-3 py-1">Aa æøå</p>
+                    </div>
+                    <div class="flex-1 p-3 space-y-1">
+                        <p class="font-bold text-sand">forest</p>
+                        <p class="font-data text-[0.8125rem] text-smoke"><span data-hex>#0F1612</span> · Jord</p>
+                        <p class="text-xs text-smoke">Sidebaggrund</p>
+                        <dl class="font-data text-[0.8125rem] grid grid-cols-[auto_1fr] gap-x-3 pt-1">
+                            <dt class="text-smoke">mod forest</dt><dd data-ratio="forest">–</dd>
+                            <dt class="text-smoke">mod peat</dt><dd data-ratio="peat">–</dd>
+                        </dl>
+                        <p class="text-xs font-bold pt-1" data-verdict>–</p>
+                    </div>
+                </li>
+                <li class="flex flex-col rounded-lg border border-white/10 overflow-hidden bg-peat" data-token="peat" data-doc-hex="#1A1E1C">
+                    <div class="h-14 bg-peat"></div>
+                    <div class="grid grid-cols-2 text-lg font-semibold">
+                        <p class="bg-forest text-peat px-3 py-1">Aa æøå</p>
+                        <p class="bg-peat text-peat px-3 py-1">Aa æøå</p>
+                    </div>
+                    <div class="flex-1 p-3 space-y-1">
+                        <p class="font-bold text-sand">peat</p>
+                        <p class="font-data text-[0.8125rem] text-smoke"><span data-hex>#1A1E1C</span> · Jord</p>
+                        <p class="text-xs text-smoke">Paneler, kort, formularfelter</p>
+                        <dl class="font-data text-[0.8125rem] grid grid-cols-[auto_1fr] gap-x-3 pt-1">
+                            <dt class="text-smoke">mod forest</dt><dd data-ratio="forest">–</dd>
+                            <dt class="text-smoke">mod peat</dt><dd data-ratio="peat">–</dd>
+                        </dl>
+                        <p class="text-xs font-bold pt-1" data-verdict>–</p>
+                    </div>
+                </li>
+                <li class="flex flex-col rounded-lg border border-white/10 overflow-hidden bg-peat" data-token="sand" data-doc-hex="#E3DDD3">
+                    <div class="h-14 bg-sand"></div>
+                    <div class="grid grid-cols-2 text-lg font-semibold">
+                        <p class="bg-forest text-sand px-3 py-1">Aa æøå</p>
+                        <p class="bg-peat text-sand px-3 py-1">Aa æøå</p>
+                    </div>
+                    <div class="flex-1 p-3 space-y-1">
+                        <p class="font-bold text-sand">sand</p>
+                        <p class="font-data text-[0.8125rem] text-smoke"><span data-hex>#E3DDD3</span> · Jord</p>
+                        <p class="text-xs text-smoke">Brødtekst, overskrifter</p>
+                        <dl class="font-data text-[0.8125rem] grid grid-cols-[auto_1fr] gap-x-3 pt-1">
+                            <dt class="text-smoke">mod forest</dt><dd data-ratio="forest">–</dd>
+                            <dt class="text-smoke">mod peat</dt><dd data-ratio="peat">–</dd>
+                        </dl>
+                        <p class="text-xs font-bold pt-1" data-verdict>–</p>
+                    </div>
+                </li>
+                <li class="flex flex-col rounded-lg border border-white/10 overflow-hidden bg-peat" data-token="slate" data-doc-hex="#2C3534">
+                    <div class="h-14 bg-slate"></div>
+                    <div class="grid grid-cols-2 text-lg font-semibold">
+                        <p class="bg-forest text-slate px-3 py-1">Aa æøå</p>
+                        <p class="bg-peat text-slate px-3 py-1">Aa æøå</p>
+                    </div>
+                    <div class="flex-1 p-3 space-y-1">
+                        <p class="font-bold text-sand">slate</p>
+                        <p class="font-data text-[0.8125rem] text-smoke"><span data-hex>#2C3534</span> · Vand</p>
+                        <p class="text-xs text-smoke">Kun streger og dekoration</p>
+                        <dl class="font-data text-[0.8125rem] grid grid-cols-[auto_1fr] gap-x-3 pt-1">
+                            <dt class="text-smoke">mod forest</dt><dd data-ratio="forest">–</dd>
+                            <dt class="text-smoke">mod peat</dt><dd data-ratio="peat">–</dd>
+                        </dl>
+                        <p class="text-xs font-bold pt-1" data-verdict>–</p>
+                    </div>
+                </li>
+                <li class="flex flex-col rounded-lg border border-white/10 overflow-hidden bg-peat" data-token="teal" data-doc-hex="#1B3B36">
+                    <div class="h-14 bg-teal"></div>
+                    <div class="grid grid-cols-2 text-lg font-semibold">
+                        <p class="bg-forest text-teal px-3 py-1">Aa æøå</p>
+                        <p class="bg-peat text-teal px-3 py-1">Aa æøå</p>
+                    </div>
+                    <div class="flex-1 p-3 space-y-1">
+                        <p class="font-bold text-sand">teal</p>
+                        <p class="font-data text-[0.8125rem] text-smoke"><span data-hex>#1B3B36</span> · Vand</p>
+                        <p class="text-xs text-smoke">Kun flader og dekoration</p>
+                        <dl class="font-data text-[0.8125rem] grid grid-cols-[auto_1fr] gap-x-3 pt-1">
+                            <dt class="text-smoke">mod forest</dt><dd data-ratio="forest">–</dd>
+                            <dt class="text-smoke">mod peat</dt><dd data-ratio="peat">–</dd>
+                        </dl>
+                        <p class="text-xs font-bold pt-1" data-verdict>–</p>
+                    </div>
+                </li>
+                <li class="flex flex-col rounded-lg border border-white/10 overflow-hidden bg-peat" data-token="smoke" data-doc-hex="#8A9694">
+                    <div class="h-14 bg-smoke"></div>
+                    <div class="grid grid-cols-2 text-lg font-semibold">
+                        <p class="bg-forest text-smoke px-3 py-1">Aa æøå</p>
+                        <p class="bg-peat text-smoke px-3 py-1">Aa æøå</p>
+                    </div>
+                    <div class="flex-1 p-3 space-y-1">
+                        <p class="font-bold text-sand">smoke</p>
+                        <p class="font-data text-[0.8125rem] text-smoke"><span data-hex>#8A9694</span> · Vand</p>
+                        <p class="text-xs text-smoke">Sekundær tekst</p>
+                        <dl class="font-data text-[0.8125rem] grid grid-cols-[auto_1fr] gap-x-3 pt-1">
+                            <dt class="text-smoke">mod forest</dt><dd data-ratio="forest">–</dd>
+                            <dt class="text-smoke">mod peat</dt><dd data-ratio="peat">–</dd>
+                        </dl>
+                        <p class="text-xs font-bold pt-1" data-verdict>–</p>
+                    </div>
+                </li>
+                <li class="flex flex-col rounded-lg border border-white/10 overflow-hidden bg-peat" data-token="copper" data-doc-hex="#B87D4B">
+                    <div class="h-14 bg-copper"></div>
+                    <div class="grid grid-cols-2 text-lg font-semibold">
+                        <p class="bg-forest text-copper px-3 py-1">Aa æøå</p>
+                        <p class="bg-peat text-copper px-3 py-1">Aa æøå</p>
+                    </div>
+                    <div class="flex-1 p-3 space-y-1">
+                        <p class="font-bold text-sand">copper</p>
+                        <p class="font-data text-[0.8125rem] text-smoke"><span data-hex>#B87D4B</span> · Accent</p>
+                        <p class="text-xs text-smoke">Mikroetiketter, links, aktiv tilstand</p>
+                        <dl class="font-data text-[0.8125rem] grid grid-cols-[auto_1fr] gap-x-3 pt-1">
+                            <dt class="text-smoke">mod forest</dt><dd data-ratio="forest">–</dd>
+                            <dt class="text-smoke">mod peat</dt><dd data-ratio="peat">–</dd>
+                        </dl>
+                        <p class="text-xs font-bold pt-1" data-verdict>–</p>
+                    </div>
+                </li>
+                <li class="flex flex-col rounded-lg border border-white/10 overflow-hidden bg-peat" data-token="rust" data-doc-hex="#9A5B38">
+                    <div class="h-14 bg-rust"></div>
+                    <div class="grid grid-cols-2 text-lg font-semibold">
+                        <p class="bg-forest text-rust px-3 py-1">Aa æøå</p>
+                        <p class="bg-peat text-rust px-3 py-1">Aa æøå</p>
+                    </div>
+                    <div class="flex-1 p-3 space-y-1">
+                        <p class="font-bold text-sand">rust</p>
+                        <p class="font-data text-[0.8125rem] text-smoke"><span data-hex>#9A5B38</span> · Accent</p>
+                        <p class="text-xs text-smoke">Stor tekst, fredning i diagrammer, kanter</p>
+                        <dl class="font-data text-[0.8125rem] grid grid-cols-[auto_1fr] gap-x-3 pt-1">
+                            <dt class="text-smoke">mod forest</dt><dd data-ratio="forest">–</dd>
+                            <dt class="text-smoke">mod peat</dt><dd data-ratio="peat">–</dd>
+                        </dl>
+                        <p class="text-xs font-bold pt-1" data-verdict>–</p>
+                    </div>
+                </li>
+                <li class="flex flex-col rounded-lg border border-white/10 overflow-hidden bg-peat" data-token="junebug" data-doc-hex="#4A3B4F">
+                    <div class="h-14 bg-junebug"></div>
+                    <div class="grid grid-cols-2 text-lg font-semibold">
+                        <p class="bg-forest text-junebug px-3 py-1">Aa æøå</p>
+                        <p class="bg-peat text-junebug px-3 py-1">Aa æøå</p>
+                    </div>
+                    <div class="flex-1 p-3 space-y-1">
+                        <p class="font-bold text-sand">junebug</p>
+                        <p class="font-data text-[0.8125rem] text-smoke"><span data-hex>#4A3B4F</span> · Accent</p>
+                        <p class="text-xs text-smoke">Kun flader (skumring)</p>
+                        <dl class="font-data text-[0.8125rem] grid grid-cols-[auto_1fr] gap-x-3 pt-1">
+                            <dt class="text-smoke">mod forest</dt><dd data-ratio="forest">–</dd>
+                            <dt class="text-smoke">mod peat</dt><dd data-ratio="peat">–</dd>
+                        </dl>
+                        <p class="text-xs font-bold pt-1" data-verdict>–</p>
+                    </div>
+                </li>
+                <li class="flex flex-col rounded-lg border border-white/10 overflow-hidden bg-peat" data-token="night" data-doc-hex="#080C0A">
+                    <div class="h-14 bg-night border border-white/10"></div>
+                    <div class="grid grid-cols-2 text-lg font-semibold">
+                        <p class="bg-forest text-night px-3 py-1">Aa æøå</p>
+                        <p class="bg-peat text-night px-3 py-1">Aa æøå</p>
+                    </div>
+                    <div class="flex-1 p-3 space-y-1">
+                        <p class="font-bold text-sand">night <span class="ml-1 text-[10px] uppercase tracking-[0.2em] text-copper">ny</span></p>
+                        <p class="font-data text-[0.8125rem] text-smoke"><span data-hex>#080C0A</span> · Lysur</p>
+                        <p class="text-xs text-smoke">Nattehimmel, dybeste flade</p>
+                        <dl class="font-data text-[0.8125rem] grid grid-cols-[auto_1fr] gap-x-3 pt-1">
+                            <dt class="text-smoke">mod forest</dt><dd data-ratio="forest">–</dd>
+                            <dt class="text-smoke">mod peat</dt><dd data-ratio="peat">–</dd>
+                        </dl>
+                        <p class="text-xs font-bold pt-1" data-verdict>–</p>
+                    </div>
+                </li>
+                <li class="flex flex-col rounded-lg border border-white/10 overflow-hidden bg-peat" data-token="moon" data-doc-hex="#A7B6C2">
+                    <div class="h-14 bg-moon"></div>
+                    <div class="grid grid-cols-2 text-lg font-semibold">
+                        <p class="bg-forest text-moon px-3 py-1">Aa æøå</p>
+                        <p class="bg-peat text-moon px-3 py-1">Aa æøå</p>
+                    </div>
+                    <div class="flex-1 p-3 space-y-1">
+                        <p class="font-bold text-sand">moon <span class="ml-1 text-[10px] uppercase tracking-[0.2em] text-copper">ny</span></p>
+                        <p class="font-data text-[0.8125rem] text-smoke"><span data-hex>#A7B6C2</span> · Lysur</p>
+                        <p class="text-xs text-smoke">Månelys, vand i kort, nattetekst</p>
+                        <dl class="font-data text-[0.8125rem] grid grid-cols-[auto_1fr] gap-x-3 pt-1">
+                            <dt class="text-smoke">mod forest</dt><dd data-ratio="forest">–</dd>
+                            <dt class="text-smoke">mod peat</dt><dd data-ratio="peat">–</dd>
+                        </dl>
+                        <p class="text-xs font-bold pt-1" data-verdict>–</p>
+                    </div>
+                </li>
+                <li class="flex flex-col rounded-lg border border-white/10 overflow-hidden bg-peat" data-token="ember" data-doc-hex="#E2A66B">
+                    <div class="h-14 bg-ember"></div>
+                    <div class="grid grid-cols-2 text-lg font-semibold">
+                        <p class="bg-forest text-ember px-3 py-1">Aa æøå</p>
+                        <p class="bg-peat text-ember px-3 py-1">Aa æøå</p>
+                    </div>
+                    <div class="flex-1 p-3 space-y-1">
+                        <p class="font-bold text-sand">ember <span class="ml-1 text-[10px] uppercase tracking-[0.2em] text-copper">ny</span></p>
+                        <p class="font-data text-[0.8125rem] text-smoke"><span data-hex>#E2A66B</span> · Lysur</p>
+                        <p class="text-xs text-smoke">Gylden time, solmarkør, dagslys i diagrammer</p>
+                        <dl class="font-data text-[0.8125rem] grid grid-cols-[auto_1fr] gap-x-3 pt-1">
+                            <dt class="text-smoke">mod forest</dt><dd data-ratio="forest">–</dd>
+                            <dt class="text-smoke">mod peat</dt><dd data-ratio="peat">–</dd>
+                        </dl>
+                        <p class="text-xs font-bold pt-1" data-verdict>–</p>
+                    </div>
+                </li>
+                <li class="flex flex-col rounded-lg border border-white/10 overflow-hidden bg-peat" data-token="mist" data-doc-hex="#C9C3B8">
+                    <div class="h-14 bg-mist"></div>
+                    <div class="grid grid-cols-2 text-lg font-semibold">
+                        <p class="bg-forest text-mist px-3 py-1">Aa æøå</p>
+                        <p class="bg-peat text-mist px-3 py-1">Aa æøå</p>
+                    </div>
+                    <div class="flex-1 p-3 space-y-1">
+                        <p class="font-bold text-sand">mist <span class="ml-1 text-[10px] uppercase tracking-[0.2em] text-copper">ny</span></p>
+                        <p class="font-data text-[0.8125rem] text-smoke"><span data-hex>#C9C3B8</span> · Lysur</p>
+                        <p class="text-xs text-smoke">Dis, sekundær tekst på lyse scener</p>
+                        <dl class="font-data text-[0.8125rem] grid grid-cols-[auto_1fr] gap-x-3 pt-1">
+                            <dt class="text-smoke">mod forest</dt><dd data-ratio="forest">–</dd>
+                            <dt class="text-smoke">mod peat</dt><dd data-ratio="peat">–</dd>
+                        </dl>
+                        <p class="text-xs font-bold pt-1" data-verdict>–</p>
+                    </div>
+                </li>
+                <li class="flex flex-col rounded-lg border border-white/10 overflow-hidden bg-peat" data-token="moss" data-doc-hex="#5E6B4E">
+                    <div class="h-14 bg-moss"></div>
+                    <div class="grid grid-cols-2 text-lg font-semibold">
+                        <p class="bg-forest text-moss px-3 py-1">Aa æøå</p>
+                        <p class="bg-peat text-moss px-3 py-1">Aa æøå</p>
+                    </div>
+                    <div class="flex-1 p-3 space-y-1">
+                        <p class="font-bold text-sand">moss <span class="ml-1 text-[10px] uppercase tracking-[0.2em] text-copper">ny</span></p>
+                        <p class="font-data text-[0.8125rem] text-smoke"><span data-hex>#5E6B4E</span> · Natur</p>
+                        <p class="text-xs text-smoke">Skov i kort; kun dekoration og stor tekst på forest</p>
+                        <dl class="font-data text-[0.8125rem] grid grid-cols-[auto_1fr] gap-x-3 pt-1">
+                            <dt class="text-smoke">mod forest</dt><dd data-ratio="forest">–</dd>
+                            <dt class="text-smoke">mod peat</dt><dd data-ratio="peat">–</dd>
+                        </dl>
+                        <p class="text-xs font-bold pt-1" data-verdict>–</p>
+                    </div>
+                </li>
+                <li class="flex flex-col rounded-lg border border-white/10 overflow-hidden bg-peat" data-token="reed" data-doc-hex="#A69A6A">
+                    <div class="h-14 bg-reed"></div>
+                    <div class="grid grid-cols-2 text-lg font-semibold">
+                        <p class="bg-forest text-reed px-3 py-1">Aa æøå</p>
+                        <p class="bg-peat text-reed px-3 py-1">Aa æøå</p>
+                    </div>
+                    <div class="flex-1 p-3 space-y-1">
+                        <p class="font-bold text-sand">reed <span class="ml-1 text-[10px] uppercase tracking-[0.2em] text-copper">ny</span></p>
+                        <p class="font-data text-[0.8125rem] text-smoke"><span data-hex>#A69A6A</span> · Natur</p>
+                        <p class="text-xs text-smoke">Siv og eng i kort; ejerens noter i årshjulet</p>
+                        <dl class="font-data text-[0.8125rem] grid grid-cols-[auto_1fr] gap-x-3 pt-1">
+                            <dt class="text-smoke">mod forest</dt><dd data-ratio="forest">–</dd>
+                            <dt class="text-smoke">mod peat</dt><dd data-ratio="peat">–</dd>
+                        </dl>
+                        <p class="text-xs font-bold pt-1" data-verdict>–</p>
+                    </div>
+                </li>
+            </ul>
+        </section>
+
+        <section id="typografi" class="py-16 border-b border-white/10 space-y-10" aria-labelledby="typografi-h">
+            <div class="space-y-2">
+                <p class="text-[10px] font-bold uppercase tracking-[0.2em] text-copper">2 · Typografi</p>
+                <h2 id="typografi-h" class="text-3xl font-extrabold uppercase tracking-tighter">Fem roller, tre familier</h2>
+                <p class="max-w-3xl text-smoke">Skrifter i alt: <span class="font-data text-[0.8125rem]" data-font-budget>–</span>.
+                    Kun Inter 400 forudindlæses; Newsreader og JetBrains Mono hentes først, når en side bruger dem.</p>
+            </div>
+            <dl class="space-y-10">
+                <div class="space-y-2">
+                    <dt class="text-[10px] font-bold uppercase tracking-[0.2em] text-smoke">Display · Inter 800 · versaler · clamp(2,75rem … 7rem) / 0,95</dt>
+                    <dd class="font-extrabold uppercase tracking-tighter leading-[0.95] text-[clamp(2.75rem,1.5rem+5vw,7rem)]">Opstrøms</dd>
+                </div>
+                <div class="space-y-2">
+                    <dt class="text-[10px] font-bold uppercase tracking-[0.2em] text-smoke">Stemme · Newsreader 400 kursiv · clamp(1,25rem … 2rem) / 1,3 · <span data-font-status="italic 400 16px Newsreader">–</span></dt>
+                    <dd class="font-voice italic leading-[1.3] text-[clamp(1.25rem,1rem+1vw,2rem)] max-w-3xl">Lystfiskerens fristed ved Skygge Å, hvor lyset skifter, før vandet gør.</dd>
+                </div>
+                <div class="space-y-2">
+                    <dt class="text-[10px] font-bold uppercase tracking-[0.2em] text-smoke">Brød · Inter 400 · 1rem / 1,6</dt>
+                    <dd class="max-w-3xl leading-[1.6] space-y-2">
+                        <p lang="da">Høj bly gom vandt fræk sexquiz på wc.</p>
+                        <p lang="de">Zwölf Boxkämpfer jagen Viktor quer über den großen Sylter Deich.</p>
+                        <p lang="en">The quick brown fox jumps over the lazy dog.</p>
+                    </dd>
+                </div>
+                <div class="space-y-2">
+                    <dt class="text-[10px] font-bold uppercase tracking-[0.2em] text-smoke">Mikroetiket · Inter 700 · versaler · 0,2em · copper</dt>
+                    <dd class="text-[10px] font-bold uppercase tracking-[0.2em] text-copper">Kapitel 4 · Værkstedet</dd>
+                </div>
+                <div class="space-y-2">
+                    <dt class="text-[10px] font-bold uppercase tracking-[0.2em] text-smoke">Data · JetBrains Mono 400 · tabular-nums · 0,8125rem · <span data-font-status="400 16px 'JetBrains Mono'">–</span></dt>
+                    <dd class="font-data tabular-nums text-[0.8125rem] space-y-1">
+                        <p>20.03.2026 · sol op 06:25 · sol ned 18:35 · 12,2 t dagslys</p>
+                        <p>21.06.2026 · sol op 04:34 · sol ned 22:14 · 17,7 t dagslys</p>
+                        <p class="text-smoke">Referenceværdier fra 02-designsystem, afsnit 2.2.</p>
+                    </dd>
+                </div>
+                <div class="space-y-3">
+                    <dt class="text-[10px] font-bold uppercase tracking-[0.2em] text-smoke">Tegndækning (dansk, tysk, engelsk)</dt>
+                    <dd class="space-y-2 text-lg">
+                        <p>Inter: æøå ÆØÅ äöü ÄÖÜ ß é – — „“ ‚‘ « » … € ° − × ½ ← → ↑ ↓</p>
+                        <p class="font-voice italic">Newsreader: æøå ÆØÅ äöü ÄÖÜ ß é – — „“ ‚‘ « » … € ° − × ½</p>
+                        <p class="font-data">Mono: æøå ÆØÅ äöü ÄÖÜ ß é – — „“ ‚‘ « » … € ° − × ½ ← → ↑ ↓</p>
+                    </dd>
+                </div>
+            </dl>
+        </section>
+
+        <section id="maerke" class="py-16 border-b border-white/10 space-y-10" aria-labelledby="maerke-h">
+            <div class="space-y-2">
+                <p class="text-[10px] font-bold uppercase tracking-[0.2em] text-copper">3 · Mærke og A-motivet</p>
+                <h2 id="maerke-h" class="text-3xl font-extrabold uppercase tracking-tighter">A-trekanten med vandlinje</h2>
+                <p class="max-w-3xl text-smoke">Ligebenet trekant med højde:bredde = <span class="font-data text-[0.8125rem]" data-a-ratio>–</span> (--a-ratio, udkast)
+                    og en vandret vandlinje i nederste tredjedel. Tegnes af <span class="font-data text-[0.8125rem]">tools/render-brand.mjs</span>; når
+                    gavlens rigtige mål kendes, rettes forholdet ét sted.</p>
+            </div>
+            <div class="grid gap-8 lg:grid-cols-2">
+                <div class="rounded-lg border border-white/10 p-6 space-y-6">
+                    <h3 class="text-[10px] font-bold uppercase tracking-[0.2em] text-smoke">Størrelser på forest og peat</h3>
+                    <div class="flex flex-wrap items-end gap-6">
+                        <img src="../assets/brand/mark.svg" alt="" width="16" height="16">
+                        <img src="../assets/brand/mark.svg" alt="" width="24" height="24">
+                        <img src="../assets/brand/mark.svg" alt="" width="32" height="32">
+                        <img src="../assets/brand/mark.svg" alt="" width="64" height="64">
+                        <img src="../assets/brand/mark.svg" alt="Mærket i 128 px" width="128" height="128">
+                    </div>
+                    <div class="flex flex-wrap items-end gap-6 bg-peat rounded-lg p-4">
+                        <img src="../assets/brand/mark.svg" alt="" width="16" height="16">
+                        <img src="../assets/brand/mark.svg" alt="" width="32" height="32">
+                        <img src="../assets/brand/mark.svg" alt="" width="64" height="64">
+                    </div>
+                </div>
+                <div class="rounded-lg border border-white/10 p-6 space-y-6">
+                    <h3 class="text-[10px] font-bold uppercase tracking-[0.2em] text-smoke">Foran ordmærket (navigationen)</h3>
+                    <p class="flex items-center gap-3 text-xs font-bold tracking-[0.2em] uppercase text-copper">
+                        <img src="../assets/brand/mark.svg" alt="" width="20" height="20">Skovkrogen 37
+                    </p>
+                    <p class="flex items-center gap-4 text-2xl font-extrabold tracking-tighter uppercase text-sand">
+                        <img src="../assets/brand/mark.svg" alt="" width="40" height="40">Skovkrogen 37
+                    </p>
+                    <h3 class="text-[10px] font-bold uppercase tracking-[0.2em] text-smoke pt-4">Favicon (SVG og PNG)</h3>
+                    <div class="flex flex-wrap items-end gap-6">
+                        <figure class="space-y-1"><img src="../assets/brand/favicon.svg" alt="" width="16" height="16"><figcaption class="font-data text-[0.8125rem] text-smoke">16</figcaption></figure>
+                        <figure class="space-y-1"><img src="../assets/brand/favicon-32.png" alt="" width="32" height="32"><figcaption class="font-data text-[0.8125rem] text-smoke">32</figcaption></figure>
+                        <figure class="space-y-1"><img src="../assets/brand/apple-touch-icon.png" alt="" width="90" height="90"><figcaption class="font-data text-[0.8125rem] text-smoke">180</figcaption></figure>
+                        <figure class="space-y-1"><img src="../assets/brand/icon-512.png" alt="" width="128" height="128"><figcaption class="font-data text-[0.8125rem] text-smoke">512</figcaption></figure>
+                        <figure class="space-y-1 bg-sand rounded p-2"><img src="../assets/brand/favicon.svg" alt="" width="32" height="32"><figcaption class="font-data text-[0.8125rem] text-forest">lys fane</figcaption></figure>
+                    </div>
+                </div>
+            </div>
+            <div class="grid gap-8 md:grid-cols-3">
+                <div class="rounded-lg border border-white/10 p-6 space-y-4">
+                    <h3 class="text-[10px] font-bold uppercase tracking-[0.2em] text-smoke">Rygradens noder</h3>
+                    <ol class="flex items-center gap-4" aria-label="Eksempel på rygrad">
+                        <li class="text-smoke"><svg class="size-2" viewBox="0 0 8 8" aria-hidden="true"><path d="M4 0.4L8 7.6H0Z" fill="currentColor"/></svg><span class="sr-only">Kapitel 1</span></li>
+                        <li class="text-copper"><svg class="size-2" viewBox="0 0 8 8" aria-hidden="true"><path d="M4 0.4L8 7.6H0Z" fill="currentColor"/></svg><span class="sr-only">Kapitel 2, aktivt</span></li>
+                        <li class="text-smoke"><svg class="size-2" viewBox="0 0 8 8" aria-hidden="true"><path d="M4 0.4L8 7.6H0Z" fill="currentColor"/></svg><span class="sr-only">Kapitel 3</span></li>
+                        <li class="text-smoke"><svg class="size-2" viewBox="0 0 8 8" aria-hidden="true"><path d="M4 0.4L8 7.6H0Z" fill="currentColor"/></svg><span class="sr-only">Kapitel 4</span></li>
+                    </ol>
+                    <p class="text-sm text-smoke">Udfyldt trekant 8 px: aktiv i copper, ellers smoke.</p>
+                </div>
+                <div class="rounded-lg border border-white/10 p-6 space-y-4">
+                    <h3 class="text-[10px] font-bold uppercase tracking-[0.2em] text-smoke">Opdeler</h3>
+                    <div class="flex items-center gap-3 py-4" role="separator">
+                        <span class="h-px flex-1 bg-white/10"></span>
+                        <svg class="size-2 text-smoke" viewBox="0 0 8 8" aria-hidden="true"><path d="M4 0.4L8 7.6H0Z" fill="currentColor"/></svg>
+                        <span class="h-px flex-1 bg-white/10"></span>
+                    </div>
+                    <h3 class="text-[10px] font-bold uppercase tracking-[0.2em] text-smoke">Indlæsning (kun motion-safe)</h3>
+                    <svg class="size-12 text-copper" viewBox="0 0 24 24" role="img" aria-label="Indlæser">
+                        <path class="[stroke-dasharray:60] motion-safe:animate-[draw_var(--dur-5)_var(--ease-tidevand)_3_alternate]" d="M12 3.45L21.5 20.55H2.5Z" fill="none" stroke="currentColor" stroke-width="1.5"/>
+                    </svg>
+                </div>
+                <div class="rounded-lg border border-white/10 p-6 space-y-4">
+                    <h3 class="text-[10px] font-bold uppercase tracking-[0.2em] text-smoke">Maske (overgang og billedindgang)</h3>
+                    <img src="../assets/images/gallery/nature/IMG_0259.webp" alt="" width="240" height="216" class="w-60 aspect-[1/0.9] object-cover [clip-path:polygon(50%_0,100%_100%,0_100%)]">
+                </div>
+            </div>
+        </section>
+
+        <section id="ikoner" class="py-16 border-b border-white/10 space-y-6" aria-labelledby="ikoner-h">
+            <div class="space-y-2">
+                <p class="text-[10px] font-bold uppercase tracking-[0.2em] text-copper">4 · Ikoner</p>
+                <h2 id="ikoner-h" class="text-3xl font-extrabold uppercase tracking-tighter">Sprite · 24 px gitter · 1,5 px streg · currentColor</h2>
+                <p class="max-w-3xl text-smoke">Hentet fra <span class="font-data text-[0.8125rem]">assets/icons/sprite.svg</span> (<span data-icon-count>–</span> symboler).
+                    Dekorative ikoner får <span class="font-data text-[0.8125rem]">aria-hidden="true"</span>; informative får
+                    <span class="font-data text-[0.8125rem]">role="img"</span> og en oversat <span class="font-data text-[0.8125rem]">&lt;title&gt;</span> på stedet, hvor de bruges.</p>
+            </div>
+            <ul class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-3" data-icon-grid></ul>
+            <div class="grid gap-4 md:grid-cols-2">
+                <div class="rounded-lg border border-white/10 p-5 space-y-3">
+                    <h3 class="text-[10px] font-bold uppercase tracking-[0.2em] text-smoke">Informativt ikon</h3>
+                    <p class="flex items-center gap-3 text-moon">
+                        <svg class="size-6" role="img" aria-labelledby="ikon-eks"><title id="ikon-eks">Mobilsignal: 2 af 4</title><use href="../assets/icons/sprite.svg#i-signal-2"></use></svg>
+                        <span class="font-data text-[0.8125rem]">2/4</span>
+                    </p>
+                </div>
+                <div class="rounded-lg border border-white/10 p-5 space-y-3">
+                    <h3 class="text-[10px] font-bold uppercase tracking-[0.2em] text-smoke">Dekorativt ikon ved tekst</h3>
+                    <p class="flex items-center gap-3 text-sand">
+                        <svg class="size-6 text-copper" aria-hidden="true"><use href="../assets/icons/sprite.svg#i-braendeovn"></use></svg>
+                        Brændeovn i stuen
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <section id="bevaegelse" class="py-16 border-b border-white/10 space-y-6" aria-labelledby="bevaegelse-h">
+            <div class="space-y-2">
+                <p class="text-[10px] font-bold uppercase tracking-[0.2em] text-copper">5 · Bevægelse</p>
+                <h2 id="bevaegelse-h" class="text-3xl font-extrabold uppercase tracking-tighter">Varighed og kurver</h2>
+                <p class="max-w-3xl text-smoke">Reduceret bevægelse er <strong class="text-sand" data-reduced>–</strong>. Ved reduceret bevægelse er
+                    --dur-2 til --dur-5 højst 200 ms (krydsfades), og CSS-overgange stoppes helt.</p>
+            </div>
+            <button type="button" class="min-h-11 inline-flex items-center gap-2 border border-copper bg-copper/10 px-6 py-2 rounded-full text-xs font-bold tracking-[0.2em] uppercase text-sand hover:bg-copper hover:text-forest transition-colors duration-(--dur-2) ease-strom" aria-pressed="false" data-motion-toggle>
+                <svg class="size-4" aria-hidden="true"><use href="../assets/icons/sprite.svg#i-pil"></use></svg>Afspil
+            </button>
+            <ul class="space-y-4">
+                <li class="grid gap-2 md:grid-cols-[16rem_1fr] md:items-center">
+                    <p class="font-data text-[0.8125rem]"><span class="text-sand">--dur-1</span> <span class="text-smoke">· <span data-dur="--dur-1">120 ms</span> · --ease-strom</span><br><span class="text-smoke">hover, fokus</span></p>
+                    <div class="relative h-8 rounded-full bg-peat border border-white/10">
+                        <div class="absolute inset-y-1 left-1 right-7 transition-transform duration-(--dur-1) ease-strom data-[run]:translate-x-full" data-dot>
+                            <span class="block size-6 rounded-full bg-copper"></span>
+                        </div>
+                    </div>
+                </li>
+                <li class="grid gap-2 md:grid-cols-[16rem_1fr] md:items-center">
+                    <p class="font-data text-[0.8125rem]"><span class="text-sand">--dur-2</span> <span class="text-smoke">· <span data-dur="--dur-2">240 ms</span> · --ease-strom</span><br><span class="text-smoke">knapper, chips</span></p>
+                    <div class="relative h-8 rounded-full bg-peat border border-white/10">
+                        <div class="absolute inset-y-1 left-1 right-7 transition-transform duration-(--dur-2) ease-strom data-[run]:translate-x-full" data-dot>
+                            <span class="block size-6 rounded-full bg-copper"></span>
+                        </div>
+                    </div>
+                </li>
+                <li class="grid gap-2 md:grid-cols-[16rem_1fr] md:items-center">
+                    <p class="font-data text-[0.8125rem]"><span class="text-sand">--dur-3</span> <span class="text-smoke">· <span data-dur="--dur-3">480 ms</span> · --ease-strom</span><br><span class="text-smoke">paneler, tekstindgang</span></p>
+                    <div class="relative h-8 rounded-full bg-peat border border-white/10">
+                        <div class="absolute inset-y-1 left-1 right-7 transition-transform duration-(--dur-3) ease-strom data-[run]:translate-x-full" data-dot>
+                            <span class="block size-6 rounded-full bg-copper"></span>
+                        </div>
+                    </div>
+                </li>
+                <li class="grid gap-2 md:grid-cols-[16rem_1fr] md:items-center">
+                    <p class="font-data text-[0.8125rem]"><span class="text-sand">--dur-4</span> <span class="text-smoke">· <span data-dur="--dur-4">900 ms</span> · --ease-strom</span><br><span class="text-smoke">scenetransitioner</span></p>
+                    <div class="relative h-8 rounded-full bg-peat border border-white/10">
+                        <div class="absolute inset-y-1 left-1 right-7 transition-transform duration-(--dur-4) ease-strom data-[run]:translate-x-full" data-dot>
+                            <span class="block size-6 rounded-full bg-copper"></span>
+                        </div>
+                    </div>
+                </li>
+                <li class="grid gap-2 md:grid-cols-[16rem_1fr] md:items-center">
+                    <p class="font-data text-[0.8125rem]"><span class="text-sand">--dur-5</span> <span class="text-smoke">· <span data-dur="--dur-5">1600 ms</span> · --ease-strom</span><br><span class="text-smoke">Lysur-skift</span></p>
+                    <div class="relative h-8 rounded-full bg-peat border border-white/10">
+                        <div class="absolute inset-y-1 left-1 right-7 transition-transform duration-(--dur-5) ease-strom data-[run]:translate-x-full" data-dot>
+                            <span class="block size-6 rounded-full bg-copper"></span>
+                        </div>
+                    </div>
+                </li>
+                <li class="grid gap-2 md:grid-cols-[16rem_1fr] md:items-center">
+                    <p class="font-data text-[0.8125rem]"><span class="text-sand">--dur-4</span> <span class="text-smoke">· <span data-dur="--dur-4">900 ms</span> · --ease-tidevand</span><br><span class="text-smoke">frem og tilbage, kamera</span></p>
+                    <div class="relative h-8 rounded-full bg-peat border border-white/10">
+                        <div class="absolute inset-y-1 left-1 right-7 transition-transform duration-(--dur-4) ease-tidevand data-[run]:translate-x-full" data-dot>
+                            <span class="block size-6 rounded-full bg-copper"></span>
+                        </div>
+                    </div>
+                </li>
+                <li class="grid gap-2 md:grid-cols-[16rem_1fr] md:items-center">
+                    <p class="font-data text-[0.8125rem]"><span class="text-sand">--dur-4</span> <span class="text-smoke">· <span data-dur="--dur-4">900 ms</span> · --ease-linear</span><br><span class="text-smoke">scroll-scrub</span></p>
+                    <div class="relative h-8 rounded-full bg-peat border border-white/10">
+                        <div class="absolute inset-y-1 left-1 right-7 transition-transform duration-(--dur-4) ease-linear data-[run]:translate-x-full" data-dot>
+                            <span class="block size-6 rounded-full bg-copper"></span>
+                        </div>
+                    </div>
+                </li>
+            </ul>
+        </section>
+
+        <section id="komponenter" class="py-16 space-y-10" aria-labelledby="komponenter-h">
+            <div class="space-y-2">
+                <p class="text-[10px] font-bold uppercase tracking-[0.2em] text-copper">6 · Komponenter</p>
+                <h2 id="komponenter-h" class="text-3xl font-extrabold uppercase tracking-tighter">Tilstande</h2>
+                <p class="max-w-3xl text-smoke">Brug tabulatortasten for at se fokus. Trykflader er mindst 44 × 44 px.</p>
+            </div>
+
+            <div class="space-y-4">
+                <h3 class="text-[10px] font-bold uppercase tracking-[0.2em] text-smoke">Knapper</h3>
+                <div class="flex flex-wrap items-center gap-4">
+                    <button type="button" class="min-h-11 inline-flex items-center justify-center border border-copper bg-copper/10 px-8 py-3 rounded-full text-xs font-bold tracking-[0.2em] uppercase text-sand hover:bg-copper hover:text-forest transition-colors duration-(--dur-2) ease-strom">Primær</button>
+                    <button type="button" class="min-h-11 inline-flex items-center justify-center border border-white/20 px-8 py-3 rounded-full text-xs font-bold tracking-[0.2em] uppercase text-sand hover:border-sand transition-colors duration-(--dur-2) ease-strom">Sekundær</button>
+                    <a href="#komponenter" class="min-h-11 inline-flex items-center text-copper underline underline-offset-4 decoration-copper/40 hover:decoration-copper">Tekstlink</a>
+                    <button type="button" disabled class="min-h-11 inline-flex items-center justify-center border border-copper bg-copper/10 px-8 py-3 rounded-full text-xs font-bold tracking-[0.2em] uppercase text-sand disabled:opacity-40 disabled:cursor-not-allowed">Deaktiveret</button>
+                </div>
+            </div>
+
+            <div class="space-y-4">
+                <h3 class="text-[10px] font-bold uppercase tracking-[0.2em] text-smoke">Chips (filter) · aria-pressed</h3>
+                <div class="flex flex-wrap gap-2" data-chips>
+                    <button type="button" aria-pressed="true" class="min-h-11 px-4 rounded-full border border-white/20 text-xs font-semibold uppercase tracking-[0.15em] text-smoke hover:text-sand aria-pressed:border-copper aria-pressed:text-sand aria-pressed:bg-copper/10 transition-colors duration-(--dur-2) ease-strom">Alle</button>
+                    <button type="button" aria-pressed="false" class="min-h-11 px-4 rounded-full border border-white/20 text-xs font-semibold uppercase tracking-[0.15em] text-smoke hover:text-sand aria-pressed:border-copper aria-pressed:text-sand aria-pressed:bg-copper/10 transition-colors duration-(--dur-2) ease-strom">Natur</button>
+                    <button type="button" aria-pressed="false" class="min-h-11 px-4 rounded-full border border-white/20 text-xs font-semibold uppercase tracking-[0.15em] text-smoke hover:text-sand aria-pressed:border-copper aria-pressed:text-sand aria-pressed:bg-copper/10 transition-colors duration-(--dur-2) ease-strom">Stue</button>
+                </div>
+            </div>
+
+            <div class="space-y-4">
+                <h3 id="lysur-h" class="text-[10px] font-bold uppercase tracking-[0.2em] text-smoke">Lysur-vælger · radiogroup med piletaster</h3>
+                <div role="radiogroup" aria-labelledby="lysur-h" class="inline-flex flex-wrap gap-1 rounded-full border border-white/10 bg-peat p-1" data-radiogroup>
+                    <button type="button" role="radio" aria-checked="true" tabindex="0" class="min-h-11 px-4 rounded-full text-xs font-semibold uppercase tracking-[0.15em] text-smoke aria-checked:bg-copper aria-checked:text-forest transition-colors duration-(--dur-2) ease-strom">Nu</button>
+                    <button type="button" role="radio" aria-checked="false" tabindex="-1" class="min-h-11 px-4 rounded-full text-xs font-semibold uppercase tracking-[0.15em] text-smoke aria-checked:bg-copper aria-checked:text-forest transition-colors duration-(--dur-2) ease-strom">Gry</button>
+                    <button type="button" role="radio" aria-checked="false" tabindex="-1" class="min-h-11 px-4 rounded-full text-xs font-semibold uppercase tracking-[0.15em] text-smoke aria-checked:bg-copper aria-checked:text-forest transition-colors duration-(--dur-2) ease-strom">Dag</button>
+                    <button type="button" role="radio" aria-checked="false" tabindex="-1" class="min-h-11 px-4 rounded-full text-xs font-semibold uppercase tracking-[0.15em] text-smoke aria-checked:bg-copper aria-checked:text-forest transition-colors duration-(--dur-2) ease-strom">Skumring</button>
+                    <button type="button" role="radio" aria-checked="false" tabindex="-1" class="min-h-11 px-4 rounded-full text-xs font-semibold uppercase tracking-[0.15em] text-smoke aria-checked:bg-copper aria-checked:text-forest transition-colors duration-(--dur-2) ease-strom">Nat</button>
+                </div>
+            </div>
+
+            <div class="grid gap-6 lg:grid-cols-2">
+                <div class="space-y-4">
+                    <h3 class="text-[10px] font-bold uppercase tracking-[0.2em] text-smoke">Instrumentlinje (eksempelværdier)</h3>
+                    <p class="flex flex-wrap items-center gap-x-4 gap-y-2 rounded-lg border border-white/10 bg-peat px-4 py-3 font-data tabular-nums text-[0.8125rem]">
+                        <span class="inline-flex items-center gap-2"><svg class="size-4 text-ember" aria-hidden="true"><use href="../assets/icons/sprite.svg#i-sol"></use></svg><span>Sol op <time datetime="2026-03-20T06:25">06:25</time></span></span>
+                        <span class="inline-flex items-center gap-2"><svg class="size-4 text-moon" aria-hidden="true"><use href="../assets/icons/sprite.svg#i-maane-2"></use></svg><span>Første kvarter</span></span>
+                        <span class="inline-flex items-center gap-2"><svg class="size-4 text-sand" aria-hidden="true"><use href="../assets/icons/sprite.svg#i-termometer"></use></svg><span>4,1 °C</span></span>
+                        <span class="text-smoke">Kilde: eksempel · <time datetime="2026-03-20T06:00">06:00</time></span>
+                    </p>
+                </div>
+                <div class="space-y-4">
+                    <h3 class="text-[10px] font-bold uppercase tracking-[0.2em] text-smoke">Faktakort</h3>
+                    <article class="rounded-lg border border-white/10 bg-peat p-5 space-y-2" data-fact="eksempel">
+                        <h4 class="font-bold">Eksempel på faktakort</h4>
+                        <p class="text-smoke text-sm leading-relaxed">Titel, kort tekst og altid en kilde. Tallene på dette ark er eksempler, ikke fakta om stedet.</p>
+                        <p class="text-xs"><a href="#komponenter" class="text-copper underline underline-offset-4">Kilde</a></p>
+                    </article>
+                </div>
+            </div>
+
+            <div class="space-y-4">
+                <h3 class="text-[10px] font-bold uppercase tracking-[0.2em] text-smoke">Vis som tabel · harmonika</h3>
+                <details class="rounded-lg border border-white/10 bg-forest/40 p-5">
+                    <summary class="cursor-pointer text-sm marker:text-copper">Vis som tabel</summary>
+                    <table class="mt-4 w-full text-left font-data tabular-nums text-[0.8125rem]">
+                        <caption class="text-left text-smoke pb-2">Solop- og nedgang ved ca. 56,18° N (02-designsystem, afsnit 2.2)</caption>
+                        <thead class="text-smoke"><tr><th scope="col" class="py-1 pr-4 font-normal">Dato</th><th scope="col" class="py-1 pr-4 font-normal">Solopgang</th><th scope="col" class="py-1 pr-4 font-normal">Solnedgang</th><th scope="col" class="py-1 font-normal">Dagslys</th></tr></thead>
+                        <tbody>
+                            <tr class="border-t border-white/10"><td class="py-1 pr-4">20.03.2026</td><td class="py-1 pr-4">06:25</td><td class="py-1 pr-4">18:35</td><td class="py-1">12,2 t</td></tr>
+                            <tr class="border-t border-white/10"><td class="py-1 pr-4">21.06.2026</td><td class="py-1 pr-4">04:34</td><td class="py-1 pr-4">22:14</td><td class="py-1">17,7 t</td></tr>
+                            <tr class="border-t border-white/10"><td class="py-1 pr-4">23.09.2026</td><td class="py-1 pr-4">07:09</td><td class="py-1 pr-4">19:20</td><td class="py-1">12,2 t</td></tr>
+                            <tr class="border-t border-white/10"><td class="py-1 pr-4">21.12.2026</td><td class="py-1 pr-4">08:53</td><td class="py-1 pr-4">15:48</td><td class="py-1">6,9 t</td></tr>
+                        </tbody>
+                    </table>
+                </details>
+            </div>
+        </section>
+    </main>
+
+    <footer class="border-t border-white/10">
+        <p class="max-w-7xl mx-auto px-4 md:px-6 py-8 text-xs text-smoke">Kun udvikling: <span class="font-data">npm run dev</span> → /dev/specimen.html.
+            Arket bygges aldrig; <span class="font-data">scripts/verify-site.sh</span> fejler, hvis dev/ findes i _site/.</p>
+    </footer>
+</body>
+
+</html>

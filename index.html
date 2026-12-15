@@ -13,7 +13,13 @@
          data-api-url on #booking-form (scripts/build-site.sh, BOOKING_API_URL). -->
     <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self'; worker-src 'self'; media-src 'self'; manifest-src 'self'; frame-src https://maps.google.com https://www.google.com; form-action 'self'; base-uri 'self'; object-src 'none'">
     <meta name="referrer" content="strict-origin-when-cross-origin">
+    <link rel="preload" href="assets/fonts/inter/inter-latin-300-normal.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="assets/fonts/inter/inter-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="assets/fonts/inter/inter-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
+    <!-- Favicon: the A-mark in copper on forest (WP-03, tools/render-brand.mjs). Browsers that read SVG icons take the SVG. -->
+    <link rel="icon" href="assets/brand/favicon-32.png" sizes="32x32" type="image/png">
+    <link rel="icon" href="assets/brand/favicon.svg" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="assets/brand/apple-touch-icon.png">
     <link rel="stylesheet" href="assets/css/tailwind.input.css">
     <link rel="stylesheet" href="assets/css/styles.css">
 </head>
