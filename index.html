@@ -11,9 +11,15 @@
          header-only protections cannot be set from HTML. The booking API's
          origin is added to connect-src at build time, together with
          data-api-url on #booking-form (scripts/build-site.sh, BOOKING_API_URL). -->
-    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self'; frame-src https://maps.google.com https://www.google.com; form-action 'self'; base-uri 'self'; object-src 'none'">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self'; worker-src 'self'; media-src 'self'; manifest-src 'self'; frame-src https://maps.google.com https://www.google.com; form-action 'self'; base-uri 'self'; object-src 'none'">
     <meta name="referrer" content="strict-origin-when-cross-origin">
+    <link rel="preload" href="assets/fonts/inter/inter-latin-300-normal.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="assets/fonts/inter/inter-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="assets/fonts/inter/inter-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
+    <!-- Favicon: the A-mark in copper on forest (WP-03, tools/render-brand.mjs). Browsers that read SVG icons take the SVG. -->
+    <link rel="icon" href="assets/brand/favicon-32.png" sizes="32x32" type="image/png">
+    <link rel="icon" href="assets/brand/favicon.svg" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="assets/brand/apple-touch-icon.png">
     <link rel="stylesheet" href="assets/css/tailwind.input.css">
     <link rel="stylesheet" href="assets/css/styles.css">
 </head>
@@ -34,11 +40,11 @@
         </div>
         <div class="flex items-center gap-4">
             <div class="flex items-center gap-1 text-[10px] tracking-[0.15em] uppercase" role="group" aria-label="Vælg sprog" data-i18n-aria-label="lang.select">
-                <button data-lang-btn="da" class="text-sand font-bold px-1 transition-colors hover:text-sand" aria-label="Dansk">DA</button>
+                <button data-lang-btn="da" class="text-sand font-bold px-1 transition-colors hover:text-sand">DA<span class="sr-only" lang="da"> – Dansk</span></button>
                 <span class="text-slate/40" aria-hidden="true">|</span>
-                <button data-lang-btn="en" class="text-smoke px-1 transition-colors hover:text-sand" aria-label="English">EN</button>
+                <button data-lang-btn="en" class="text-smoke px-1 transition-colors hover:text-sand">EN<span class="sr-only" lang="en"> – English</span></button>
                 <span class="text-slate/40" aria-hidden="true">|</span>
-                <button data-lang-btn="de" class="text-smoke px-1 transition-colors hover:text-sand" aria-label="Deutsch">DE</button>
+                <button data-lang-btn="de" class="text-smoke px-1 transition-colors hover:text-sand">DE<span class="sr-only" lang="de"> – Deutsch</span></button>
             </div>
             <a href="#booking"
                 class="hidden md:inline-flex border border-white/20 px-6 py-2 rounded-full text-xs font-bold tracking-[0.2em] uppercase text-sand hover:bg-copper hover:border-copper hover:text-forest transition duration-300"

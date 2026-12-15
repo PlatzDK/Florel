@@ -1,7 +1,7 @@
 # Opstrøms — oplevelsesplan for Skovkrogen 37
 
 **Status:** Plan (ingen kode). Afventer ejerens beslutninger i [08-beslutninger-og-risici.md](08-beslutninger-og-risici.md)
-og accept af [ADR 0002](../adr/0002-oplevelsesplatform.md) (Foreslået).
+og accept af [ADR 0002](../adr/0002-oplevelsesplatform.md) (Accepteret 2026-12-14).
 **Dato:** 2026-12-14
 
 Denne mappe er en komplet byggeplan for en ny, visuelt ambitiøs version af sitet for Skovkrogen 37. Den er

@@ -14,16 +14,30 @@ applyTo: "index.html,assets/**,src/**"
 - Use Tailwind 4 names: `rounded-xs` (v3 `rounded-sm`), `outline-hidden` (v3 `outline-none`), `bg-linear-to-b`
   (v3 `bg-gradient-to-b`), `aspect-3/4`. `space-y-*` adds margin *below* each child except the last, so it has no
   effect on inline elements – give labels `block`.
-- Custom colours are defined in the `@theme` block (`--color-*`):
+- Custom colours are defined in the `@theme` blocks (`--color-*`; design system v2 in `docs/experience/02-designsystem.md`):
   - Earth: `forest`, `peat`, `sand`
   - Water: `slate`, `teal`, `smoke`
   - Accent: `copper`, `rust`, `junebug`
+  - Lysur: `night`, `moon`, `ember`, `mist` · Nature: `moss`, `reed` (`@theme static`, always emitted)
 - Never use raw hex values in class names — always reference the custom token names above.
-- Font: `font-sans` resolves to the self-hosted Inter (`assets/fonts/inter`, OFL) declared in `assets/css/tailwind.input.css`.
+- Fonts (self-hosted, OFL, `assets/fonts/README.md`): `font-sans` is Inter (display, body, micro-labels);
+  `font-voice` is Newsreader 400 italic (one poetic line per chapter, quotes – use with `italic`); `font-data` is
+  JetBrains Mono (times, km, °C, axis labels). Only the hero's Inter weights (300, 400, 800) are preloaded, so the hero does not reflow when the
+  fonts arrive; all fonts together stay ≤ 140 000 bytes.
 - Micro-labels: `text-[10px] uppercase tracking-[0.2em] text-copper font-bold`.
-- Contrast: normal text needs ≥ 4.5:1, large text ≥ 3:1. On `forest`/`peat` use `sand`, `smoke` or `copper` for
-  small text; `rust` and `slate` are only for large text, borders and decoration. Copper buttons use
-  `hover:text-forest` (white on copper is too low).
+- Contrast: normal text needs ≥ 4.5:1, large text ≥ 3:1. On `forest`/`peat` use `sand`, `smoke`, `copper`, `moon`,
+  `ember`, `mist` or `reed` for small text; `rust` is only for large text, borders and decoration; `moss` only for
+  decoration and large text on `forest`; `slate`, `teal`, `junebug` and `night` never for text
+  (`tests/unit/design.test.js`). Copper buttons use `hover:text-forest` (white on copper is too low).
+- Motion: durations are CSS variables in `styles.css` (`duration-(--dur-1)` … `--dur-5`: 120/240/480/900/1600 ms),
+  easing is `ease-strom` (entries), `ease-tidevand` (back and forth) or `ease-linear` (scrub). Under reduced motion
+  the durations are capped at 200 ms; scripts read the variables instead of hard-coding times.
+- Icons: `<svg class="size-6" aria-hidden="true"><use href="assets/icons/sprite.svg#i-fisk"></use></svg>`. The
+  sprite uses `currentColor`, so colour the `<svg>` with a text class. An informative icon gets `role="img"` and a
+  translated `<title>` (data-i18n) on the `<svg>` – never inside the sprite.
+- Mark and favicons: `assets/brand/` is drawn by `node tools/render-brand.mjs` (A-ratio and water line in one place);
+  edit the script, not the files. The design system's specimen sheet is `dev/specimen.html` (`npm run dev`,
+  never built).
 - Section headings: `text-4xl md:text-6xl font-bold uppercase tracking-tight text-sand`.
 - Links and CTAs use `text-copper` / `hover:text-sand` with `transition-colors duration-300`.
 - Borders are very subtle: `border-white/5` or `border-white/10`.
@@ -76,6 +90,33 @@ applyTo: "index.html,assets/**,src/**"
   inline styles and third-party resources are blocked. Only the Vite dev server relaxes it (`style-src
   'unsafe-inline'`, `ws:` for live reload); `scripts/verify-site.sh` fails if the built CSP differs from
   `index.html`. Vite inlines no assets (`assetsInlineLimit: 0`), so there are no `data:` URLs.
+
+## Quality harness (WP-05)
+
+The Definition of Done in `docs/experience/05-kvalitet.md` is enforced in CI; a chapter adds its tests through
+the shared fixture, it does not build its own.
+
+- **Fixture** (`tests/fixtures/site.js`): `const { test, expect } = require('../fixtures/site.js')`. Every test
+  fails on a CSP violation (`securitypolicyviolation`), a page error, a console error, a same-origin 4xx/5xx or
+  a request to another origin (blocked and reported). Allow an expected third-party request with
+  `audit.allow(matcher, handler)` – only after the click that causes it. The clock is frozen at
+  2026-06-21 12:00 (`fixedTime`), locale da-DK, Europe/Copenhagen.
+- **Test hooks** (`src/core/test-hooks.js`, only in `npm run build:test`): `florel.goto({ tier, at, chapter, p })`
+  and `florel.ready()` (= `window.__florel.stage.ready`). An invalid hook throws (`Testkrog: …`), so a typo
+  fails the test instead of testing something else. Chapters are `<section data-chapter="<id>">`.
+- **Visual:** `toHaveScreenshot` at 375 and 1280 px with `flatImages: true` (photos replaced by flat boxes of
+  the same size, so the baseline is about layout and text) and no pixel tolerance. A chapter adds shots at
+  p = 0, 0.33, 0.66 and 1. Update baselines only for an intended change, and look at the PNGs in the diff.
+- **a11y:** axe (WCAG 2.2 AA tags) with and without reduced motion: no violations. "Incomplete" results are
+  listed as annotations for manual review. A visible label must be part of the accessible name (WCAG 2.5.3):
+  add hidden text with `sr-only` instead of an `aria-label` that replaces it.
+- **Network:** everything same-origin until the map is clicked; the booking API only on submit.
+- **Build:** `scripts/verify-site.sh` checks the CSP against the target in `03-arkitektur.md` §6 directive by
+  directive, no `style=`/inline code on any page, no external URLs in JS bundles (allowed: the Google Maps embed
+  and link, XML namespaces), no test hooks, and the gzip budgets in `budgets.json` (`tools/budget.mjs`). Every
+  JS file must fall under a budget: name chapter bundles `chapter-*` and GL bundles `gl-*`.
+- **Lighthouse CI** (`lighthouserc.json`): mobile, 3 runs, median; LCP ≤ 2.5 s, CLS ≤ 0.05 and TBT ≤ 200 ms fail
+  the job; LCP 2.0 s and the category scores warn.
 
 ## Booking form
 

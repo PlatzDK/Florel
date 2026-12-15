@@ -1,0 +1,16 @@
+/*
+ * Prøvearkets stylesheet (kun dev): sitets Tailwind-kilde plus scanning af dev/, så arkets egne
+ * klasser findes. Sitets CSS (assets/css/tailwind.input.css) scanner aldrig dev/.
+ */
+@import '../assets/css/tailwind.input.css';
+@source './';
+
+/* Indlæsning: trekantens omrids tegnes (kun motion-safe, tre gennemløb < 5 s, WCAG 2.2.2) */
+@keyframes draw {
+    from {
+        stroke-dashoffset: 60;
+    }
+    to {
+        stroke-dashoffset: 0;
+    }
+}

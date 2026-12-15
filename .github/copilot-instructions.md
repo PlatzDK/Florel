@@ -16,6 +16,7 @@ src/
   main.js                   Entry: imports the legacy modules and starts them in their original order
   core/store.js             Small pub/sub state (createStore)
   core/flags.js             Feature flags per chapter/level (unknown flag = off)
+  core/test-hooks.js        Test hooks ?tier, ?at, ?chapter&p, window.__florel (only in VITE_TEST_HOOKS=1 builds)
   chapters/<id>/chapter.html  Markup per chapter, merged into index.html at build and in dev
   legacy/i18n.js            DA/EN/DE translations (side-effect module: window.setLang, langchange)
   legacy/booking.js         Booking enquiry form (initBooking)
@@ -29,6 +30,11 @@ assets/
   fonts/inter/              Self-hosted Inter (OFL), hashed into assets/app/ by the build
   images/gallery/<category> Source images per category (copied as they are: gallery_data.json names them)
 tools/vite-plugin-include.js  Chapter includes (Vite plugin + expandIncludes() for tests)
+tools/budget.mjs            Bundle budgets: gzip sizes in a build against budgets.json (called by verify-site.sh)
+tools/lhci-summary.mjs      Lighthouse CI result as a table in the CI job summary
+budgets.json                Size budgets from docs/experience/03-arkitektur.md §7
+lighthouserc.json           Lighthouse CI: mobile, 3 runs, median; LCP/CLS/TBT budgets
+playwright.config.js        Quality harness (tests/{visual,a11y,privacy,harness}/*.spec.js)
 booking-api/
   server.js, worker.js      Entry points (API + worker: outbox and maintenance)
   src/                      App, config, validation, DB, workflow, auth, links, outbox
@@ -40,8 +46,12 @@ booking-api/
 scripts/
   generate_gallery.py       Python 3 script → gallery_data.json
   build-site.sh             Gallery manifest + Vite build + gallery images → _site/ (the only way to a published build)
-  verify-site.sh            Verify the built site (assets, CSP = source CSP, no inline code/styles, no source files)
+  verify-site.sh            Verify the built site (assets, CSP exactly the target CSP, no inline code/styles,
+                            no external URLs in JS, no test hooks, budgets, no source files)
 tests/                      Site, build and browser tests; tests/unit/ for src/core and tools
+  fixtures/site.js          Shared Playwright fixture: frozen clock, test hooks, CSP listener, network audit
+  visual/, a11y/, privacy/  Screenshot baselines (375/1280, T1, DA), axe, same-origin network audit
+  harness/                  The harness tested itself: hooks, and negative fixtures that must fail
 docs/adr/                   Architecture decisions (0001 booking flow, 0002 experience platform)
 docs/experience/            The "Opstrøms" plan: storyboard, architecture, work packages (WP-xx)
 gallery_data.json           Auto-generated gallery manifest (do not edit manually)
@@ -145,6 +155,8 @@ npm ci
 npm run dev                           # Vite dev server with chapter includes and live reload
 npm run build && npm run verify       # gallery manifest + Vite build → _site/, then verify it
 npm run typecheck                     # tsc --noEmit --checkJs on src/
+npm run build:test                    # _site-test/ with test hooks (never published; verify rejects it)
+npm run test:browser                  # quality harness: visual, a11y, privacy, CSP (needs both builds)
 
 # Gallery manifest
 python3 scripts/generate_gallery.py

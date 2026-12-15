@@ -5,11 +5,17 @@
   "scripts": {
     "dev": "vite",
     "build": "bash scripts/build-site.sh _site",
+    "build:test": "VITE_TEST_HOOKS=1 bash scripts/build-site.sh _site-test",
     "verify": "bash scripts/verify-site.sh _site",
+    "budget": "node tools/budget.mjs _site",
     "typecheck": "tsc -p jsconfig.json",
-    "test": "node --test tests/*.test.js tests/unit/*.test.js tests/contracts/*.test.js"
+    "test": "node --test tests/*.test.js tests/unit/*.test.js tests/contracts/*.test.js",
+    "test:browser": "playwright test",
+    "lighthouse": "lhci autorun"
   },
   "devDependencies": {
+    "@axe-core/playwright": "4.14.1",
+    "@lhci/cli": "0.17.0",
     "@tailwindcss/vite": "4.3.5",
     "ajv": "8.20.0",
     "playwright": "^1.65.2",

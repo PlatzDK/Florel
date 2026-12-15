@@ -5,14 +5,21 @@ cd "$(dirname "$0")/.."
 SITE="${1:-_site}"
 
 fail() { echo "::error::$1"; exit 1; }
+# The checks below report every problem before the script fails, not only the first
+failed=0
 
 test -f "$SITE/index.html" || fail "index.html missing"
 test -f "$SITE/.nojekyll" || fail ".nojekyll missing"
 for w in 300 400 600 800; do
   compgen -G "$SITE/assets/app/inter-latin-$w-normal-*.woff2" >/dev/null || fail "Inter $w missing in assets/app/"
 done
+compgen -G "$SITE/assets/app/newsreader-latin-400-italic-*.woff2" >/dev/null || fail "Newsreader missing in assets/app/"
+compgen -G "$SITE/assets/app/jetbrains-mono-latin-400-normal-*.woff2" >/dev/null || fail "JetBrains Mono missing in assets/app/"
+for licence in assets/fonts/*/OFL.txt; do
+  test -f "$SITE/$licence" || fail "Font licence missing in output: $licence"
+done
 
-python3 - "$SITE" <<'PY'
+python3 - "$SITE" <<'PY' || failed=1
 import json, pathlib, re, sys
 site = pathlib.Path(sys.argv[1])
 html = (site / "index.html").read_text(encoding="utf-8")
@@ -104,7 +111,110 @@ if errors:
     sys.exit(1)
 PY
 
-if find "$SITE" \( -name '.env*' -o -name '*.py' -o -name '*.sh' -o -name 'server.js' -o -name 'package*.json' -o -name 'node_modules' -o -name 'tailwind.config.js' -o -name '*.md' -o -name '*.map' -o -name 'vite.config.*' -o -name 'jsconfig.json' -o -path "$SITE/src" \) | grep -q .; then
+# Design system (WP-03): font budget, the hero's font preloads, favicons on every page
+python3 - "$SITE" <<'PY' || failed=1
+import pathlib, re, sys
+site = pathlib.Path(sys.argv[1])
+errors = []
+FONT_BUDGET = 140_000  # bytes of woff2 in all (docs/experience/02-designsystem.md, section 3)
+fonts = sorted((site / "assets" / "app").glob("*.woff2"))
+total = sum(f.stat().st_size for f in fonts)
+if total > FONT_BUDGET:
+    errors.append(f"Fonts total {total} bytes, budget {FONT_BUDGET}: {[f.name for f in fonts]}")
+for page in sorted(site.rglob("index.html")):
+    html = page.read_text(encoding="utf-8")
+    name = page.relative_to(site)
+    # Exactly the Inter weights the hero draws with (see tests/unit/design.test.js for why): a
+    # missing one brings the hero's font-swap layout shift back, an extra one costs bytes before paint.
+    preloads = re.findall(r'<link rel="preload"[^>]*>', html)
+    weights = sorted(re.findall(r'href="(?:\.\./|\./)assets/app/inter-latin-(\d+)-normal-[\w-]+\.woff2" as="font"', "".join(preloads)))
+    if len(preloads) != 3 or weights != ["300", "400", "800"]:
+        errors.append(f"{name}: expected exactly three font preloads (Inter 300, 400, 800), found {preloads}")
+    for rel, ext in [("icon", "svg"), ("icon", "png"), ("apple-touch-icon", "png")]:
+        if not re.search(rf'<link rel="{rel}" href="(?:\.\./|\./)assets/app/[\w-]+\.{ext}"', html):
+            errors.append(f"{name}: favicon link missing: rel={rel} .{ext}")
+print(f"Fonts: {total} of {FONT_BUDGET} bytes ({len(fonts)} files)")
+if errors:
+    print("\n".join(errors))
+    sys.exit(1)
+PY
+
+# Every page in the build (03-arkitektur §6): the CSP is exactly the target CSP, nothing inline,
+# no external URLs in the JS bundles, and no test hooks (VITE_TEST_HOOKS builds are never published).
+python3 - "$SITE" <<'PY' || failed=1
+import pathlib, re, sys
+site = pathlib.Path(sys.argv[1])
+errors = []
+
+TARGET_CSP = {
+    "default-src": ["'self'"], "script-src": ["'self'"], "style-src": ["'self'"], "img-src": ["'self'"],
+    "font-src": ["'self'"], "connect-src": ["'self'"], "worker-src": ["'self'"], "media-src": ["'self'"],
+    "manifest-src": ["'self'"], "frame-src": ["https://maps.google.com", "https://www.google.com"],
+    "form-action": ["'self'"], "base-uri": ["'self'"], "object-src": ["'none'"],
+}
+
+def parse_csp(text):
+    directives = {}
+    for part in filter(None, (p.strip() for p in text.split(";"))):
+        name, *sources = part.split()
+        if name in directives:
+            errors.append(f"CSP directive {name} appears twice")
+        directives[name] = sources
+    return directives
+
+pages = sorted(site.rglob("*.html"))
+if not pages:
+    errors.append("No HTML pages in the build")
+for page in pages:
+    rel = page.relative_to(site).as_posix()
+    html = page.read_text(encoding="utf-8")
+    metas = re.findall(r'http-equiv="Content-Security-Policy"\s+content="([^"]+)"', html)
+    if len(metas) != 1:
+        errors.append(f"{rel}: expected one CSP meta tag, found {len(metas)}")
+    else:
+        api = re.search(r'data-api-url="([^"]*)"', html)
+        expected = {**TARGET_CSP, "connect-src": ["'self'"] + ([api.group(1)] if api and api.group(1) else [])}
+        actual = parse_csp(metas[0])
+        for name in sorted(set(expected) | set(actual)):
+            if actual.get(name) != expected.get(name):
+                errors.append(f"{rel}: CSP {name} is {actual.get(name)}, expected {expected.get(name)}")
+    if re.search(r"<[a-zA-Z][^>]*\sstyle=", html):
+        errors.append(f"{rel}: style= attribute (blocked by style-src 'self')")
+    if re.search(r"<style[\s>]", html):
+        errors.append(f"{rel}: <style> element")
+    for m in re.finditer(r"<script\b([^>]*)>", html):
+        if not re.search(r'(?:^|\s)src="', m.group(1)) and 'type="application/ld+json"' not in m.group(1):
+            errors.append(f"{rel}: inline script <script{m.group(1)}>")
+    if re.search(r'\son[a-z]+="', html):
+        errors.append(f"{rel}: inline event handler attribute")
+
+# JS bundles talk only to their own origin. Allowed: the Google Maps embed and link (frame-src, a
+# link the visitor follows) and XML namespace identifiers, which are names, not requests.
+ALLOWED_URL = re.compile(r"https://maps\.google\.com/(?:maps)?\?|https://www\.google\.com/maps/embed|http://www\.w3\.org/")
+for js in sorted(site.rglob("*.js")):
+    rel = js.relative_to(site).as_posix()
+    code = js.read_text(encoding="utf-8")
+    for url in sorted(set(re.findall(r"""(?:https?:)?//[A-Za-z0-9.-]+\.[A-Za-z]{2,}[^\s"'`)]*""", code))):
+        if url.startswith("//") or not ALLOWED_URL.match(url):
+            errors.append(f"{rel}: external URL in JS: {url}")
+    for marker in ["__florel", "Testkrog"]:
+        if marker in code:
+            errors.append(f"{rel}: test hooks in the build ({marker}) – build without VITE_TEST_HOOKS")
+for css in sorted(site.rglob("*.css")):
+    if re.search(r"url\(\s*['\"]?(?:data|blob):", css.read_text(encoding="utf-8")):
+        errors.append(f"{css.relative_to(site).as_posix()}: data:/blob: URL (blocked by the CSP)")
+
+if errors:
+    print("\n".join(f"::error::{e}" for e in errors))
+    sys.exit(1)
+print(f"CSP, inline and external URLs checked on {len(pages)} page(s)")
+PY
+
+# Bundle budgets (03-arkitektur §7, budgets.json)
+node tools/budget.mjs "$SITE" || failed=1
+[ "$failed" = 0 ] || fail "Site verification failed: see the errors above"
+
+if find "$SITE" \( -name '.env*' -o -name '*.py' -o -name '*.sh' -o -name 'server.js' -o -name 'package*.json' -o -name 'node_modules' -o -name 'tailwind.config.js' -o -name '*.md' -o -name '*.map' -o -name 'vite.config.*' -o -name 'jsconfig.json' -o -name '*.mjs' -o -name '*specimen*' -o -path "$SITE/src" -o -path "$SITE/dev" -o -path "$SITE/tools" \) | grep -q .; then
   fail "Non-public files found in site output"
 fi
 echo "Site verified: $SITE"
