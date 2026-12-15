@@ -9,10 +9,22 @@
  * Senere pakker udvider opstarten til tier → i18n → kapitelregister → lazy mount (WP-02, WP-08).
  */
 import './legacy/i18n.js'; // sideeffekt: window.setLang, window.__i18n og 'langchange' (WP-02 erstatter)
+import { createStore } from './core/store.js';
+import { installTestHooks } from './core/test-hooks.js';
 import { initGallery } from './legacy/gallery.js';
 import { initBooking } from './legacy/booking.js';
 import { initNav } from './legacy/nav.js';
 import { initMap } from './legacy/map.js';
+
+/**
+ * Fælles tilstand (03-arkitektur afsnit 5.5). Felterne lægges til af de pakker, der ejer dem. Markeret som ren,
+ * så den ikke fylder i produktionsbuildet, før et modul bruger den.
+ */
+const store = /* @__PURE__ */ createStore({});
+
+// Testkroge (?tier, ?at, ?chapter&p, window.__florel) kun i builds med VITE_TEST_HOOKS=1. Vite erstatter
+// import.meta.env.VITE_TEST_HOOKS med en konstant, så grenen og modulet forsvinder fra produktionsbuildet.
+if (import.meta.env.VITE_TEST_HOOKS === '1') installTestHooks({ store });
 
 initGallery();
 initBooking();
