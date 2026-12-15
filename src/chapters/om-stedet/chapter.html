@@ -51,13 +51,23 @@
                 </div>
             </div>
             <div class="relative h-[600px] w-full group overflow-hidden rounded-xs">
+                <!-- Responsive varianter fra pipeline/images/build.mjs (WP-04). Boksen er 600 px høj og højst
+                     450 px bred (afsnittet er flex, så gitteret krymper til billedets 3:4-bredde), og object-cover
+                     gengiver derfor billedet 450 px bredt i alle skærmbredder. -->
+                <picture>
+                    <source vite-ignore type="image/avif" sizes="450px"
+                        srcset="assets/images/generated/living_room/IMG_0704-480.avif 480w, assets/images/generated/living_room/IMG_0704-960.avif 960w, assets/images/generated/living_room/IMG_0704-1440.avif 1440w">
+                    <source vite-ignore type="image/webp" sizes="450px"
+                        srcset="assets/images/generated/living_room/IMG_0704-480.webp 480w, assets/images/generated/living_room/IMG_0704-960.webp 960w, assets/images/generated/living_room/IMG_0704-1440.webp 1440w">
                 <img id="about-image"
                     vite-ignore src="assets/images/gallery/living_room/IMG_0704.webp"
+                    width="1440" height="1920"
                     class="w-full h-full object-cover opacity-80 group-hover:opacity-100 transition duration-700 ease-out scale-100 group-hover:scale-105"
                     alt="Lys stue med spisebord, blå sofa og vitrineskab"
                     data-i18n-alt="about.image.alt"
                     loading="lazy"
                     decoding="async">
+                </picture>
                 <div class="absolute inset-0 bg-teal/20 mix-blend-multiply"></div>
             </div>
         </div>
