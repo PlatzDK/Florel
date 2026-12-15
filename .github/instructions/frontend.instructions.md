@@ -22,7 +22,8 @@ applyTo: "index.html,assets/**,src/**"
 - Never use raw hex values in class names — always reference the custom token names above.
 - Fonts (self-hosted, OFL, `assets/fonts/README.md`): `font-sans` is Inter (display, body, micro-labels);
   `font-voice` is Newsreader 400 italic (one poetic line per chapter, quotes – use with `italic`); `font-data` is
-  JetBrains Mono (times, km, °C, axis labels). Only Inter 400 is preloaded; all fonts together stay ≤ 140 000 bytes.
+  JetBrains Mono (times, km, °C, axis labels). Only the hero's Inter weights (300, 400, 800) are preloaded, so the hero does not reflow when the
+  fonts arrive; all fonts together stay ≤ 140 000 bytes.
 - Micro-labels: `text-[10px] uppercase tracking-[0.2em] text-copper font-bold`.
 - Contrast: normal text needs ≥ 4.5:1, large text ≥ 3:1. On `forest`/`peat` use `sand`, `smoke`, `copper`, `moon`,
   `ember`, `mist` or `reed` for small text; `rust` is only for large text, borders and decoration; `moss` only for

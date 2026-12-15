@@ -10,8 +10,10 @@ har et Reserved Font Name, så subsettede kopier må beholde navnet. Licensen ko
 | `newsreader/` | Newsreader 400 kursiv (statisk 16pt-snit) | Stemme | `@fontsource/newsreader` 5.3.1, subsettet | `newsreader-latin-400-italic.woff2` |
 | `jetbrains-mono/` | JetBrains Mono 400 | Data | `@fontsource/jetbrains-mono` 5.3.1, subsettet | `jetbrains-mono-latin-400-normal.woff2` |
 
-Budget (02, afsnit 3): **højst 140 000 byte woff2 i alt**, og kun Inter 400 forudindlæses.
-`scripts/verify-site.sh` og `tests/unit/design.test.js` håndhæver begge dele.
+Budget (02, afsnit 3): **højst 140 000 byte woff2 i alt**. Planen siger, at kun Inter 400 forudindlæses; forsiden
+forudindlæser i stedet de tre vægte, heroen tegner med (300, 400 og 800), fordi 400 alene gav et layoutskift på
+0,0465 mod grænsen på 0,05 (afvigelse fra 02, målt og begrundet i `tests/unit/design.test.js` og i PR #71).
+`scripts/verify-site.sh` og `tests/unit/design.test.js` håndhæver budgettet og listen.
 
 ## Subsetting
 

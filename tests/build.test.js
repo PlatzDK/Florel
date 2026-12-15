@@ -125,7 +125,9 @@ test('the built markup is the source markup (Vite only swaps script and styleshe
         assert.fail(`markup differs at ${i}:\nsource: …${a.slice(i - 80, i + 80)}…\nbuilt:  …${b.slice(i - 80, i + 80)}…`);
     }
     // The links that were swapped point at built files
-    assert.match(built, /<link rel="preload" href="\.\/assets\/app\/inter-latin-400-normal-[\w-]+\.woff2" as="font" type="font\/woff2" crossorigin>/);
+    for (const weight of [300, 400, 800]) {
+        assert.match(built, new RegExp(`<link rel="preload" href="\\./assets/app/inter-latin-${weight}-normal-[\\w-]+\\.woff2" as="font" type="font/woff2" crossorigin>`));
+    }
     assert.match(built, /<link rel="stylesheet" crossorigin href="\.\/assets\/app\/[\w-]+\.css">/);
     assert.match(built, /<link rel="icon" href="\.\/assets\/app\/favicon-32-[\w-]+\.png" sizes="32x32" type="image\/png">/);
     assert.match(built, /<link rel="icon" href="\.\/assets\/app\/favicon-[\w-]+\.svg" type="image\/svg\+xml">/);

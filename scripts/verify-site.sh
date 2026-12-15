@@ -111,7 +111,7 @@ if errors:
     sys.exit(1)
 PY
 
-# Design system (WP-03): font budget, a single font preload, favicons on every page
+# Design system (WP-03): font budget, the hero's font preloads, favicons on every page
 python3 - "$SITE" <<'PY' || failed=1
 import pathlib, re, sys
 site = pathlib.Path(sys.argv[1])
@@ -124,9 +124,12 @@ if total > FONT_BUDGET:
 for page in sorted(site.rglob("index.html")):
     html = page.read_text(encoding="utf-8")
     name = page.relative_to(site)
+    # Exactly the Inter weights the hero draws with (see tests/unit/design.test.js for why): a
+    # missing one brings the hero's font-swap layout shift back, an extra one costs bytes before paint.
     preloads = re.findall(r'<link rel="preload"[^>]*>', html)
-    if len(preloads) != 1 or not re.search(r'href="(?:\.\./|\./)assets/app/inter-latin-400-normal-[\w-]+\.woff2" as="font"', preloads[0]):
-        errors.append(f"{name}: expected exactly one font preload (Inter 400), found {preloads}")
+    weights = sorted(re.findall(r'href="(?:\.\./|\./)assets/app/inter-latin-(\d+)-normal-[\w-]+\.woff2" as="font"', "".join(preloads)))
+    if len(preloads) != 3 or weights != ["300", "400", "800"]:
+        errors.append(f"{name}: expected exactly three font preloads (Inter 300, 400, 800), found {preloads}")
     for rel, ext in [("icon", "svg"), ("icon", "png"), ("apple-touch-icon", "png")]:
         if not re.search(rf'<link rel="{rel}" href="(?:\.\./|\./)assets/app/[\w-]+\.{ext}"', html):
             errors.append(f"{name}: favicon link missing: rel={rel} .{ext}")

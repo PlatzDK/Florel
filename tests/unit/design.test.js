@@ -82,7 +82,7 @@ test('contrast: the table in 02-designsystem section 1.1 matches the code', asyn
     }
 });
 
-test('fonts: within the 140 KB budget, OFL-licensed, swap, and only Inter 400 preloaded (AK2)', () => {
+test('fonts: within the 140 KB budget, OFL-licensed, swap, and only the hero\'s three Inter weights preloaded (AK2)', () => {
     const fontDir = path.join(ROOT, 'assets', 'fonts');
     const families = fs.readdirSync(fontDir, { withFileTypes: true }).filter((e) => e.isDirectory()).map((e) => e.name).sort();
     assert.deepEqual(families, ['inter', 'jetbrains-mono', 'newsreader']);
@@ -105,8 +105,13 @@ test('fonts: within the 140 KB budget, OFL-licensed, swap, and only Inter 400 pr
     assert.match(css, /--font-voice:\s*Newsreader, ui-serif, Georgia, serif;/);
     assert.match(css, /--font-data:\s*'JetBrains Mono', ui-monospace, monospace;/);
 
+    // 02 section 3 says only Inter 400 is preloaded. The hero draws with 300 (body), 400 and 800 (the
+    // headline; the 700 tagline resolves to 800), and with only 400 preloaded the other two arrive
+    // after first paint: the fallback font swaps out and the hero reflows (CLS 0.0465 against the 0.05
+    // limit in CI, measured without the system Inter; 0 with these three; 0.0138 with 400 + 800).
+    // The deviation is deliberate and reported in PR #71; weight 600 is not used above the fold.
     const preloads = read('index.html').match(/<link rel="preload"[^>]*>/g);
-    assert.deepEqual(preloads, ['<link rel="preload" href="assets/fonts/inter/inter-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>']);
+    assert.deepEqual(preloads, [300, 400, 800].map((w) => `<link rel="preload" href="assets/fonts/inter/inter-latin-${w}-normal.woff2" as="font" type="font/woff2" crossorigin>`));
 });
 
 test('motion: durations and easing as in 02 section 6, capped at 200 ms under reduced motion', () => {
