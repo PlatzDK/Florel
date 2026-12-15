@@ -28,6 +28,8 @@ assets/
   css/tailwind.input.css    Tailwind 4 source: @theme (palette, font), @source, @font-face (built by Vite)
   fonts/inter/              Self-hosted Inter (OFL), hashed into assets/app/ by the build
   images/gallery/<category> Source images per category (copied as they are: gallery_data.json names them)
+  images/generated/         AVIF/WebP variants, placeholders and images.json (built, not committed)
+pipeline/images/build.mjs   Image variants with sharp (npm run images; build-site.sh and npm run dev run it)
 tools/vite-plugin-include.js  Chapter includes (Vite plugin + expandIncludes() for tests)
 booking-api/
   server.js, worker.js      Entry points (API + worker: outbox and maintenance)
@@ -39,7 +41,7 @@ booking-api/
   .env.example              Environment variables
 scripts/
   generate_gallery.py       Python 3 script → gallery_data.json
-  build-site.sh             Gallery manifest + Vite build + gallery images → _site/ (the only way to a published build)
+  build-site.sh             Gallery manifest + image variants + Vite build + images → _site/ (the only way to a published build)
   verify-site.sh            Verify the built site (assets, CSP = source CSP, no inline code/styles, no source files)
 tests/                      Site, build and browser tests; tests/unit/ for src/core and tools
 docs/adr/                   Architecture decisions (0001 booking flow, 0002 experience platform)
@@ -111,6 +113,8 @@ API error texts are Danish; the API also returns stable error `code`s that the f
 - Categories: `cover`, `about`, `living_room`, `kitchen`, `rooms`, `nature`, `bathroom`.
 - `scripts/generate_gallery.py` scans those folders and writes `gallery_data.json`.
 - The CI workflow runs the script before deployment — do **not** edit `gallery_data.json` by hand.
+- `pipeline/images/build.mjs` makes AVIF/WebP variants of every gallery image (`images.json`); the build fails if
+  an image in `gallery_data.json` has none.
 - To add a new category: update `CATEGORIES` in `generate_gallery.py`, add the folder, and update `catMap` in `gallery.js`.
 
 ## Booking API workflow

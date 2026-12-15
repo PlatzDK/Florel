@@ -12,12 +12,13 @@ that `index.html` includes. While editing, use the dev server (Node.js 20.19+ or
 cd Florel
 npm ci
 npm run dev                        # http://localhost:5173/ – live reload, chapter includes, relaxed dev CSP
+npm run images                     # AVIF/WebP variants of the gallery images (dev and build run it first)
 ```
 
 To check what GitHub Pages will serve, build once and serve the output under `/Florel/`:
 
 ```bash
-npm run build                      # gallery manifest + Vite build → _site/ (form closed)
+npm run build                      # gallery manifest + image variants + Vite build → _site/ (form closed)
 BOOKING_API_URL=http://localhost:3000 npm run build   # … with the form talking to a local API
 mkdir -p /tmp/pages && ln -sfn "$PWD/_site" /tmp/pages/Florel
 python3 -m http.server 8000 --directory /tmp/pages
@@ -68,14 +69,18 @@ One-time setup: in the repository go to **Settings → Pages → Build and deplo
 On every push to `main` (and on manual dispatch) the workflow:
 
 1. Installs the pinned build tools (`npm ci`), type-checks `src/` and runs `scripts/build-site.sh`, which
-   regenerates `gallery_data.json`, lets Vite build `index.html` with its chapters, the JS and the CSS into hashed
-   files under `assets/app/`, and copies the gallery images. `_site/` contains only `index.html`,
+   regenerates `gallery_data.json`, makes the AVIF/WebP variants and `images.json` with
+   `pipeline/images/build.mjs` (cached in CI by the hash of the images and the pipeline), lets Vite build
+   `index.html` with its chapters, the JS and the CSS into hashed files under `assets/app/`, and copies the
+   images. `_site/` contains only `index.html`,
    `gallery_data.json`, `.nojekyll` and `assets/` — `booking-api/`, `src/`, `scripts/`, `node_modules/`, docs and
    `.github/` are never published.
 2. Runs `scripts/verify-site.sh`: gallery images and every local asset exist, no root-absolute paths
    (the site is served under `/Florel/`), no runtime CDN/Google Fonts/remote images, the CSP is the one in
    `index.html` with `connect-src` allowing exactly the booking API (never the relaxed dev CSP), no inline scripts
-   or styles, dynamically used CSS classes are in the built CSS, and no non-public files are in the output.
+   or styles, dynamically used CSS classes are in the built CSS, every `srcset` file exists, images in
+   `<picture>` have `width`/`height`, the mobile hero AVIF is at most 120 KB, every gallery image has variants,
+   and no non-public files are in the output.
 3. Runs the site tests and deploys `_site/` to GitHub Pages.
 
 Pull requests run the build and verification steps without deploying. API tests (against PostgreSQL, including an

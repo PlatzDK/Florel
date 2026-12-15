@@ -23,6 +23,8 @@ applyTo: "scripts/**,gallery_data.json"
 2. Create the folder `assets/images/gallery/<category>/` and add images.
 3. Update `catMap` in `src/legacy/gallery.js` with a display name.
 4. Re-run `python3 scripts/generate_gallery.py` to verify the manifest.
+5. Run `npm run images`: every image gets AVIF/WebP variants in `assets/images/generated/<category>/`, and
+   `scripts/verify-site.sh` fails if an image in `gallery_data.json` has none in `images.json`.
 
 ### Python conventions
 
