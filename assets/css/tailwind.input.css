@@ -26,6 +26,32 @@
 }
 
 /*
+ * Designsystem v2 (docs/experience/02-designsystem.md, WP-03). The tokens above
+ * are unchanged; these are added. `static` makes Tailwind always emit the
+ * variables, even before a chapter uses them, so scripts (Lysur, charts) and
+ * the specimen sheet can read them with getComputedStyle.
+ *
+ * Text use (contrast against forest/peat, tests/unit/design.test.js):
+ *   moon, ember, mist, reed: any text · moss: decoration, large text on forest
+ *   only · night: surfaces only.
+ */
+@theme static {
+  --color-night: #080c0a;
+  --color-moon: #a7b6c2;
+  --color-ember: #e2a66b;
+  --color-mist: #c9c3b8;
+  --color-moss: #5e6b4e;
+  --color-reed: #a69a6a;
+
+  --font-voice: Newsreader, ui-serif, Georgia, serif;
+  --font-data: 'JetBrains Mono', ui-monospace, monospace;
+
+  --ease-strom: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-tidevand: cubic-bezier(0.65, 0, 0.35, 1);
+  --ease-linear: linear;
+}
+
+/*
   The default border color has changed to `currentcolor` in Tailwind CSS v4,
   so we've added these compatibility styles to make sure everything still
   looks the same as it did with Tailwind CSS v3.
@@ -88,5 +114,26 @@
     font-weight: 800;
     font-display: swap;
     src: url('../fonts/inter/inter-latin-800-normal.woff2') format('woff2');
+  }
+}
+
+/*
+ * Voice and data faces (WP-03), subset to Latin – see assets/fonts/README.md.
+ * Downloaded only when a page uses font-voice / font-data; never preloaded.
+ */
+@layer base {
+  @font-face {
+    font-family: 'Newsreader';
+    font-style: italic;
+    font-weight: 400;
+    font-display: swap;
+    src: url('../fonts/newsreader/newsreader-latin-400-italic.woff2') format('woff2');
+  }
+  @font-face {
+    font-family: 'JetBrains Mono';
+    font-style: normal;
+    font-weight: 400;
+    font-display: swap;
+    src: url('../fonts/jetbrains-mono/jetbrains-mono-latin-400-normal.woff2') format('woff2');
   }
 }

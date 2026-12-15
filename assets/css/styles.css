@@ -31,8 +31,35 @@
     }
 }
 
-/* Respect reduced-motion preferences */
+/*
+ * Design tokens that are not Tailwind theme values (docs/experience/02-designsystem.md):
+ * the A-motif ratio (section 4) and the motion durations (section 6). Easing lives in
+ * the Tailwind theme (--ease-strom, --ease-tidevand, --ease-linear); durations live
+ * here, so CSS (`duration-(--dur-3)`) and scripts read the same values.
+ */
+:root {
+    --a-ratio: 0.9;  /* A-motif height:width, draft until the gable is measured (02, section 4) */
+    --dur-1: 120ms;  /* hover, focus */
+    --dur-2: 240ms;  /* buttons, chips */
+    --dur-3: 480ms;  /* panels, text entry */
+    --dur-4: 900ms;  /* scene transitions */
+    --dur-5: 1600ms; /* Lysur shifts */
+}
+
+/*
+ * Respect reduced-motion preferences. No scrub, parallax or camera drift; what
+ * remains are crossfades of at most 200 ms (02, section 6, rule 4). Scripts that
+ * animate read --dur-* and so get the capped values. The blanket rule below
+ * still stops CSS animations and transitions on every element.
+ */
 @media (prefers-reduced-motion: reduce) {
+    :root {
+        --dur-2: 200ms;
+        --dur-3: 200ms;
+        --dur-4: 200ms;
+        --dur-5: 200ms;
+    }
+
     *,
     *::before,
     *::after {
