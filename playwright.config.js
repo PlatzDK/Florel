@@ -28,6 +28,10 @@ module.exports = defineConfig({
         timezoneId: 'Europe/Copenhagen',
         viewport: { width: 1280, height: 800 },
         trace: 'off',
+        // Chromium rasterizes with its own FreeType but takes font hinting from the host's fontconfig, so the
+        // same build renders text differently on another Linux (CI's runner hints fully: glyphs move about 1 px
+        // and lines wrap differently). Pinned to unhinted, the screenshots do not depend on the host.
+        launchOptions: { args: ['--font-render-hinting=none'] },
     },
     expect: {
         toHaveScreenshot: {
