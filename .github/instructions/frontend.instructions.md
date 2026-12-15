@@ -14,16 +14,29 @@ applyTo: "index.html,assets/**,src/**"
 - Use Tailwind 4 names: `rounded-xs` (v3 `rounded-sm`), `outline-hidden` (v3 `outline-none`), `bg-linear-to-b`
   (v3 `bg-gradient-to-b`), `aspect-3/4`. `space-y-*` adds margin *below* each child except the last, so it has no
   effect on inline elements – give labels `block`.
-- Custom colours are defined in the `@theme` block (`--color-*`):
+- Custom colours are defined in the `@theme` blocks (`--color-*`; design system v2 in `docs/experience/02-designsystem.md`):
   - Earth: `forest`, `peat`, `sand`
   - Water: `slate`, `teal`, `smoke`
   - Accent: `copper`, `rust`, `junebug`
+  - Lysur: `night`, `moon`, `ember`, `mist` · Nature: `moss`, `reed` (`@theme static`, always emitted)
 - Never use raw hex values in class names — always reference the custom token names above.
-- Font: `font-sans` resolves to the self-hosted Inter (`assets/fonts/inter`, OFL) declared in `assets/css/tailwind.input.css`.
+- Fonts (self-hosted, OFL, `assets/fonts/README.md`): `font-sans` is Inter (display, body, micro-labels);
+  `font-voice` is Newsreader 400 italic (one poetic line per chapter, quotes – use with `italic`); `font-data` is
+  JetBrains Mono (times, km, °C, axis labels). Only Inter 400 is preloaded; all fonts together stay ≤ 140 000 bytes.
 - Micro-labels: `text-[10px] uppercase tracking-[0.2em] text-copper font-bold`.
-- Contrast: normal text needs ≥ 4.5:1, large text ≥ 3:1. On `forest`/`peat` use `sand`, `smoke` or `copper` for
-  small text; `rust` and `slate` are only for large text, borders and decoration. Copper buttons use
-  `hover:text-forest` (white on copper is too low).
+- Contrast: normal text needs ≥ 4.5:1, large text ≥ 3:1. On `forest`/`peat` use `sand`, `smoke`, `copper`, `moon`,
+  `ember`, `mist` or `reed` for small text; `rust` is only for large text, borders and decoration; `moss` only for
+  decoration and large text on `forest`; `slate`, `teal`, `junebug` and `night` never for text
+  (`tests/unit/design.test.js`). Copper buttons use `hover:text-forest` (white on copper is too low).
+- Motion: durations are CSS variables in `styles.css` (`duration-(--dur-1)` … `--dur-5`: 120/240/480/900/1600 ms),
+  easing is `ease-strom` (entries), `ease-tidevand` (back and forth) or `ease-linear` (scrub). Under reduced motion
+  the durations are capped at 200 ms; scripts read the variables instead of hard-coding times.
+- Icons: `<svg class="size-6" aria-hidden="true"><use href="assets/icons/sprite.svg#i-fisk"></use></svg>`. The
+  sprite uses `currentColor`, so colour the `<svg>` with a text class. An informative icon gets `role="img"` and a
+  translated `<title>` (data-i18n) on the `<svg>` – never inside the sprite.
+- Mark and favicons: `assets/brand/` is drawn by `node tools/render-brand.mjs` (A-ratio and water line in one place);
+  edit the script, not the files. The design system's specimen sheet is `dev/specimen.html` (`npm run dev`,
+  never built).
 - Section headings: `text-4xl md:text-6xl font-bold uppercase tracking-tight text-sand`.
 - Links and CTAs use `text-copper` / `hover:text-sand` with `transition-colors duration-300`.
 - Borders are very subtle: `border-white/5` or `border-white/10`.
