@@ -66,14 +66,46 @@ def load_water(cfg: dict[str, Any], cache: Path) -> tuple[list[Way], list[Place]
     return ways, places
 
 
-def retrieved_dates(cache: Path) -> dict[str, str]:
+def retrieved_dates(cache: Path, inputs: list[str]) -> dict[str, str]:
+    """Hentedato pr. kilde: den ældste blandt de rådatafiler, buildet faktisk læser.
+
+    En kilde kan bestå af filer hentet på forskellige dage (vand den 1., veje den 15.). Kildeangivelsen
+    må aldrig påstå en nyere dato end dataene, så den ældste dato gælder. Sidecars fra filer, buildet
+    ikke bruger (fx GeoDanmark, når vandløbene kommer fra OSM), tæller ikke med.
+    """
     dates: dict[str, str] = {}
-    for sidecar in sorted(cache.glob("*.source.json")):
+    for name in inputs:
+        sidecar = cache / f"{name}.source.json"
+        if not sidecar.exists():
+            continue
         info = read_json(sidecar)
         source, day = info.get("source"), info.get("retrieved")
-        if source and day and day > dates.get(source, ""):
+        if source and day and (source not in dates or day < dates[source]):
             dates[source] = day
     return dates
+
+
+def check_ortho_area(ortho_img: Path, local: proj.BBox) -> None:
+    """Afvis et ortofoto, der er hentet til et andet område end den lokale afgrænsning.
+
+    Højdemodellen kontrolleres mod rasterets udstrækning (terrain.py); ortofotoet er et billede uden
+    georeference, så området står kun i sidecar'en, som `fetch` skrev (forespørgslens BBOX).
+    """
+    sidecar = ortho_img.parent / f"{ortho_img.name}.source.json"
+    if not sidecar.exists():
+        raise FileNotFoundError(f"{sidecar.name} mangler; ortofotoets område kan ikke kontrolleres. Kør: python -m geopipe fetch ortho")
+    raw = (read_json(sidecar).get("request") or {}).get("params", {}).get("BBOX")
+    try:
+        asked = [round(float(v), 1) for v in str(raw).split(",")]
+    except ValueError:
+        asked = []
+    if len(asked) != 4:
+        raise ValueError(f"{sidecar.name} har ingen læsbar BBOX; ortofotoets område kan ikke kontrolleres. Kør: python -m geopipe fetch ortho")
+    if asked != [round(v, 1) for v in local]:
+        raise cfgmod.ConfigError(
+            f"{ortho_img.name} er hentet til et andet område ({asked}) end den lokale afgrænsning "
+            f"({[round(v, 1) for v in local]}). Hent ortofoto igen: python -m geopipe fetch ortho"
+        )
 
 
 def compute_bboxes(cfg: dict[str, Any], cache: Path) -> dict[str, proj.BBox]:
@@ -128,6 +160,9 @@ def build(paths: Paths) -> Result:
     cache = paths.cache
     files: dict[str, bytes] = {}
     sources: dict[str, list[str]] = {}
+    inputs: list[str] = ["osm-water.json"]  # the raw files this build reads (dates for the attribution)
+    if river_source(cfg) == "geodanmark":
+        inputs.append("geodanmark-vandloeb.geojson")
     result = Result(files)
     report = result.report
 
@@ -166,6 +201,7 @@ def build(paths: Paths) -> Result:
 
     roads_path = cache / "osm-roads.json"
     if roads_path.exists():
+        inputs.append(roads_path.name)
         roads, _ = load_overpass(roads_path)
         route_doc, route_info = region.route_document(cfg, roads, places)
         files["route.json"] = dumps(route_doc)
@@ -181,6 +217,8 @@ def build(paths: Paths) -> Result:
 
     dhm_local, ortho_img = cache / "dhm-local.tif", cache / "ortho.img"
     if dhm_local.exists() and ortho_img.exists():
+        check_ortho_area(ortho_img, local)
+        inputs += [dhm_local.name, ortho_img.name]
         tcfg, ocfg = cfgmod.get(cfg, "terrain"), cfgmod.get(cfg, "ortho")
         png, min_m, max_m = terrain.height_png(dhm_local, local, int(tcfg["heightPx"]), float(tcfg["maxNodataShare"]))
         files["terrain/height.png"] = png
@@ -208,6 +246,7 @@ def build(paths: Paths) -> Result:
 
     dhm_region = cache / "dhm-region.tif"
     if dhm_region.exists():
+        inputs.append(dhm_region.name)
         rcfg = cfgmod.get(cfg, "relief")
         png, meta = terrain.relief(dhm_region, region_box, int(rcfg["widthPx"]), float(cfgmod.get(cfg, "terrain.maxNodataShare")))
         files["relief-region.png"] = png
@@ -218,7 +257,7 @@ def build(paths: Paths) -> Result:
         result.skipped.append("relief-region.* (mangler .cache/dhm-region.tif)")
 
     files["attribution.json"] = dumps(
-        attribution.attribution_document(cfg, sources, retrieved_dates(cache)), pretty=True
+        attribution.attribution_document(cfg, sources, retrieved_dates(cache, inputs)), pretty=True
     )
 
     budget = int(cfgmod.get(cfg, "budgetBytes"))

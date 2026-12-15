@@ -2,7 +2,7 @@
 
 Ordlyden står i config.json (``attribution``) og følger kildernes vilkår, se README. Datoen er den
 dag, rådata blev hentet (fra ``.cache/*.source.json``), aldrig byggedatoen, så buildet er
-deterministisk.
+deterministisk. Består en kilde af filer hentet på forskellige dage, er det den ældste dato.
 """
 
 from __future__ import annotations

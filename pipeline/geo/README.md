@@ -126,7 +126,7 @@ illustration; køretiden er faktum F-003 og står ikke i filen.
 ## Kilder og vilkår (AK3)
 
 Kontrolleret 14. december 2026. Ordlyden står i `config.json` → `attribution` og skrives pr. fil og sprog i
-`attribution.json` med hentedatoen fra `.cache/*.source.json`.
+`attribution.json` med hentedatoen fra `.cache/*.source.json`. Er en kildes filer hentet på forskellige dage, står den ældste dato, og kun filer, buildet faktisk læser, tæller med. Ortofotoets område kontrolleres mod den lokale afgrænsning (forespørgslens BBOX i sidecar'en), så et ortofoto fra et andet sted afvises.
 
 | Kilde | Licens | Krav | Bruges til |
 |---|---|---|---|

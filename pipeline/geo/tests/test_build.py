@@ -139,6 +139,54 @@ class BuildEdgeCasesTest(unittest.TestCase):
         with self.assertRaisesRegex(cfgmod.ConfigError, "bbox.region"):
             buildmod.build(world.paths())
 
+    def _ortho_sidecar(self, world: fixtures.World) -> tuple[Path, dict]:
+        path = world.cache / "ortho.img.source.json"
+        return path, json.loads(path.read_text(encoding="utf-8"))
+
+    def test_ortho_from_another_area_is_rejected(self) -> None:
+        # Codex-fund på #69: nyt terræn og nye POI'er må ikke blandes med et ortofoto fra et andet sted
+        world = fixtures.make_world(self.root)
+        path, info = self._ortho_sidecar(world)
+        east, north, *_ = (float(v) for v in info["request"]["params"]["BBOX"].split(","))
+        info["request"]["params"]["BBOX"] = f"{east + 1000:.1f},{north:.1f},{east + 3000:.1f},{north + 2000:.1f}"
+        path.write_text(json.dumps(info), encoding="utf-8")
+        with self.assertRaisesRegex(cfgmod.ConfigError, "ortho.img er hentet til et andet område"):
+            buildmod.build(world.paths())
+
+    def test_ortho_without_a_readable_area_is_rejected(self) -> None:
+        world = fixtures.make_world(self.root)
+        path, info = self._ortho_sidecar(world)
+        info["request"]["params"] = {}
+        path.write_text(json.dumps(info), encoding="utf-8")
+        with self.assertRaisesRegex(ValueError, "ingen læsbar BBOX"):
+            buildmod.build(world.paths())
+        path.unlink()
+        with self.assertRaisesRegex(FileNotFoundError, "ortho.img.source.json mangler"):
+            buildmod.build(world.paths())
+
+    def test_attribution_date_is_the_oldest_of_the_inputs_used(self) -> None:
+        # Codex-fund på #69: en nyere hentning af veje må ikke give vandløbene en nyere hentedato
+        world = fixtures.make_world(self.root)
+        roads = world.cache / "osm-roads.json"
+        fixtures.sidecar(roads, "osm", retrieved="2026-12-20")
+        source = {s["id"]: s for s in json.loads(buildmod.build(world.paths()).files["attribution.json"])["sources"]}["osm"]
+        self.assertEqual(source["retrieved"], fixtures.RETRIEVED)  # 14. december, ikke 20.
+        self.assertIn("14. december 2026", source["text"]["da"])
+        # ... også når det er vandet, der er hentet senest: så er vejene den ældste
+        fixtures.sidecar(world.cache / "osm-water.json", "osm", retrieved="2026-12-22")
+        fixtures.sidecar(roads, "osm", retrieved="2026-12-18")
+        source = {s["id"]: s for s in json.loads(buildmod.build(world.paths()).files["attribution.json"])["sources"]}["osm"]
+        self.assertEqual(source["retrieved"], "2026-12-18")
+
+    def test_sidecar_of_an_unused_file_does_not_set_the_date(self) -> None:
+        # GeoDanmark-filen bruges kun, når riverSource = geodanmark; en gammel sidecar skal ikke tælle med
+        world = fixtures.make_world(self.root)
+        unused = world.cache / "geodanmark-vandloeb.geojson"
+        unused.write_text("{}", encoding="utf-8")
+        fixtures.sidecar(unused, "osm", retrieved="2026-01-01")
+        source = {s["id"]: s for s in json.loads(buildmod.build(world.paths()).files["attribution.json"])["sources"]}["osm"]
+        self.assertEqual(source["retrieved"], fixtures.RETRIEVED)
+
     def test_poi_outside_local_area(self) -> None:
         world = fixtures.make_world(self.root, rasters=False, roads=False)
         cfg = world.load_config()

@@ -200,9 +200,11 @@ def write_png(path: Path, px: int) -> None:
     path.write_bytes(buffer.getvalue())
 
 
-def sidecar(path: Path, source: str) -> None:
+def sidecar(path: Path, source: str, *, retrieved: str = RETRIEVED, bbox: tuple[float, ...] | None = None) -> None:
+    """Som `fetch` skriver den: kilde, hentedato og forespørgslens parametre (BBOX med én decimal)."""
+    params = {"BBOX": ",".join(f"{v:.1f}" for v in bbox)} if bbox else {}
     (path.parent / f"{path.name}.source.json").write_text(
-        json.dumps({"source": source, "retrieved": RETRIEVED, "request": {"endpoint": "test", "params": {}}}),
+        json.dumps({"source": source, "retrieved": retrieved, "request": {"endpoint": "test", "params": params}}),
         encoding="utf-8",
     )
 
@@ -235,12 +237,12 @@ def make_world(root: Path, *, rasters: bool = True, roads: bool = True, reverse_
         boxes = buildmod.compute_bboxes(cfg, cache)
         cfgmod.write_bboxes(world.config, boxes)
         write_tif(cache / "dhm-local.tif", boxes["local"], (256, 256), holes=3)
-        sidecar(cache / "dhm-local.tif", "kds-dhm")
+        sidecar(cache / "dhm-local.tif", "kds-dhm", bbox=boxes["local"])
         region = boxes["region"]
         width = 256
         height = round(width * (region[3] - region[1]) / (region[2] - region[0]))
         write_tif(cache / "dhm-region.tif", region, (height, width))
-        sidecar(cache / "dhm-region.tif", "kds-dhm")
+        sidecar(cache / "dhm-region.tif", "kds-dhm", bbox=region)
         write_png(cache / "ortho.img", 256)
-        sidecar(cache / "ortho.img", "kds-ortho")
+        sidecar(cache / "ortho.img", "kds-ortho", bbox=boxes["local"])
     return world
