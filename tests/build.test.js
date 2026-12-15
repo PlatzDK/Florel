@@ -45,6 +45,9 @@ test('the output contains only the expected public files', (t) => {
         /^\.nojekyll$/,
         /^assets\/app\/[\w.-]+-[\w-]{8}\.(js|css|woff2|svg|png)$/,
         /^assets\/images\/gallery\/[a-z_]+\/[\w.-]+\.webp$/,
+        /^assets\/images\/generated\/[a-z_]+\/[\w.-]+-(480|960|1440|1920)\.(avif|webp)$/,
+        /^assets\/images\/generated\/[a-z_]+\/[\w.-]+-ph\.webp$/,
+        /^assets\/images\/generated\/images\.json$/,
         /^assets\/fonts\/(inter|newsreader|jetbrains-mono)\/OFL\.txt$/,
     ];
     const files = listFiles(SITE);

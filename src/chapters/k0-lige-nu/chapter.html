@@ -2,13 +2,28 @@
     <section class="relative h-screen flex items-center justify-center overflow-hidden bg-forest">
         <!-- Background Image with Overlay -->
         <div class="absolute inset-0 z-0">
+            <!-- Responsive varianter fra pipeline/images/build.mjs (WP-04). Billedet dækker hele skærmen
+                 (object-cover på et stående 3:4-billede), så det vises max(100vw, 75vh) bredt. På mobil er det
+                 dæmpet baggrund, og kandidaterne stopper ved 960 px, så heroen holder budgettet ≤ 120 KB AVIF
+                 (03-arkitektur afsnit 7). -->
+            <picture>
+                <source vite-ignore media="(max-width: 767px)" type="image/avif" sizes="max(100vw, 75vh)"
+                    srcset="assets/images/generated/cover/IMG_0345-480.avif 480w, assets/images/generated/cover/IMG_0345-960.avif 960w">
+                <source vite-ignore media="(max-width: 767px)" type="image/webp" sizes="max(100vw, 75vh)"
+                    srcset="assets/images/generated/cover/IMG_0345-480.webp 480w, assets/images/generated/cover/IMG_0345-960.webp 960w">
+                <source vite-ignore type="image/avif" sizes="max(100vw, 75vh)"
+                    srcset="assets/images/generated/cover/IMG_0345-480.avif 480w, assets/images/generated/cover/IMG_0345-960.avif 960w, assets/images/generated/cover/IMG_0345-1440.avif 1440w">
+                <source vite-ignore type="image/webp" sizes="max(100vw, 75vh)"
+                    srcset="assets/images/generated/cover/IMG_0345-480.webp 480w, assets/images/generated/cover/IMG_0345-960.webp 960w, assets/images/generated/cover/IMG_0345-1440.webp 1440w">
             <img id="hero-image"
                 vite-ignore src="assets/images/gallery/cover/IMG_0345.webp"
+                width="1440" height="1920"
                 alt="Sø omkranset af birketræer og højt græs"
                 data-i18n-alt="hero.image.alt"
                 decoding="async"
                 fetchpriority="high"
                 class="w-full h-full object-cover opacity-50 scale-105 motion-safe:animate-[pulse_10s_ease-in-out_infinite] transition-transform duration-[20s] hover:scale-100 mix-blend-overlay">
+            </picture>
         </div>
         <div class="absolute inset-0 bg-linear-to-b from-forest/30 via-forest/20 to-forest z-10"></div>
 

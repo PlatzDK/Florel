@@ -3,7 +3,9 @@
   "private": true,
   "description": "Static site for Skovkrogen 37 (GitHub Pages), built with Vite",
   "scripts": {
+    "predev": "node pipeline/images/build.mjs",
     "dev": "vite",
+    "images": "node pipeline/images/build.mjs",
     "build": "bash scripts/build-site.sh _site",
     "build:test": "VITE_TEST_HOOKS=1 bash scripts/build-site.sh _site-test",
     "verify": "bash scripts/verify-site.sh _site",
@@ -19,6 +21,7 @@
     "@tailwindcss/vite": "4.3.5",
     "ajv": "8.20.0",
     "playwright": "^1.65.2",
+    "sharp": "0.35.6",
     "tailwindcss": "4.3.5",
     "typescript": "7.0.2",
     "vite": "8.4.3"

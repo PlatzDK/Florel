@@ -45,6 +45,9 @@ agent_memory.json
 _site/
 _site-test/
 
+# Image variants from pipeline/images/build.mjs (built in CI, cached there by file hash)
+assets/images/generated/
+
 test-results/
 # Quality harness reports (Playwright HTML report, Lighthouse CI)
 playwright-report/
