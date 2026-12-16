@@ -40,7 +40,7 @@ tools/vite-plugin-i18n.js     One page per language: /, /en/, /de/ (Vite plugin 
 tools/budget.mjs            Bundle budgets: gzip sizes in a build against budgets.json (called by verify-site.sh)
 tools/lhci-summary.mjs      Lighthouse CI result as a table in the CI job summary
 budgets.json                Size budgets from docs/experience/03-arkitektur.md §7
-lighthouserc.json           Lighthouse CI: mobile, 3 runs, median; LCP/CLS/TBT budgets
+lighthouserc.json           Lighthouse CI: mobile, 3 runs, median; LCP/CLS/TBT budgets, a11y/best-practices/SEO scores
 playwright.config.js        Quality harness (tests/{visual,a11y,privacy,harness}/*.spec.js)
 booking-api/
   server.js, worker.js      Entry points (API + worker: outbox and maintenance)
