@@ -143,7 +143,7 @@ the shared fixture, it does not build its own.
   and link, XML namespaces), no test hooks, and the gzip budgets in `budgets.json` (`tools/budget.mjs`). Every
   JS file must fall under a budget: name chapter bundles `chapter-*` and GL bundles `gl-*`.
 - **Lighthouse CI** (`lighthouserc.json`): mobile, 3 runs, median; LCP ≤ 2.5 s, CLS ≤ 0.05, TBT ≤ 200 ms and the
-  accessibility (100), best-practices (95) and SEO (100) scores fail the job; LCP 2.0 s and the performance score (90)
+  accessibility, best-practices and SEO scores (all 100) fail the job; LCP 2.0 s and the performance score (90)
   only warn, because they depend on the speed of the CI machine.
 
 ## Booking form
