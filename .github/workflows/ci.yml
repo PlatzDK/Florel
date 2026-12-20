@@ -89,7 +89,7 @@ jobs:
       # the sources and the pipeline; on a partial hit the pipeline reuses every unchanged image by
       # its own sha256, so only new or changed photos are encoded.
       - name: Cache image variants
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: assets/images/generated
           key: images-${{ hashFiles('assets/images/gallery/**', 'pipeline/images/**', 'package-lock.json') }}
