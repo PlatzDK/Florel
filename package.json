@@ -20,7 +20,7 @@
     "@lhci/cli": "0.17.0",
     "@tailwindcss/vite": "4.3.5",
     "ajv": "8.20.0",
-    "playwright": "^1.65.2",
+    "playwright": "^1.66.0",
     "sharp": "0.35.6",
     "tailwindcss": "4.3.5",
     "typescript": "7.0.2",
